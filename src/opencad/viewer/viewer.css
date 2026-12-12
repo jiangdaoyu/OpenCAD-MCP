@@ -42,6 +42,19 @@ input { accent-color: var(--accent); cursor: pointer }
 .part i { width: 10px; height: 10px; border-radius: 3px; flex-shrink: 0 }
 .part button { text-align: left; flex: 1; padding: 5px 7px }
 #show { margin-top: 6px; color: var(--accent); padding: 3px 0 }
+#checks { margin-top: 10px; max-height: min(36vh, 340px); overflow: auto }
+.check { padding: 8px 9px; border-left: 3px solid var(--line); background: #f6f8fb;
+  font-size: 12px; overflow-wrap: anywhere; font-variant-numeric: tabular-nums }
+.check + .check { margin-top: 6px }
+.check.related { border-color: var(--accent); background: #eff9f6 }
+.check strong { float: right; padding: 0 6px; border-radius: 4px; color: #644818; background: #fff1cf }
+.check .pass { color: #095344; background: #d9f2ea }
+.check .fail { color: #972a1a; background: #ffe2de }
+.check button { display: block; padding: 2px 0; text-align: left; font-size: inherit;
+  color: var(--accent); text-decoration: underline; text-underline-offset: 2px; max-width: 100% }
+.check dl { margin: 4px 0 0; font: inherit; gap: 1px 6px; grid-template-columns: auto minmax(0,1fr) }
+.check summary { margin-top: 4px; font-size: inherit; font-weight: 500; color: var(--faint) }
+.check p { margin: 4px 0; font: 11px/1.45 ui-monospace, monospace; white-space: pre-wrap }
 .feature summary { display: block; font-weight: 400; padding: 4px 6px; border-left: 1px solid var(--line) }
 .feature summary:before { content: "↳ "; color: var(--faint) }
 .feature p { margin: 0 0 6px 6px; color: var(--faint); white-space: pre-wrap; overflow-wrap: anywhere }

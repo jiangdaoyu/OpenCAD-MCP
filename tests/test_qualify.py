@@ -128,6 +128,47 @@ def test_missing_calls_rejected(qa):
         qa.linkage(b"[]")
 
 
+def test_linkage_sheet_rejects_missing_or_misattributed_checks(qa):
+    sheet = (
+        b"check_index,metric,component,unit,target,measured,tolerance,status\r\n"
+        b"0,z,,mm,11,11,0.001,PASS\r\n"
+        b"1,x,coupler,mm,58,58,0.001,PASS\r\n"
+    )
+    checks = [
+        dict(metric="z", component=None, target=11, measured=11, tolerance=0.001),
+        dict(metric="x", component="coupler", target=58, measured=58, tolerance=0.001),
+    ]
+    qa.verify_linkage_sheet(sheet, checks)
+    for old, new in [(b"coupler", b"other"), (b"mm", b"in"), (b"58,58", b"58,59"), (b"PASS", b"FAIL")]:
+        with pytest.raises(ValueError, match="measurement"):
+            qa.verify_linkage_sheet(sheet.replace(old, new), checks)
+    with pytest.raises(ValueError, match="incomplete"):
+        qa.verify_linkage_sheet(sheet.split(b"1,x")[0], checks)
+
+
+def test_acceptance_summary_keeps_worst_spread_and_omits_raw_skips(qa):
+    host = dict(
+        python="3.13.1",
+        pytest=dict(passed=3, skipped={"desktop": "private message"}),
+        mcp=dict(calls=14, poses=5),
+        cases={"flange": {"seconds": 1.25}},
+    )
+    stages = dict(
+        base=dict(relative_volume_spread=0.0003, max_coordinate_spread_mm=0.001),
+        variant=dict(relative_volume_spread=0.0002, max_coordinate_spread_mm=0.002),
+    )
+    report = qa.acceptance_markdown(
+        dict(
+            source={"commit": "abc"},
+            platforms=dict.fromkeys(qa.PLATFORMS, host),
+            comparisons={"flange": stages},
+        )
+    )
+    for key in qa.PLATFORMS:
+        assert f"| {key} | 3.13.1 | 3 | 1 | 14 | 5 | 1 | 1.25 |" in report
+    assert "0.0003 | 0.002" in report and "private message" not in report
+
+
 def test_comparison_refuses_replays_and_geometry_changes(qa, monkeypatch):
     one = ROOT / "bench/cases/L1_flange.json"
     monkeypatch.setattr(qa, "cases", lambda: [one])

@@ -23,7 +23,11 @@ def _scene(path: Path) -> dict:
 def test_offline_html_and_expression_injection(tmp_path):
     injection = "</script><script>window.unsafe=true</script>"
     model = cq.Solid.makeBox(12, 8, 4)
-    sheet = {"name": injection, "features": [{"args": {"note": injection}}]}
+    sheet = {
+        "name": injection,
+        "features": [{"args": {"note": injection}}],
+        "checks": [dict(metric="x", target=injection, tolerance=0, measured=12, passed=True)],
+    }
     previous = {"box": cq.Solid.makeBox(10, 8, 4)}
     clash = [{"a": "case.box", "b": "case.pin", "center": [1, 2, 3], "volume_mm3": 1.2}]
     path = export_viewer({"case.box": model, "case.pin": model}, tmp_path, sheet, clash, previous)
@@ -38,6 +42,8 @@ def test_offline_html_and_expression_injection(tmp_path):
         assert f"{tag}-src 'sha256-{digest}'" in html
     scene = _scene(path)
     assert scene["name"] == injection
+    assert scene["checks"][0]["target"] == injection
+    assert "measured" not in scene["checks"][0] and "passed" not in scene["checks"][0]
     assert scene["interference"] == clash
     assert scene["previous"][0]["indices"]
     assert scene["size"] == pytest.approx([12, 8, 4])
@@ -48,6 +54,40 @@ def test_offline_html_and_expression_injection(tmp_path):
     assert all(f["body"] == 0 for f in part["faces"])
     assert sum(f["area"] for f in part["faces"]) == pytest.approx(model.Area())
     assert sum(e["length"] for e in part["edges"]) == pytest.approx(96)
+
+
+def test_package_embeds_current_resolved_checks(tmp_path):
+    from opencad.engine import build
+    from opencad.ir import Plan
+    from opencad.manufacture import package
+
+    plan = Plan(
+        name="review",
+        parameters={"height": 6},
+        features=[dict(id="block", op="box", args=dict(length=25, width=15, height="=height"))],
+        checks=[
+            dict(component="block", metric="z", target="=height", tolerance=1e-8),
+            dict(metric="z", target=7, tolerance=0.1),
+            dict(
+                metric="face_distance",
+                selector={"normal": [0, 0, 1]},
+                second={"normal": [0, 0, -1]},
+                target="=height",
+                tolerance=0.01,
+            ),
+        ],
+    )
+    model = build(plan, accept=False)
+    # Calling the original positional API must never invent measurements.
+    path = export_viewer(model.parts, tmp_path, plan.model_dump(mode="json"), [])
+    target = _scene(path)["checks"][0]
+    assert target["target"] == "=height" and "measured" not in target
+    package(model, tmp_path, formats=["viewer"])
+    rows = _scene(path)["checks"]
+    assert rows == model.report["checks"]
+    assert rows[0]["component"] == "block" and rows[0]["target"] == 6
+    assert rows[1]["component"] is None and rows[1]["measured"] == 6
+    assert [row["passed"] for row in rows] == [True, False, True]
 
 
 def test_precision_and_multibody_metadata(tmp_path):

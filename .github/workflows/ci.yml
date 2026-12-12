@@ -76,9 +76,13 @@ jobs:
           merge-multiple: true
           path: artifacts/platforms
       - name: Verify three independent runs and compare measurements
-        run: uv run --no-sync python scripts/qualify.py aggregate --input artifacts/platforms --output artifacts/comparison.json
+        run: |
+          uv run --no-sync python scripts/qualify.py aggregate --input artifacts/platforms --output artifacts/comparison.json --markdown artifacts/comparison.md
+          cat artifacts/comparison.md >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         with:
           name: headless-comparison
-          path: artifacts/comparison.json
+          path: |
+            artifacts/comparison.json
+            artifacts/comparison.md
           if-no-files-found: error

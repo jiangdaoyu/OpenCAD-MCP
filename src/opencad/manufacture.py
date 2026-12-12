@@ -132,8 +132,17 @@ def package(model, directory, formats=None, previous=None, width=1600):
             result = interference(parts)
             write_json(directory / "interference.json", result)
             export_viewer(
-                parts, directory, plan.model_dump(mode="json"), result["interference"], previous
+                parts,
+                directory,
+                plan.model_dump(mode="json"),
+                result["interference"],
+                previous,
+                checks=model.report.get("checks"),
             )
+        elif fmt == "inspection":
+            from .inspection import write_inspection
+
+            write_inspection(model, directory / "inspection.csv")
         elif fmt == "fcstd":
             from .freecad import export_fcstd
 

@@ -1,4 +1,5 @@
 import asyncio
+import hashlib
 import os
 import socket
 import subprocess
@@ -32,6 +33,7 @@ async def test_stdio(tmp_path):
         plan = await call(
             "create_modeling_plan", kind="box", parameters={"width": 20, "length": 30, "height": 8}
         )
+        plan["checks"] = [{"metric": "volume", "target": 4800, "tolerance": 0.01}]
         messages = []
 
         async def progress(i, total, msg):
@@ -49,8 +51,14 @@ async def test_stdio(tmp_path):
         views = await client.call_tool("render_multiview", dict(project="work", width=480))
         assert not views.isError, views.content[0].text
         assert len([x for x in views.content if x.type == "image"]) == 4
-        export = await call("export_manufacturing_package", project="work", formats=["step", "viewer"])
-        assert (Path(export["directory"]) / "viewer.html").is_file()
+        export = await call(
+            "export_manufacturing_package", project="work", formats=["step", "viewer", "inspection"]
+        )
+        files = Path(export["directory"])
+        assert (files / "viewer.html").is_file()
+        inspection = (files / "inspection.csv").read_bytes()
+        assert b"volume" in inspection
+        assert hashlib.sha256(inspection).hexdigest() == export["manifest"]["sha256"]["inspection.csv"]
         err = await client.call_tool("inspect_geometry", {"project": "../unsafe"})
         assert err.isError and err.structuredContent["error"]["code"] == "ValueError"
 
@@ -82,6 +90,9 @@ async def test_http(tmp_path):
             ):
                 await client.initialize()
                 result = await client.call_tool("capabilities", {})
+                capabilities = result.structuredContent
+                assert "inspection" in capabilities["export_formats"]
+                assert ("fcstd" in capabilities["export_formats"]) == capabilities["freecad"]
                 assert not result.isError, result.content[0].text
                 assert "cylinder" in result.structuredContent["features"]
     finally:

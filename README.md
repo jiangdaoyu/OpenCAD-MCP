@@ -6,7 +6,7 @@ Build parametric mechanical parts and assemblies with an MCP client or a JSON pl
 
 ![Nine-component planetary reduction stage in the offline viewer](docs/viewer.png)
 
-**Local alpha 0.1.0a3.** Tested on macOS arm64. Windows x64 and Linux have CI jobs awaiting execution. The separate [SOLIDWORKS adapter](docs/native.md) is experimental. No commercial CAD version has passed live acceptance. The optional [editable FCStd subset](docs/freecad.md) passed a real FreeCADCmd save, edit and reopen test on Apple Silicon.
+**Alpha 0.1.0a4.** [CI results](https://github.com/jiangdaoyu/OpenCAD-MCP/actions/workflows/ci.yml) cover the independent engine on macOS arm64, Windows x64 and Linux x64. For any revision, check the final comparison job and its [evidence](docs/qualification.md). The separate [SOLIDWORKS adapter](docs/native.md) is experimental. No commercial CAD version has passed live acceptance. The optional [editable FCStd subset](docs/freecad.md) passed a real FreeCADCmd save, edit and reopen test on Apple Silicon.
 
 ## First model
 
@@ -14,7 +14,7 @@ Install [uv](https://docs.astral.sh/uv/) and run the following from a checkout. 
 
 ```sh
 ./scripts/install.sh
-.venv/bin/opencad build examples/plate.json
+.venv/bin/opencad build examples/plate.json --formats step brep viewer inspection
 .venv/bin/opencad build bench/cases/L3_planetary.json --formats step brep viewer png
 ```
 
@@ -22,10 +22,10 @@ On Windows use PowerShell.
 
 ```powershell
 .\scripts\install.ps1
-.\.venv\Scripts\opencad.exe build examples\plate.json
+.\.venv\Scripts\opencad.exe build examples\plate.json --formats step brep viewer inspection
 ```
 
-Open `viewer.html` in the returned directory. The plate has two 10 mm through holes, four 6 mm corner radii and dimensional and volume checks. Keep `plan.json` to edit parameters. STEP and BREP preserve shape without the feature graph. Files stay under `OPENCAD_HOME`, which defaults to `~/.opencad`. Each successful export creates a fresh package.
+Open `viewer.html` in the returned directory. The Acceptance panel links target dimensions and measured values to the model. The [inspection sheet](docs/inspection.md) in `inspection.csv` records all six checks, including their units and deviations. The plate has two 10 mm through holes, four 6 mm corner radii and dimensional and volume checks. Keep `plan.json` to edit parameters. STEP and BREP preserve shape without the feature graph. Files stay under `OPENCAD_HOME`, which defaults to `~/.opencad`. Each successful export creates a fresh package.
 
 For a minimal runtime installation use `python -m pip install .` in a fresh Python 3.13 environment. For a Windows desktop adapter include `.[native]` or pass `-Native` to the installer. The open engine can run without either commercial CAD or FreeCAD.
 

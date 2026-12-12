@@ -76,7 +76,27 @@ private final class BrowserProbe: NSObject, WKNavigationDelegate, WKScriptMessag
           click('#measure');
           click('.part input');
           verify(get('status').textContent.startsWith('1 / 2'), 'hide');
+          const rows = get('checks').querySelectorAll('.check');
+          const values = row => Array.from(row.querySelectorAll('dd'), node => node.textContent);
+          verify(!get('checkList').hidden && get('checkCount').textContent === '2 / 4 passed', 'check count');
+          verify(rows[0].querySelector('.pass') && values(rows[0]).join(',') === '24,±1e-8,24,0', 'CAD diameter');
+          verify(rows[1].querySelector('.fail') && rows[1].textContent.includes('mm³'), 'volume failure');
+          verify(rows[3].textContent.includes('No result') && values(rows[3])[2] === '—', 'absent measurement');
+          verify(!get('unsafe') && values(rows[3])[0].includes('<img'), 'inert target text');
+          click('#checks summary');
+          verify(rows[0].querySelector('details').open && rows[0].textContent.includes('CYLINDER'), 'selector');
+          click('[data-axis=Z]');
+          click('#compare');
+          rows[1].querySelector('button').click();
+          verify(get('status').textContent.startsWith('1 / 2') && read().includes('unit.base') &&
+            read().includes('Fail') && rows[1].classList.contains('related'), 'check isolation');
+          verify(get('clip').hidden && get('compare').getAttribute('aria-pressed') === 'false', 'current revision');
+          rows[2].querySelector('button').click();
+          verify(get('status').textContent.startsWith('2 / 2') && read().includes('Whole model'), 'whole model');
+          click('.part button');
+          verify(rows[1].classList.contains('related') && !rows[0].classList.contains('related'), 'reverse link');
           click('#show');
+          verify(!document.querySelector('.check.related'), 'clear check highlight');
           click('#xray'); click('#xray');
           click('#compare');
           verify(read().includes('previous'), 'previous revision');

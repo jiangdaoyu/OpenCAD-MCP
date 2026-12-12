@@ -628,7 +628,8 @@
           "dxf",
           "viewer",
           "png",
-          "fcstd"
+          "fcstd",
+          "inspection"
         ],
         "type": "string"
       },

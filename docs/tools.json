@@ -865,7 +865,8 @@
                   "dxf",
                   "viewer",
                   "png",
-                  "fcstd"
+                  "fcstd",
+                  "inspection"
                 ],
                 "type": "string"
               },
@@ -1526,7 +1527,8 @@
                   "dxf",
                   "viewer",
                   "png",
-                  "fcstd"
+                  "fcstd",
+                  "inspection"
                 ],
                 "type": "string"
               },
@@ -2483,7 +2485,8 @@
                   "dxf",
                   "viewer",
                   "png",
-                  "fcstd"
+                  "fcstd",
+                  "inspection"
                 ],
                 "type": "string"
               },
@@ -3177,7 +3180,8 @@
                   "dxf",
                   "viewer",
                   "png",
-                  "fcstd"
+                  "fcstd",
+                  "inspection"
                 ],
                 "type": "string"
               },
@@ -3264,7 +3268,7 @@
   },
   {
     "name": "export_manufacturing_package",
-    "description": "Write a self-contained local package. Supply a previous revision for the viewer overlay.",
+    "description": "Export a local package. Use inspection for a dimensional CSV and previous for a viewer overlay.",
     "inputSchema": {
       "properties": {
         "project": {
@@ -3285,7 +3289,8 @@
                   "dxf",
                   "viewer",
                   "png",
-                  "fcstd"
+                  "fcstd",
+                  "inspection"
                 ],
                 "type": "string"
               },

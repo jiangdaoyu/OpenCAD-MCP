@@ -49,6 +49,44 @@
   byId('features').parentElement.hidden = !data.features.length;
   byId('params').parentElement.hidden = !Object.keys(data.parameters).length;
 
+  // These are CAD report values. Camera, mesh and clipping changes never
+  // affect them. Preserve small tolerances and boundary failures verbatim.
+  const checks = data.checks.map(check => {
+    const {metric, component, measured, passed, target, tolerance} = check;
+    const label = ['x','y','z'].includes(metric) ? metric.toUpperCase() + ' extent'
+      : metric.replaceAll('_', ' ');
+    const unit = metric === 'mass' ? 'kg' : metric === 'volume' ? 'mm³'
+      : ['area','face_area'].includes(metric) ? 'mm²' : 'mm';
+    const known = Number.isFinite(measured);
+    const status = !known ? 'No result' : passed === true ? 'Pass' : passed === false ? 'Fail' : 'Unrated';
+    const row = append(byId('checks'), 'div');
+    row.className = 'check';
+    const badge = append(row, 'strong', status);
+    if (known && typeof passed === 'boolean') badge.className = passed ? 'pass' : 'fail';
+    append(row, 'b', label + ' · ' + unit);
+    const button = append(row, 'button', component ?? 'Whole model');
+    button.disabled = true;
+    const values = append(row, 'dl');
+    const entry = (key, value) => {
+      append(values, 'dt', key);
+      append(values, 'dd', value);
+    };
+    entry('Target', target);
+    entry('Tolerance', '±' + tolerance);
+    entry('Measured', known ? measured : '—');
+    if (known && Number.isFinite(check.error)) entry('Abs. error', check.error);
+    if (check.selector) {
+      const details = append(row, 'details');
+      append(details, 'summary', 'Selectors');
+      append(details, 'p', JSON.stringify(check.selector, null, 2));
+      if (check.second) append(details, 'p', JSON.stringify(check.second, null, 2));
+    }
+    return {row, button, component, status, label};
+  });
+  byId('checkList').hidden = !checks.length;
+  const passedCount = checks.filter(c => c.status === 'Pass').length;
+  byId('checkCount').textContent = passedCount + ' / ' + checks.length + ' passed';
+
   if (data.precision_warning) {
     byId('precision').hidden = false;
     byId('precision').textContent = 'Large coordinates · float32 spacing near the scene limits is ' +
@@ -180,6 +218,28 @@
     };
   });
 
+  for (const {component, button, label, status} of checks) {
+    const match = items.find(item => item.part.name === component);
+    if (component != null && !match) {
+      button.title = 'Component unavailable in this export';
+      continue;
+    }
+    button.disabled = false;
+    button.title = match ? 'Isolate and fit ' + component : 'Fit the entire model';
+    button.onclick = () => {
+      stopMeasuring();
+      resetExplode();
+      old.visible = false;
+      press(byId('compare'), false);
+      if (sectionAxis) document.querySelector('[data-axis=""]').click();
+      for (const item of items) item.group.visible = item.check.checked = !match || item === match;
+      if (match) select(match, 'part');
+      fit();
+      write(button.textContent + ' · ' + label + ' · ' + status);
+      if (byId('sidebar').classList.contains('visible')) byId('drawer').click();
+    };
+  }
+
   function dot(position, radius, color) {
     const point = new THREE.Mesh(new THREE.SphereGeometry(radius, 16, 10),
       new THREE.MeshBasicMaterial({color, depthTest:false, transparent:true, depthWrite:false}));
@@ -288,6 +348,7 @@
     if (selection) {
       press(selection.button,false);
       selection.mesh.material.emissive.setHex(0);
+      for (const check of checks) check.row.classList.remove('related');
     }
     if (highlight) dispose(highlight);
     for (const obj of [...measureLayer.children]) dispose(obj);
@@ -299,6 +360,9 @@
     selection = item;
     press(item.button,true);
     const {part, mesh, group} = item;
+    for (const check of checks) {
+      if (check.component === part.name) check.row.classList.add('related');
+    }
     let text = part.name;
     if (mode === 'part') {
       mesh.material.emissive.setHex(0x09472f);

@@ -5,7 +5,7 @@ import math
 import re
 from io import BytesIO
 
-from .ir import Plan
+from .ir import EXPORT_FORMATS, Plan
 from .store import Store
 from .repair import repair
 
@@ -172,6 +172,7 @@ def dispatch(action, data, progress=None, root=None):
         from .mates import CONSTRAINTS
         from .native import capabilities
 
+        freecad = available()
         return dict(
             cadquery=cadquery.__version__,
             cad_ir=["1.0", "1.1"],
@@ -181,7 +182,8 @@ def dispatch(action, data, progress=None, root=None):
             fasteners=fastener_catalog(),
             reference_inputs={"dxf": ["LINE", "ARC", "CIRCLE", "LWPOLYLINE"], "plate": ["PNG", "JPEG"]},
             solidworks=capabilities(),
-            freecad=available(),
+            freecad=freecad,
+            export_formats=[fmt for fmt in EXPORT_FORMATS if fmt != "fcstd" or freecad],
             solvers=[],
         )
     if action == "create":

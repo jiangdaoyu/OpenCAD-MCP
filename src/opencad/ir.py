@@ -3,12 +3,16 @@
 import ast
 import math
 import operator
-from typing import Annotated, Literal
+from typing import Annotated, Literal, get_args
 
 from pydantic import BaseModel, ConfigDict, Field, JsonValue, model_validator
 
 Id = Annotated[str, Field(pattern=r"^[A-Za-z][A-Za-z0-9_]{0,47}$")]
 Vector = tuple[float, float, float]
+ExportFormat = Literal[
+    "step", "brep", "iges", "3mf", "stl", "drawing", "dxf", "viewer", "png", "fcstd", "inspection"
+]
+EXPORT_FORMATS = get_args(ExportFormat)
 OPS = {ast.Add: operator.add, ast.Sub: operator.sub, ast.Mult: operator.mul, ast.Div: operator.truediv}
 
 
@@ -187,9 +191,7 @@ class Plan(Strict):
     mates: list[Mate] = Field(default_factory=list, max_length=128, exclude_if=lambda items: not items)
     assumptions: list[str] = Field(default_factory=list, max_length=128)
     manufacturing: dict[str, JsonValue] = Field(default_factory=dict)
-    exports: list[
-        Literal["step", "brep", "iges", "3mf", "stl", "drawing", "dxf", "viewer", "png", "fcstd"]
-    ] = Field(default_factory=lambda: ["step", "brep"])
+    exports: list[ExportFormat] = Field(default_factory=lambda: ["step", "brep"])
 
     @model_validator(mode="after")
     def topology(self):

@@ -12,14 +12,13 @@ import anyio
 from mcp.server.fastmcp import Context, FastMCP
 from mcp.types import CallToolResult, ImageContent, TextContent
 
-from .ir import Plan
+from .ir import ExportFormat as Format, Plan
 from .repair import Adjustment
 from .native import request
 from .runner import run
 from .workflow import failure
 
 mcp = FastMCP("OpenCAD-MCP", host="127.0.0.1", stateless_http=True, max_request_body_size=6500000)
-Format = Literal["step", "brep", "iges", "3mf", "stl", "drawing", "dxf", "viewer", "png", "fcstd"]
 
 
 def response(msg):
@@ -264,7 +263,7 @@ async def compare_models(
 async def export_manufacturing_package(
     ctx: Context, project: str, formats: list[Format] | None = None, previous: int | None = None
 ) -> CallToolResult:
-    """Write a self-contained local package. Supply a previous revision for the viewer overlay."""
+    """Export a local package. Use inspection for a dimensional CSV and previous for a viewer overlay."""
     return await call(ctx, "export", project=project, formats=formats, previous=previous)
 
 

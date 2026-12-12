@@ -30,8 +30,10 @@ def export_viewer(
     plan: dict,
     interference: list[dict],
     previous: dict[str, cq.Shape] | None = None,
+    *,
+    checks: list[dict] | None = None,
 ) -> Path:
-    """Write a self-contained HTML viewer. No remote imports or arbitrary code in plans."""
+    """Embed current report checks, or show only the plan's unmeasured requirements."""
     current = meshes(parts, inspectable=True)
     old = meshes(previous, inspectable=False) if previous else []
     bounds = np.array([m.bounds for m in current])
@@ -43,6 +45,11 @@ def export_viewer(
     all_bounds = np.array([m.bounds for m in current + old]).reshape(-1, 3)
     extent = np.max(np.abs(all_bounds - origin))
     step_mm = float(np.spacing(np.float32(extent)))
+    # Report rows already contain resolved targets and selectors. Never pair
+    # measurements with plan expressions by position or by metric name.
+    fields = ("component", "metric", "selector", "second", "target", "tolerance")
+    if checks:
+        fields += ("measured", "error", "passed")
     scene = {
         "float32_spacing_mm": step_mm,
         "precision_warning": step_mm >= 0.001,
@@ -52,6 +59,7 @@ def export_viewer(
         "size": (high - low).tolist(),
         "name": plan.get("name", "Assembly"),
         "parameters": plan.get("parameters", {}),
+        "checks": [{key: item.get(key) for key in fields} for item in checks or plan.get("checks", [])],
         "features": [
             {key: item.get(key) for key in ("id", "op", "inputs", "args")}
             for item in plan.get("features", [])

@@ -9,7 +9,7 @@ import sys
 from importlib.metadata import version
 from pathlib import Path
 
-from .ir import Plan
+from .ir import EXPORT_FORMATS, Plan
 from .runner import run
 
 
@@ -127,7 +127,7 @@ def main():
         if name in ("export", "history"):
             sub.add_argument("project")
         if name in ("build", "export"):
-            sub.add_argument("--formats", nargs="+")
+            sub.add_argument("--formats", nargs="+", choices=EXPORT_FORMATS)
         if name == "export":
             sub.add_argument("--previous", type=int)
     try:

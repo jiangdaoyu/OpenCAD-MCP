@@ -6,7 +6,7 @@
 
 ![本地 Viewer 中的九组件行星齿轮机构](docs/viewer.png)
 
-**当前为 0.1.0a3 本地预览版。** 已在 Apple Silicon Mac 上实测。已编写 Windows x64 和 Linux 的 CI 任务，尚无对应平台的执行结果。通过 FreeCADCmd 实测了[可编辑 FCStd 子集](docs/freecad.md)的保存、重开、改参和重算。Windows COM 适配器已完成离线测试，真实 SolidWorks 桌面和跨机联调仍需对应环境验收。未认定任何 SolidWorks 版本通过兼容性测试。
+**当前为 0.1.0a4 预览版。** [三平台 CI](https://github.com/jiangdaoyu/OpenCAD-MCP/actions/workflows/ci.yml)分别在 macOS ARM64、Windows x64 和 Linux x64 上测试独立引擎。查看某次提交的最终比较作业及[实测档案](docs/qualification.md)，可核对各平台几何差异。通过 FreeCADCmd 实测了[可编辑 FCStd 子集](docs/freecad.md)的保存、重开、改参和重算。Windows COM 适配器已完成离线测试，真实 SolidWorks 桌面和跨机联调仍需对应环境验收。未认定任何 SolidWorks 版本通过兼容性测试。
 
 ## 安装并生成第一个模型
 
@@ -14,7 +14,7 @@
 
 ```sh
 ./scripts/install.sh
-.venv/bin/opencad build examples/plate.json
+.venv/bin/opencad build examples/plate.json --formats step brep viewer inspection
 .venv/bin/opencad build bench/cases/L3_planetary.json --formats step brep viewer png
 ```
 
@@ -22,10 +22,10 @@ Windows 用户在 PowerShell 中运行以下命令。
 
 ```powershell
 .\scripts\install.ps1
-.\.venv\Scripts\opencad.exe build examples\plate.json
+.\.venv\Scripts\opencad.exe build examples\plate.json --formats step brep viewer inspection
 ```
 
-终端返回的 `directory` 是本次输出目录。用浏览器打开其中的 `viewer.html` 可旋转、剖切、选择、量取和导出截图。安装板包含两个直径 10 毫米的通孔和四个半径 6 毫米的圆角。计划会检查外形尺寸、孔径、面间距和体积。保留 `plan.json` 以编辑参数，STEP 和 BREP 文件只携带几何。默认工作目录为 `~/.opencad`。
+终端返回的 `directory` 是本次输出目录。打开 `inspection.csv` 可查阅六项[检验记录](docs/inspection.md)，包括目标值、实测值、偏差和公差。在 Viewer 中展开 Acceptance 面板，可定位相关组件。用浏览器打开其中的 `viewer.html` 可旋转、剖切、选择、量取和导出截图。安装板包含两个直径 10 毫米的通孔和四个半径 6 毫米的圆角。计划会检查外形尺寸、孔径、面间距和体积。保留 `plan.json` 以编辑参数，STEP 和 BREP 文件只携带几何。默认工作目录为 `~/.opencad`。
 
 ## 复现闭环机构
 

@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.0a4 · Cross-platform preview
+
+- Added an optional inspection CSV. It remeasures declared checks on the placed geometry, preserves source expressions and records tolerances, units and signed deviations.
+- Linked the offline viewer's inspection results to component isolation and selection. The panel distinguishes missing measurements from a failed check.
+- Unified the CAD-IR, MCP and CLI export format lists. Capability discovery now reports the formats available on this host.
+- Included dimensional inspection in the MCP mechanism example and clean wheel tests. The three-host comparison now produces an Actions summary with test counts, timings and geometric spreads.
+
 ## 0.1.0a3 · Local preview
 
 - Added DXF section import with signed arcs, explicit units, topology checks and analytic area validation. Added calibrated plate image fitting, conflict rejection and an MCP reconstruction demonstration.

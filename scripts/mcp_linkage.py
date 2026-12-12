@@ -111,7 +111,7 @@ async def demonstrate(client, root):
     result = await tool(
         "export_manufacturing_package",
         project=project,
-        formats=["step", "brep", "viewer", "png"],
+        formats=["step", "brep", "viewer", "png", "inspection"],
         previous=initial["id"],
     )
     (root / "roundtrip.json").write_text(

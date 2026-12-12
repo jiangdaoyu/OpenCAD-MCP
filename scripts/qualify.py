@@ -2,6 +2,7 @@
 
 import argparse
 import contextlib
+import csv
 import importlib.metadata
 import io
 import json
@@ -45,7 +46,7 @@ PLATFORMS = {
     "windows-x64": ("Windows", "amd64"),
     "linux-x64": ("Linux", "x86_64"),
 }
-WHEEL_FILES = {"model.step", "model.brep", "plan.json", "report.json", "bom.csv"}
+WHEEL_FILES = {"model.step", "model.brep", "plan.json", "report.json", "bom.csv", "inspection.csv"}
 TOOLS = (
     "diagnose_model_failure",
     "repair_model",
@@ -419,7 +420,7 @@ print(version("opencad-mcp"))
         )
         doctor = json.loads(run(cli, "doctor"))
         build = json.loads(
-            run(cli, "build", ROOT / "examples/four_bar.json", "--formats", "step", "brep")
+            run(cli, "build", ROOT / "examples/four_bar.json", "--formats", "step", "brep", "inspection")
         )
         out = Path(build["directory"]).resolve()
         require(out.parent == home, "unexpected wheel output")
@@ -428,6 +429,27 @@ print(version("opencad-mcp"))
         return dict(
             name=name, sha256=checksum, version=version, doctor=doctor, files=build["manifest"]["sha256"]
         ), files
+
+
+def verify_linkage_sheet(raw, checks):
+    """Check the installed CLI's CSV against the known assembly and exact report."""
+    rows = list(csv.DictReader(io.StringIO(raw.decode("utf-8-sig"), newline="")))
+    require(len(rows) == len(checks) == 2, "incomplete wheel inspection")
+    for index, (row, check) in enumerate(zip(rows, checks, strict=True)):
+        target = (11, 58)[index]
+        measured = float(row["measured"])
+        require(
+            row["check_index"] == str(index)
+            and row["metric"] == check["metric"] == ("z", "x")[index]
+            and row["component"] == (check["component"] or "") == ("", "coupler")[index]
+            and row["unit"] == "mm"
+            and float(row["target"]) == check["target"] == target
+            and float(row["tolerance"]) == check["tolerance"] == 0.001
+            and measured == check["measured"]
+            and abs(measured - target) <= 0.001
+            and row["status"] == "PASS",
+            "wrong wheel inspection measurement",
+        )
 
 
 def verify_wheel(wheel, files, host):
@@ -462,6 +484,7 @@ def verify_wheel(wheel, files, host):
         and all(r["passed"] is True for r in report["checks"]),
         "wheel model failed",
     )
+    verify_linkage_sheet(files["inspection.csv"], report["checks"])
     return dict(version=wheel["version"], sha256=wheel["sha256"], doctor=doc, volume_mm3=total["volume"])
 
 
@@ -638,16 +661,60 @@ def compare(results):
     return comparison
 
 
-def aggregate(folder, output):
+def acceptance_markdown(summary):
+    """Present only validated measurements and counts. Omit filenames from runner logs."""
+    lines = [
+        "## OpenCAD-MCP headless acceptance",
+        "",
+        f"Commit `{summary['source']['commit']}`",
+        "",
+        "| Platform | Python | Passed | Skipped | MCP calls | Poses | Cases | CAD-Bench seconds |",
+        "|---|---|---:|---:|---:|---:|---:|---:|",
+    ]
+    for name in PLATFORMS:
+        host = summary["platforms"][name]
+        tests, mcp, cases = host["pytest"], host["mcp"], host["cases"]
+        elapsed = sum(row["seconds"] for row in cases.values())
+        lines.append(
+            f"| {name} | {host['python']} | {tests['passed']} | {len(tests['skipped'])} "
+            f"| {mcp['calls']} | {mcp['poses']} | {len(cases)} | {elapsed:.2f} |"
+        )
+    lines.extend(
+        [
+            "",
+            "The installed wheels reproduced the four-bar assembly and its dimensional inspection sheet. "
+            "The comparison artifact lists individual skips. Live SOLIDWORKS acceptance remains separate.",
+            "",
+            "### Cross-platform spread",
+            "",
+            "Each entry shows the larger spread across the original and edited models. "
+            "Coordinate spread covers the centroid and bounding box in millimetres.",
+            "",
+            "| CAD-Bench case | Relative volume spread | Coordinate spread (mm) |",
+            "|---|---:|---:|",
+        ]
+    )
+    for name, stages in summary["comparisons"].items():
+        volume = max(row["relative_volume_spread"] for row in stages.values())
+        location = max(row["max_coordinate_spread_mm"] for row in stages.values())
+        lines.append(f"| `{name}` | {volume:.6g} | {location:.6g} |")
+    return "\n".join(lines) + "\n"
+
+
+def aggregate(folder, output, markdown=None):
     require(
         {p.name for p in folder.iterdir()} == {p + ".zip" for p in PLATFORMS},
         "expected exactly three platform archives",
     )
     revision, tests = source(), suite()
+    require(not revision["dirty"], "comparison requires a clean checkout")
     results = {k: verify(folder / (k + ".zip"), k, revision, tests) for k in PLATFORMS}
     summary = dict(source=revision, platforms=results, comparisons=compare(results))
     with output.open("xb") as f:
         f.write(encode(summary))
+    if markdown is not None:
+        with markdown.open("x", encoding="utf-8", newline="\n") as f:
+            f.write(acceptance_markdown(summary))
     print("All three headless runs verified against", revision["sha256"])
 
 
@@ -662,13 +729,14 @@ def main():
     p = sub.add_parser("aggregate")
     p.add_argument("--input", type=Path, required=True)
     p.add_argument("--output", type=Path, required=True)
+    p.add_argument("--markdown", type=Path)
     args = parser.parse_args()
     if args.command == "start":
         start(args.run)
     elif args.command == "collect":
         collect(args.run, args.platform)
     else:
-        aggregate(args.input, args.output)
+        aggregate(args.input, args.output, args.markdown)
 
 
 if __name__ == "__main__":
