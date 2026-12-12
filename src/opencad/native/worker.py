@@ -45,6 +45,29 @@ def features(doc, kind):
         item = invoke(item, "GetNextFeature")
 
 
+def one_body(feature):
+    faces = invoke(feature, "GetFaces")
+    require(faces is not None and len(faces) > 0, "Feature created no faces")
+    # Each accepted operation must produce precisely one body. No topology index is persisted.
+    bodies = {}
+    for face in faces:
+        body = invoke(face, "GetBody")
+        bodies[body.Name] = body
+    require(len(bodies) == 1, "Native feature produced multiple bodies")
+    return next(iter(bodies.values()))
+
+
+def revolve_direction(body):
+    # For a one-sided profile on XY and an incomplete sweep, the signed integral
+    # of sin(theta) over the sweep fixes the sign of the body's Z centroid.
+    props = invoke(body, "GetMassProperties", 1.0)
+    require(
+        props is not None and len(props) >= 3 and math.isfinite(props[2]) and abs(props[2]) > 1e-12,
+        "Cannot determine partial revolve direction",
+    )
+    return 1 if props[2] > 0 else -1
+
+
 def template(kind):
     path = Path(os.environ.get(f"OPENCAD_{kind}_TEMPLATE", ""))
     require(
@@ -144,11 +167,16 @@ class Desktop:
         invoke(manager, "InsertSketch", True)
         require(manager.ActiveSketch is not None, "No active 2D sketch")
         dx, dy, _ = node["offset"]
+        axis = None
         old = manager.AddToDB
         try:
             manager.AddToDB = True
             for item in node["profile"]:
                 self.entity(manager, item, dx, dy)
+            if node["op"] == "revolve":
+                coords = [v / 1000 for endpoint in node["axis"] for v in endpoint]
+                axis = invoke(manager, "CreateCenterLine", *coords)
+                require(axis is not None and axis.ConstructionGeometry, "Revolve axis creation failed")
         finally:
             manager.AddToDB = old
             invoke(manager, "InsertSketch", True)
@@ -156,6 +184,10 @@ class Desktop:
         require(len(new) == 1, "Could not resolve the newly created sketch")
         invoke(doc, "ClearSelection2", True)
         require(invoke(new[0], "Select2", False, 0), "Sketch selection failed")
+        if axis is not None:
+            data = invoke(doc.SelectionManager, "CreateSelectData")
+            data.Mark = 16
+            require(invoke(axis, "Select4", True, data), "Revolve axis selection failed")
 
     @staticmethod
     def entity(manager, item, dx, dy):
@@ -182,6 +214,15 @@ class Desktop:
             return
         elif kind == "line":
             obj = invoke(manager, "CreateLine", *point(item["start"]), *point(item["end"]))
+        elif kind == "arc":
+            obj = invoke(
+                manager,
+                "CreateArc",
+                *point(item["center"]),
+                *point(item["start"]),
+                *point(item["end"]),
+                item["direction"],
+            )
         else:
             raise NativeError("Unsupported native sketch entity")
         require(obj is not None, "Sketch entity construction failed")
@@ -278,6 +319,63 @@ class Desktop:
             )
         return self.feature_body(result, node)
 
+    def revolve(self, doc, node):
+        self.sketch(doc, node)
+        self.check()
+        radians = math.radians(abs(node["angle"]))
+        feature = invoke(
+            doc.FeatureManager,
+            "FeatureRevolve2",
+            True,  # single direction, solid boss
+            True,
+            False,
+            False,
+            node["angle"] < 0,
+            False,
+            0,  # blind end conditions
+            0,
+            radians,
+            0.0,
+            False,  # offsets disabled
+            False,
+            0.0,
+            0.0,
+            0,  # no thin walls
+            0.0,
+            0.0,
+            False,  # keep separate until explicit IR Boolean
+            True,
+            True,
+        )
+        body = self.feature_body(feature, node)
+        expected = node["side"] * (1 if node["angle"] > 0 else -1)
+        if abs(node["angle"]) < 360 and revolve_direction(body) != expected:
+            # The desktop may choose the opposite default sense for the selected axis.
+            self.check()
+            name = feature.Name
+            definition = invoke(feature, "GetDefinition")
+            require(
+                invoke(definition, "AccessSelections", doc, self.types.null),
+                "Could not access revolve selections",
+            )
+            try:
+                definition.ReverseDirection = not definition.ReverseDirection
+            except BaseException:
+                invoke(definition, "ReleaseSelectionAccess")
+                raise
+            require(
+                invoke(feature, "ModifyDefinition", definition, doc, self.types.null),
+                "Revolve direction change failed",
+            )
+            require(invoke(doc, "ForceRebuild3", False), "Revolve rebuild failed")
+            feature = invoke(doc, "FeatureByName", name)
+            require(feature is not None and feature.Name == name, "Revolve feature unavailable")
+            body = one_body(feature)
+            require(revolve_direction(body) == expected, "Revolve direction mismatch")
+        angle = invoke(invoke(feature, "GetDefinition"), "GetRevolutionAngle", True)
+        require(math.isclose(angle, radians, abs_tol=1e-10), "Revolve angle mismatch")
+        return body
+
     def feature_body(self, feature, node):
         require(feature is not None, f"{node['op']} failed")
         feature.Name = f"oc_{len(self.tree)}_{node['id']}"
@@ -289,20 +387,14 @@ class Desktop:
         self.tree.append(
             {"source": node["id"], "operation": node["op"], "native": feature.Name, "edits": edits}
         )
-        faces = invoke(feature, "GetFaces")
-        require(faces is not None and len(faces) > 0, "Feature created no faces")
-        # Each accepted operation must produce precisely one body. No topology index is persisted.
-        bodies = {}
-        for face in faces:
-            body = invoke(face, "GetBody")
-            bodies[body.Name] = body
-        require(len(bodies) == 1, "Native feature produced multiple bodies")
-        return next(iter(bodies.values()))
+        return one_body(feature)
 
     def build(self, doc, node):
         self.check()
         if node["op"] == "extrude":
             return self.extrude(doc, node)
+        if node["op"] == "revolve":
+            return self.revolve(doc, node)
         left, right = [self.build(doc, c) for c in node["children"]]
         invoke(doc, "ClearSelection2", True)
         cut = node["op"] == "cut"

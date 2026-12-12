@@ -61,8 +61,11 @@ def profile(s):
     wires = s.Wires()
     if not wires or not all(w.IsClosed() for w in wires):
         raise ValueError("profile must be closed")
+    # The wire builder does not guarantee contour order. A containing planar
+    # boundary encloses the bounds of every strictly internal loop.
+    wires.sort(key=lambda wire: wire.BoundingBox().DiagonalLength, reverse=True)
     outer, *holes = only(sortWiresByBuildOrder(wires))
-    if not cq.Face.makeFromWires(outer, holes).isValid():
+    if len(holes) + 1 != len(wires) or not cq.Face.makeFromWires(outer, holes).isValid():
         raise ValueError("invalid sketch profile")
     return outer, holes
 

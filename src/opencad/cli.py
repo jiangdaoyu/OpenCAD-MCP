@@ -2,6 +2,7 @@
 
 import argparse
 import asyncio
+import base64
 import json
 import platform
 import sys
@@ -50,6 +51,38 @@ async def execute(args):
         )
     if args.command == "history":
         return await run("history", dict(project=args.project))
+    if args.command in ("profile", "fit-plate"):
+        with args.source.open("rb") as f:
+            raw = f.read(4_500_001)
+        if len(raw) > 4_500_000:
+            raise ValueError("reference file too large")
+        data = base64.b64encode(raw).decode("ascii")
+        if args.command == "profile":
+            return await run(
+                "dxf_profile",
+                dict(
+                    dxf_base64=data,
+                    thickness_mm=args.thickness_mm,
+                    units=args.units,
+                    layers=args.layer,
+                    name=args.name,
+                ),
+            )
+        view = None
+        if args.manifest:
+            view = json.loads(args.manifest.read_text(encoding="utf-8"))["views"]["top"]
+        line = args.calibration
+        return await run(
+            "photo",
+            dict(
+                data=data,
+                thickness_mm=args.thickness_mm,
+                view=view,
+                scale_mm=args.scale_mm,
+                calibration=[line[:2], line[2:]] if line else None,
+                name=args.name,
+            ),
+        )
     if args.command == "export":
         return await run(
             "export", dict(project=args.project, formats=args.formats, previous=args.previous)
@@ -72,6 +105,18 @@ async def execute(args):
 def main():
     parser = argparse.ArgumentParser(prog="opencad")
     commands = parser.add_subparsers(dest="command", required=True)
+    for name in ["profile", "fit-plate"]:
+        sub = commands.add_parser(name)
+        sub.add_argument("source", type=Path)
+        sub.add_argument("--thickness-mm", required=True, type=float)
+        sub.add_argument("--name", default="drawing_part" if name == "profile" else "reference_plate")
+        if name == "profile":
+            sub.add_argument("--units", choices=["mm", "cm", "m", "in"])
+            sub.add_argument("--layer", action="append")
+        else:
+            sub.add_argument("--manifest", type=Path)
+            sub.add_argument("--calibration", type=float, nargs=4, metavar=("X1", "Y1", "X2", "Y2"))
+            sub.add_argument("--scale-mm", type=float)
     for name in ["doctor", "schema", "capabilities", "build", "validate", "export", "history"]:
         sub = commands.add_parser(name)
         if name in ("build", "validate"):
@@ -89,7 +134,7 @@ def main():
         result = asyncio.run(execute(parser.parse_args()))
         output = result.get("result", result)
         print(json.dumps(output, indent=2, ensure_ascii=False))
-        if "error" in result or output.get("valid") is False:
+        if "error" in result or output.get("valid") is False or output.get("status") == "ambiguous":
             sys.exit(1)
     except Exception as e:
         print(json.dumps({"error": str(e)}), file=sys.stderr)

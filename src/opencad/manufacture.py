@@ -85,9 +85,12 @@ def package(model, directory, formats=None, previous=None, width=1600):
         out.writerow(["component", "material", "solids", "volume_mm3", "mass_kg"])
         for key, m in model.report["components"].items():
             material = plan.material_for(key)
-            out.writerow(
-                [safe_cell(key), safe_cell(material.name), m["solids"], m["volume"], m["mass"]]
-            )
+            out.writerow([safe_cell(key), safe_cell(material.name), m["solids"], m["volume"], m["mass"]])
+    if schedule := model.report.get("hardware"):
+        from .procurement import write_schedule
+
+        write_json(directory / "hardware.json", schedule)
+        write_schedule(schedule, directory / "procurement.csv", safe_cell)
     timings = {}
     views = None
     for fmt in dict.fromkeys(formats if formats is not None else plan.exports):

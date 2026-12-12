@@ -6,6 +6,7 @@ from pydantic import Field, TypeAdapter
 
 from opencad.ir import Plan
 
+from .profile import arc_geometry, positive_arc_loop, revolve_side
 from .protocol import FORMATS, Message, Options, Revise, Submit
 
 Positive = Annotated[float, Field(gt=0, le=1e6)]
@@ -43,6 +44,13 @@ class Segment(Message):
     end: Point
 
 
+class Arc(Message):
+    kind: Literal["arc"]
+    start: Point
+    mid: Point
+    end: Point
+
+
 class Polygon(Message):
     kind: Literal["polygon"]
     points: list[Point] = Field(min_length=3, max_length=128)
@@ -59,12 +67,19 @@ class Sketch(Message):
     origin: list[Coordinate] = Field(default_factory=lambda: [0.0, 0.0, 0.0], min_length=3, max_length=3)
     plane: Literal["XY"] = "XY"
     entities: list[
-        Annotated[Circle | Rectangle | Ellipse | Polygon | Segment, Field(discriminator="kind")]
+        Annotated[Circle | Rectangle | Ellipse | Polygon | Segment | Arc, Field(discriminator="kind")]
     ] = Field(min_length=1, max_length=128)
 
 
 class Extrude(Message):
     height: Positive
+    direction: list[Coordinate] | None = Field(default=None, min_length=3, max_length=3)
+
+
+class Revolve(Message):
+    start: list[Coordinate] = Field(min_length=3, max_length=3)
+    end: list[Coordinate] = Field(min_length=3, max_length=3)
+    angle: float = Field(default=360.0, ge=-360, le=360)
 
 
 class Translate(Message):
@@ -76,6 +91,7 @@ specs = {
     "cylinder": (0, Cylinder),
     "sketch": (0, Sketch),
     "extrude": (1, Extrude),
+    "revolve": (1, Revolve),
     "translate": (1, Translate),
     "instance": (1, Translate),
     "assembly": (None, Message),
@@ -128,10 +144,29 @@ def compile_plan(msg: Submit) -> dict:
                 raise ValueError("Expected one existing sketch datum")
             raw["origin"] = list(plan.datums[raw.pop("datum")])
         args = spec.model_validate(raw).model_dump()
-        if f.op == "extrude" and nodes[f.inputs[0]]["op"] != "sketch":
-            raise ValueError("Native extrude requires an XY sketch")
-        if f.op != "extrude" and any(nodes[k]["op"] == "sketch" for k in f.inputs):
-            raise ValueError("Native sketches can only feed an extrusion")
+        if f.op == "sketch":
+            args["entities"] = [
+                arc_geometry(item) if item["kind"] == "arc" else item for item in args["entities"]
+            ]
+        if f.op in ("extrude", "revolve"):
+            if nodes[f.inputs[0]]["op"] != "sketch":
+                raise ValueError(f"Native {f.op} requires an XY sketch")
+        elif any(nodes[k]["op"] == "sketch" for k in f.inputs):
+            raise ValueError("Native sketches can only feed an extrusion or revolution")
+        if f.op == "extrude":
+            entities = nodes[f.inputs[0]]["args"]["entities"]
+            if args["direction"] is not None:
+                if args["direction"] != [0, 0, 1]:
+                    raise ValueError("Native extrusion only accepts direction [0,0,1]")
+            elif any(e["kind"] == "arc" for e in entities) and not positive_arc_loop(entities):
+                raise ValueError(
+                    "Ambiguous or negative arc loop normal. Specify direction [0,0,1] for +Z"
+                )
+        if f.op == "revolve":
+            if options.feature != "solid" or args["angle"] == 0:
+                raise ValueError("Native revolve requires solid mode and a nonzero angle")
+            sketch = nodes[f.inputs[0]]["args"]
+            args["side"] = revolve_side(sketch["entities"], sketch["origin"], args["start"], args["end"])
         nodes[f.id] = {"id": f.id, "op": f.op, "args": args, "inputs": f.inputs}
 
     # Lower transformations into profile offsets. Bound work even for a DAG with heavy reuse.
@@ -168,7 +203,25 @@ def compile_plan(msg: Submit) -> dict:
             used.add(inputs[0])
             sketch = nodes[inputs[0]]["args"]
             profile = sketch["entities"]
-            xyz = [coord.validate_python(a + b) for a, b in zip(xyz, sketch["origin"])]
+            offset = [coord.validate_python(a + b) for a, b in zip(xyz, sketch["origin"])]
+            if op == "revolve":
+                if offset[2] != 0:
+                    raise ValueError("Native revolve must lie on XY at Z=0 after placement")
+                # The IR axis is in design coordinates, independent of the sketch datum.
+                axis = [
+                    [coord.validate_python(a + b) for a, b in zip(xyz, args[point])]
+                    for point in ("start", "end")
+                ]
+                return {
+                    "op": "revolve",
+                    "id": key,
+                    "profile": profile,
+                    "offset": offset,
+                    "axis": axis,
+                    "angle": args["angle"],
+                    "side": args["side"],
+                }
+            xyz = offset
         if options.feature == "sheet_base" and xyz[2] != 0:
             raise ValueError("Native sheet bases must start on XY")
         return {

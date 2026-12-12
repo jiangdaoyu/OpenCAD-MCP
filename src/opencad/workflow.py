@@ -16,6 +16,9 @@ ALIASES = {
     "行星齿轮": "planetary",
     "滚动轴承": "ball_bearing",
     "螺栓": "bolt",
+    "螺栓连接": "metric_joint",
+    "公制连接件": "metric_joint",
+    "metric joint": "metric_joint",
     "螺母": "nut",
     "弹簧": "spring",
     "机械臂": "robot_arm",
@@ -37,6 +40,9 @@ KEYS = {
     "高度": "height",
     "厚度": "width",
     "节圆直径": "pcd",
+    "夹紧厚度": "grip",
+    "夹持厚度": "grip",
+    "公称直径": "diameter",
 }
 
 
@@ -48,12 +54,37 @@ def requirements(text):
     names = {k: k for k in [*catalog(), "box", "cylinder"]} | ALIASES
     found = re.search("|".join(sorted(names, key=len, reverse=True)), text.lower())
     kind = names[found.group()] if found else None
+    numeric_text = text
     params = {}
+    if kind == "metric_joint":
+        from .mechanics import fastener_catalog
+
+        specs = list(
+            re.finditer(
+                r"(?<![a-z])m(\d+)(?:\s*[x×*]\s*(?:(\d+(?:\.\d+)?)\s*[x×*]\s*)?(\d+))?(?![.\d]|\s*[x×*])",
+                text.lower(),
+            )
+        )
+        if len(specs) > 1:
+            raise ValueError("use a single fastener specification")
+        if specs:
+            spec = specs[0]
+            diameter, pitch, length = spec.groups()
+            reference = fastener_catalog().get("M" + diameter)
+            if not reference or pitch and float(pitch) != reference["pitch"]:
+                raise ValueError("choose a supported coarse thread diameter and pitch")
+            params["diameter"] = float(diameter)
+            if length:
+                params["length"] = float(length)
+            numeric_text = text[: spec.start()] + " " + text[spec.end() :]
     for k, v in re.findall(
         r"((?<![a-zA-Z_])[a-zA-Z][a-zA-Z_]{0,47}|" + "|".join(KEYS) + r")\s*[:=：]?\s*(-?\d+(?:\.\d+)?)",
-        text,
+        numeric_text,
     ):
-        params[KEYS.get(k, k.lower())] = float(v)
+        key = KEYS.get(k, k.lower())
+        if key in params and params[key] != float(v):
+            raise ValueError(f"conflicting values for {key}")
+        params[key] = float(v)
     return dict(
         kind=kind,
         parameters=params,
@@ -137,7 +168,7 @@ def dispatch(action, data, progress=None, root=None):
 
         from .features import operations
         from .freecad import available
-        from .mechanics import catalog
+        from .mechanics import catalog, fastener_catalog
         from .mates import CONSTRAINTS
         from .native import capabilities
 
@@ -147,6 +178,8 @@ def dispatch(action, data, progress=None, root=None):
             mates=list(CONSTRAINTS),
             features=operations(),
             library=catalog(),
+            fasteners=fastener_catalog(),
+            reference_inputs={"dxf": ["LINE", "ARC", "CIRCLE", "LWPOLYLINE"], "plate": ["PNG", "JPEG"]},
             solidworks=capabilities(),
             freecad=available(),
             solvers=[],
@@ -157,6 +190,14 @@ def dispatch(action, data, progress=None, root=None):
         return requirements(**data)
     if action == "reference":
         return reference(**data)
+    if action == "dxf_profile":
+        from .dxf import import_profile
+
+        return import_profile(data)
+    if action == "photo":
+        from .photo import fit_plate
+
+        return fit_plate(**data)
     store = Store(root)
     if action in ("validate", "execute", "diagnose", "repair"):
         from .engine import build

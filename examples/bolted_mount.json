@@ -1,0 +1,259 @@
+{
+  "version": "1.1",
+  "name": "bolted_mount",
+  "units": "mm",
+  "parameters": {
+    "length": 96,
+    "width": 56,
+    "thickness": 8,
+    "bore": 9,
+    "pitch": 60,
+    "margin": "=(length-pitch)/2",
+    "diameter": 8,
+    "bolt_length": 30
+  },
+  "features": [
+    {
+      "id": "stock",
+      "op": "box",
+      "args": {
+        "length": "=length",
+        "width": "=width",
+        "height": "=thickness"
+      }
+    },
+    {
+      "id": "rounded",
+      "op": "fillet",
+      "inputs": [
+        "stock"
+      ],
+      "args": {
+        "radius": 6,
+        "selector": {
+          "parallel": [
+            0,
+            0,
+            1
+          ],
+          "all": true
+        }
+      }
+    },
+    {
+      "id": "drill",
+      "op": "cylinder",
+      "args": {
+        "radius": "=bore/2",
+        "height": "=thickness+2"
+      }
+    },
+    {
+      "id": "first",
+      "op": "translate",
+      "inputs": [
+        "drill"
+      ],
+      "args": {
+        "offset": [
+          "=margin",
+          "=width/2",
+          -1
+        ]
+      }
+    },
+    {
+      "id": "both",
+      "op": "pattern",
+      "inputs": [
+        "first"
+      ],
+      "args": {
+        "count": 2,
+        "offset": [
+          "=pitch",
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "plate",
+      "op": "cut",
+      "inputs": [
+        "rounded",
+        "both"
+      ]
+    },
+    {
+      "id": "top",
+      "op": "instance",
+      "inputs": [
+        "plate"
+      ],
+      "args": {
+        "offset": [
+          0,
+          0,
+          "=thickness"
+        ]
+      }
+    },
+    {
+      "id": "plates",
+      "op": "assembly",
+      "inputs": [
+        "plate",
+        "top"
+      ]
+    },
+    {
+      "id": "kit",
+      "op": "mechanical",
+      "args": {
+        "kind": "metric_joint",
+        "params": {
+          "diameter": "=diameter",
+          "length": "=bolt_length",
+          "grip": "=2*thickness"
+        }
+      }
+    },
+    {
+      "id": "left",
+      "op": "instance",
+      "inputs": [
+        "kit"
+      ],
+      "args": {
+        "offset": [
+          "=margin",
+          "=width/2",
+          0
+        ]
+      }
+    },
+    {
+      "id": "right",
+      "op": "instance",
+      "inputs": [
+        "kit"
+      ],
+      "args": {
+        "offset": [
+          "=length-margin",
+          "=width/2",
+          0
+        ]
+      }
+    },
+    {
+      "id": "fasteners",
+      "op": "assembly",
+      "inputs": [
+        "left",
+        "right"
+      ]
+    }
+  ],
+  "material": {
+    "name": "Steel (nominal)",
+    "density_kg_m3": 7850
+  },
+  "checks": [
+    {
+      "metric": "x",
+      "target": "=length",
+      "tolerance": 0.02,
+      "component": "plates.plate"
+    },
+    {
+      "metric": "y",
+      "target": "=width",
+      "tolerance": 0.02,
+      "component": "plates.plate"
+    },
+    {
+      "metric": "z",
+      "target": "=thickness",
+      "tolerance": 0.01,
+      "component": "plates.plate"
+    },
+    {
+      "metric": "diameter",
+      "selector": {
+        "geometry": "CYLINDER",
+        "near": [
+          "=margin+bore/2",
+          "=width/2",
+          "=thickness/2"
+        ]
+      },
+      "target": "=bore",
+      "tolerance": 0.01,
+      "component": "plates.plate"
+    },
+    {
+      "metric": "face_distance",
+      "selector": {
+        "normal": [
+          0,
+          0,
+          1
+        ]
+      },
+      "second": {
+        "normal": [
+          0,
+          0,
+          -1
+        ]
+      },
+      "target": "=thickness",
+      "tolerance": 0.01,
+      "component": "plates.plate"
+    },
+    {
+      "metric": "volume",
+      "target": "=(length*width-(4-3.141592653589793)*36-3.141592653589793*bore*bore/2)*thickness",
+      "tolerance": 0.01,
+      "component": "plates.plate"
+    },
+    {
+      "component": "plates.top",
+      "metric": "z",
+      "target": "=thickness",
+      "tolerance": 0.01
+    },
+    {
+      "component": "fasteners.left.bolt",
+      "metric": "z",
+      "target": "=bolt_length+5.3",
+      "tolerance": 0.01
+    }
+  ],
+  "assumptions": [
+    "Two nominal aluminium plates with M8 coarse bolt envelopes, medium clearance holes and two normal plain washers per joint. The 5.3 mm head dimension in the bolt check is specific to M8.",
+    "No clamp load, thread interference, surface finish, tolerance stack or strength rating inferred."
+  ],
+  "exports": [
+    "step",
+    "brep",
+    "viewer",
+    "png"
+  ],
+  "component_materials": {
+    "plates.plate": {
+      "name": "Aluminium",
+      "density_kg_m3": 2700
+    },
+    "plates.top": {
+      "name": "Aluminium",
+      "density_kg_m3": 2700
+    }
+  },
+  "outputs": [
+    "plates",
+    "fasteners"
+  ]
+}

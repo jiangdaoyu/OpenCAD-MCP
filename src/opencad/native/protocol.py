@@ -27,6 +27,7 @@ OPS = (
     "intersect",
     "sketch",
     "extrude",
+    "revolve",
 )
 FORMATS = ("step", "sldprt", "sldasm", "slddrw", "bmp")
 Opaque = Annotated[str, Field(pattern=r"^[a-f0-9]{32}$")]
@@ -125,7 +126,9 @@ def capabilities() -> dict:
         "operations": list(OPS),
         "formats": list(FORMATS),
         "limits": {
-            "profiles": "XY lines, polygons, ellipses, circles and rectangles; positive extrusions",
+            "profiles": "XY lines, three-point arcs, polygons, ellipses, circles and rectangles; positive extrusions",
+            "arc_extrusion": "single counterclockwise loop or explicit direction [0,0,1]",
+            "revolve": "solid only, closed section on one side of directed axis, placed on XY at Z=0, 0 < abs(angle) <= 360 degrees",
             "booleans": "single-solid result per output",
             "assembly": "fixed placement only; flat tree, translation-only instances, no mates",
             "parameters": "resolved values, no live CAD-IR equation links",

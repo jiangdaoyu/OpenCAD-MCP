@@ -6,7 +6,7 @@ Build parametric mechanical parts and assemblies with an MCP client or a JSON pl
 
 ![Nine-component planetary reduction stage in the offline viewer](docs/viewer.png)
 
-**Local alpha 0.1.0a2.** Tested on macOS arm64. Windows x64 and Linux have CI jobs awaiting execution. The separate [SOLIDWORKS adapter](docs/native.md) is experimental. No commercial CAD version has passed live acceptance. The optional [editable FCStd subset](docs/freecad.md) passed a real FreeCADCmd save, edit and reopen test on Apple Silicon.
+**Local alpha 0.1.0a3.** Tested on macOS arm64. Windows x64 and Linux have CI jobs awaiting execution. The separate [SOLIDWORKS adapter](docs/native.md) is experimental. No commercial CAD version has passed live acceptance. The optional [editable FCStd subset](docs/freecad.md) passed a real FreeCADCmd save, edit and reopen test on Apple Silicon.
 
 ## First model
 
@@ -35,6 +35,15 @@ Run `python scripts/mcp_linkage.py --output artifacts/linkage` once in the activ
 
 The [15 benchmark cases](bench/README.md) include a 170-solid roller conveyor with linked transport and a four-cylinder short block. Other examples show a [dimensioned drawing](docs/drawing.md) and [mass and inertia with mixed materials](docs/materials.md).
 
+## Work from a reference
+
+```sh
+python scripts/mcp_reference.py --output artifacts/reference
+opencad build examples/bolted_mount.json
+```
+
+The first command compares a [calibrated plate image](docs/photo.md) with an [analytic DXF contour](docs/dxf.md) and evaluates both against explicit design tolerances. The second exports a ten-component mount with two standard fastener sets, individual materials and a [grouped procurement schedule](docs/fasteners.md). Both examples run locally.
+
 ## Connect an agent
 
 Use the absolute executable printed by the installer. These examples use macOS or Linux from the repository root. Registration is optional. Keep any existing configurations.
@@ -62,7 +71,7 @@ For an optional local HTTP client, provision a random secret of at least 32 ASCI
 
 > Create a new project called reducer. Use the planetary library model with 18 sun teeth, 18 teeth per planet, three planets and transverse module 1.5 mm. Validate the ring face width at 10 ± 0.01 mm. Show the component list and four views. Check interference at 0° and 42° input angle. Save a snapshot and export STEP, BREP and an offline viewer. List assumptions and any failed checks.
 
-The agent interprets open-ended requirements. Tools expose named dimension extraction, calibrated image segments and a bounded repair workflow. They perform no general image-to-solid inference. No structural, thermal or CFD solver is included.
+The agent interprets open-ended requirements. Tools extract named dimensions, measure calibrated segments, fit axis-aligned plates, reconstruct planar DXF profiles and propose bounded repairs. A single image cannot determine hidden features. No structural, thermal or CFD solver is included.
 
 ## Reference
 
@@ -73,7 +82,7 @@ The agent interprets open-ended requirements. Tools expose named dimension extra
 | Export a previous overlay | `opencad history mount_plate`, then `opencad export mount_plate --formats viewer --previous 1` using an actual revision ID |
 | Author plans | [API](docs/api.md), [tools and operations](docs/signatures.md), [examples](examples) |
 | Choose a part or process | [Mechanics](docs/mechanics.md), [fabrication](docs/fabrication.md), [viewer](docs/viewer.md) |
-| Verify behavior | [CAD-Bench](bench/README.md), [coverage](docs/coverage.md), [contributing](CONTRIBUTING.md) |
+| Verify behavior | [CAD-Bench](bench/README.md), [platform qualification](docs/qualification.md), [coverage](docs/coverage.md), [contributing](CONTRIBUTING.md) |
 | Review design decisions | [Architecture](ARCHITECTURE.md), [research](docs/research.md), [native API review](docs/native-research.md) |
 
 Original code is licensed under [Apache-2.0](LICENSE). See [third-party notices](THIRD_PARTY_NOTICES). Independent project. Check assumptions, tolerances and generated drawings before any production use.

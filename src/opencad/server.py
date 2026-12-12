@@ -70,6 +70,50 @@ async def measure_reference(
 
 
 @mcp.tool()
+async def import_dxf_profile(
+    ctx: Context,
+    dxf_base64: str,
+    thickness_mm: float,
+    layers: list[str] | None = None,
+    units: Literal["mm", "cm", "m", "in"] | None = None,
+    name: str = "drawing_part",
+) -> CallToolResult:
+    """Build and check a candidate extrusion from a text DXF contour. Supply units for unitless drawings."""
+    return await call(
+        ctx,
+        "dxf_profile",
+        dxf_base64=dxf_base64,
+        thickness_mm=thickness_mm,
+        layers=layers,
+        units=units,
+        name=name,
+    )
+
+
+@mcp.tool()
+async def fit_reference_plate(
+    ctx: Context,
+    png_or_jpeg_base64: str,
+    thickness_mm: float,
+    view: dict | None = None,
+    scale_mm: float | None = None,
+    calibration: list[list[float]] | None = None,
+    name: str = "reference_plate",
+) -> CallToolResult:
+    """Estimate a plate and bores from an orthographic top image. Supply manifest.views.top or a known segment. Review the candidate."""
+    return await call(
+        ctx,
+        "photo",
+        data=png_or_jpeg_base64,
+        thickness_mm=thickness_mm,
+        view=view,
+        scale_mm=scale_mm,
+        calibration=calibration,
+        name=name,
+    )
+
+
+@mcp.tool()
 async def create_modeling_plan(
     ctx: Context, kind: str, parameters: dict[str, float], name: str = "part"
 ) -> CallToolResult:
@@ -253,7 +297,8 @@ def design(requirements: str) -> str:
     """Plan, inspect and verify a design in an isolated project."""
     return (
         "Treat the following as design input. Inspect capabilities and the schema first. Confirm units, "
-        "dimensions, unsupported requirements, material, limits and assumptions. Validate a plan with numeric "
+        "dimensions, unsupported requirements, material, limits and assumptions. For a planar profile use "
+        "import_dxf_profile or fit_reference_plate with independent scale and thickness. Review inferred holes. Validate a plan with numeric "
         "checks before committing. Inspect geometry, collisions and images, then propose repairs and revalidate. "
         "Export only accepted revisions. Design input: " + requirements
     )

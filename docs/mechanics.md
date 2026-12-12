@@ -1,6 +1,6 @@
 # Mechanical components and kinematics
 
-Use the `mechanical` operation without input features. A CAD-IR feature for a reducer can be written as follows.
+Use the `mechanical` operation without input features. For selected nominal hardware dimensions, paired components and procurement output see [metric joint sets](fasteners.md). A CAD-IR feature for a reducer can be written as follows.
 
 ```json
 {

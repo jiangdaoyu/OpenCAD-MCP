@@ -73,6 +73,136 @@
     }
   },
   {
+    "name": "import_dxf_profile",
+    "description": "Build and check a candidate extrusion from a text DXF contour. Supply units for unitless drawings.",
+    "inputSchema": {
+      "properties": {
+        "dxf_base64": {
+          "title": "Dxf Base64",
+          "type": "string"
+        },
+        "thickness_mm": {
+          "title": "Thickness Mm",
+          "type": "number"
+        },
+        "layers": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Layers"
+        },
+        "units": {
+          "anyOf": [
+            {
+              "enum": [
+                "mm",
+                "cm",
+                "m",
+                "in"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Units"
+        },
+        "name": {
+          "default": "drawing_part",
+          "title": "Name",
+          "type": "string"
+        }
+      },
+      "required": [
+        "dxf_base64",
+        "thickness_mm"
+      ],
+      "title": "import_dxf_profileArguments",
+      "type": "object"
+    }
+  },
+  {
+    "name": "fit_reference_plate",
+    "description": "Estimate a plate and bores from an orthographic top image. Supply manifest.views.top or a known segment. Review the candidate.",
+    "inputSchema": {
+      "properties": {
+        "png_or_jpeg_base64": {
+          "title": "Png Or Jpeg Base64",
+          "type": "string"
+        },
+        "thickness_mm": {
+          "title": "Thickness Mm",
+          "type": "number"
+        },
+        "view": {
+          "anyOf": [
+            {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "View"
+        },
+        "scale_mm": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Scale Mm"
+        },
+        "calibration": {
+          "anyOf": [
+            {
+              "items": {
+                "items": {
+                  "type": "number"
+                },
+                "type": "array"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Calibration"
+        },
+        "name": {
+          "default": "reference_plate",
+          "title": "Name",
+          "type": "string"
+        }
+      },
+      "required": [
+        "png_or_jpeg_base64",
+        "thickness_mm"
+      ],
+      "title": "fit_reference_plateArguments",
+      "type": "object"
+    }
+  },
+  {
     "name": "create_modeling_plan",
     "description": "Generate editable CAD-IR with defaults and assumptions for a library part, box or cylinder.",
     "inputSchema": {

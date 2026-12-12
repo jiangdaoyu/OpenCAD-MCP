@@ -2,6 +2,12 @@ name: CAD acceptance
 on: [push, pull_request, workflow_dispatch]
 permissions:
   contents: read
+env:
+  OPENCAD_JOBS: "1"
+  OMP_NUM_THREADS: "1"
+  OPENBLAS_NUM_THREADS: "1"
+  PYTHONUTF8: "1"
+  UV_PYTHON_DOWNLOADS: never
 jobs:
   headless:
     strategy:
@@ -10,16 +16,15 @@ jobs:
         include:
           - os: macos-15
             architecture: arm64
+            platform: macos-arm64
           - os: windows-2025
             architecture: x64
+            platform: windows-x64
           - os: ubuntu-24.04
             architecture: x64
+            platform: linux-x64
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 40
-    env:
-      OPENCAD_JOBS: "1"
-      OMP_NUM_THREADS: "1"
-      OPENBLAS_NUM_THREADS: "1"
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
         with:
@@ -28,21 +33,52 @@ jobs:
         with:
           python-version: "3.13"
           architecture: ${{ matrix.architecture }}
-      - name: Install locked dependencies
-        run: |
-          python -m pip install uv
-          uv sync --frozen --extra dev --extra native
-      - run: uv run --no-sync opencad doctor
-      - run: uv run --no-sync python scripts/release.py
-      - run: uv run --no-sync python scripts/mcp_linkage.py
-      - run: uv run --no-sync python scripts/bench.py
+      - run: python -m pip install uv
+      - name: Exercise POSIX installer and doctor
+        if: runner.os != 'Windows'
+        run: sh scripts/install.sh
+      - name: Exercise Windows installer and doctor
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: ./scripts/install.ps1 -Native
+      - run: uv run --no-sync python scripts/qualify.py start --run artifacts/qa
+      - name: Run tests and build release files
+        env:
+          PYTEST_ADDOPTS: --junitxml=artifacts/qa/pytest.xml
+        run: uv run --no-sync python scripts/release.py
+      - run: uv run --no-sync python scripts/mcp_linkage.py --output artifacts/qa/linkage
+      - run: uv run --no-sync python scripts/bench.py --output artifacts/qa/bench
+      - name: Install release wheel in isolation and verify this host's evidence
+        run: uv run --no-sync python scripts/qualify.py collect --run artifacts/qa --platform ${{ matrix.platform }}
       - uses: actions/upload-artifact@v4
-        if: always()
         with:
-          name: evidence-${{ matrix.os }}
-          path: |
-            artifacts/bench/*/evidence.json
-            artifacts/bench/*/run.sha256.json
-            artifacts/linkage/roundtrip.json
-            dist/SHA256SUMS
-          if-no-files-found: warn
+          name: qualification-${{ matrix.platform }}
+          path: artifacts/qa/${{ matrix.platform }}.zip
+          if-no-files-found: error
+          compression-level: 0
+
+  compare:
+    needs: headless
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: python -m pip install uv
+      - run: sh scripts/install.sh
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: qualification-*
+          merge-multiple: true
+          path: artifacts/platforms
+      - name: Verify three independent runs and compare measurements
+        run: uv run --no-sync python scripts/qualify.py aggregate --input artifacts/platforms --output artifacts/comparison.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: headless-comparison
+          path: artifacts/comparison.json
+          if-no-files-found: error

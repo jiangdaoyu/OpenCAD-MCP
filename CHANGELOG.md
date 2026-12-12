@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.0a3 · Local preview
+
+- Added DXF section import with signed arcs, explicit units, topology checks and analytic area validation. Added calibrated plate image fitting, conflict rejection and an MCP reconstruction demonstration.
+- Added nominal metric fastener assemblies, material-aware procurement schedules and a two-plate example.
+- Extended the experimental SOLIDWORKS translator with three-point arcs and solid revolutions. Desktop checks remain gated by authorization.
+- Added host-specific evidence collection and cross-platform comparison to the release workflow.
+
 ## 0.1.0a2 · Local preview
 
 - Added CAD-IR 1.1 assembly mates and per-component materials. Preserved the serialized form of existing 1.0 plans.

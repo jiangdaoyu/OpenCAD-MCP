@@ -122,7 +122,7 @@ The [revision API notes](native-research.md#editing-an-existing-part) document t
 
 | Area | Adapter behavior pending live validation |
 | --- | --- |
-| IR operations | Millimetres. Positive Z boxes and cylinders. XY sketches with explicit numeric lines, polygons, ellipses, circles and rectangles. Positive blind extrusions, translations, binary cut/fuse/intersect. Each part must yield one body. Datum positions and translations are folded into sketch positions. No indexed face or edge references. |
+| IR operations | Millimetres. Positive Z boxes and cylinders. XY sketches with explicit numeric lines, three-point arcs, polygons, ellipses, circles and rectangles. Positive blind extrusions, axis-based solid revolutions, translations, binary cut/fuse/intersect. Each part must yield one body. Datum positions and translations are folded into sketch positions. No indexed face or edge references. |
 | Parameters and editing | Regenerate from the same CAD-IR with changed parameters. New native sketch and feature nodes are named where possible. Resolved parameters become numeric global equations prefixed with `oc_`. The original expressions and driving links remain in CAD-IR. Native sketches can be underconstrained. [Revisions](#native-revisions) can edit copies of eligible generated solids. No in-place patching of arbitrary existing documents. |
 | Assemblies | Select multiple outputs or use `assembly` and translation-only `instance` operations. Select `sldasm` for an assembly. The adapter flattens the tree into individually saved parts built in world coordinates and fixes them at identity transforms. No reusable references, mates or motion solver. |
 | Appearance | `options.configuration` creates and activates a named configuration. `material.name` must resolve in the default material database, unless unspecified. `options.rgb` is a normalized three-number array. `options.view` is front, right, top or isometric. |
@@ -132,6 +132,38 @@ The [revision API notes](native-research.md#editing-an-existing-part) document t
 | Rejection | Unsupported features, joints, assembly mates, component material overrides, manufacturing rules, formats, extra fields and discarded feature branches fail explicitly. No generic COM dispatch, VBA, arbitrary file opening or Document Manager. |
 
 `options.formats` may explicitly replace `plan.exports` with a list drawn from `sldprt`, `sldasm`, `slddrw`, `step`, `bmp`. The IR default includes BREP, which requires an explicit override for this service. For example, use `{"formats":["sldprt","step","bmp"],"view":"isometric"}`. A multi-part drawing or screenshot requires assembly output.
+
+## Arc profiles and revolutions
+
+Use the following plan in a `submit` request. The closed semicircle has radius 3 mm and revolves about the positive Y axis. At a full turn its span is 26 × 6 × 26 mm. The centroid of the section lies at radius `10 + 4/π` mm. Multiplying the area by the centroid travel gives a volume of approximately 1001.361732 mm³.
+
+```json
+{
+  "version": "1.0",
+  "name": "ArcRing",
+  "features": [
+    {"id": "section", "op": "sketch", "args": {"plane": "XY", "entities": [
+      {"kind": "arc", "start": [10, -3], "mid": [13, 0], "end": [10, 3]},
+      {"kind": "line", "start": [10, 3], "end": [10, -3]}
+    ]}},
+    {"id": "ring", "op": "revolve", "inputs": ["section"],
+     "args": {"start": [0, 0, 0], "end": [0, 10, 0], "angle": 360}}
+  ],
+  "checks": [
+    {"metric": "volume", "target": 1001.361732, "tolerance": 0.01},
+    {"metric": "y", "target": 6, "tolerance": 0.005}
+  ],
+  "exports": ["step"]
+}
+```
+
+- `arc` also works in an extrusion. Its three ordered XY points are local to the sketch. The middle point selects the desired major or minor arc. Repeated or nearly collinear points and computed centers or radii beyond the native coordinate limits fail before COM.
+- Native extrusions point along +Z. The independent engine follows the computed face normal by default. For a profile with arcs, either provide one ordered counterclockwise line and arc loop or set `"direction": [0, 0, 1]` explicitly in the extrusion arguments. Negative Z extrusions are unsupported.
+- `revolve` takes one XY sketch in `solid` mode. Its directed axis uses two distinct XYZ points in design coordinates, before applying the plan origin or a subsequent translation. A sketch datum moves only the profile. Both axis points must lie in the sketch plane. The final placed sketch plane must coincide with Z = 0.
+- Use a closed profile on one side of the axis. The boundary may touch it. Line and arc loops need exactly matched, unbranched endpoints. Preflight checks for axis crossing include interior extrema of arcs and ellipses. The CAD kernel handles remaining topology checks. Each feature must return one body.
+- `angle` defaults to 360 degrees. The signed range is −360 through +360 excluding zero, using the right-hand rule from `start` to `end`. For a partial turn the adapter verifies the sign of the Z centroid, corrects a reversed desktop default once and rejects ambiguous or mismatched results. Near-full turns can have an indeterminate sign within numerical precision. Change the sweep by resubmitting the plan with updated checks. The `revise` action does not offer angle edits.
+
+The [API notes](native-research.md#arcs-and-solid-revolutions) give the COM contracts. Run `python -m pytest -q tests/test_native_revolve.py -k "not live"` for offline simulations and OCCT comparisons. On an authorized, idle Windows desktop with the bridge stopped and the trusted part template configured, enable both `OPENCAD_TEST_SOLIDWORKS=1` and `OPENCAD_TEST_SW_REVOLVE=1` and run `python -m pytest -s -q tests/test_native_revolve.py -k live`. This gated test compares the reopened part and reimported STEP to independent OCCT volume and centroid for 360°, +90° and −90°. Live validation is pending.
 
 ## Recovery and verification
 

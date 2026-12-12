@@ -161,6 +161,12 @@ def build(plan: Plan, progress=None, accept=True):
         raise ValueError("output exceeds solid budget")
     solution = place(out, resolved.joints, resolved.origin, resolved.mates)
     report = inspect_parts(out, resolved)
+    if any(f.op == "mechanical" and f.args["kind"] == "metric_joint" for f in resolved.features):
+        from .procurement import hardware
+
+        schedule = hardware(resolved, out)
+        if schedule:
+            report["hardware"] = schedule
     if solution:
         report["mate_solution"] = solution
     report.update(
