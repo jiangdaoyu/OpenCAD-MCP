@@ -20,7 +20,7 @@ from starlette.requests import Request
 from starlette.responses import JSONResponse
 from starlette.routing import Route
 
-from .compile import compile_plan
+from .compile import compile_plan, compile_revision
 from .protocol import CHUNK, MAX_FILE, MAX_REQUEST, MESSAGES, Download, capabilities, credentials
 
 TERMINAL = {"done", "failed", "cancelled", "timeout"}
@@ -112,6 +112,23 @@ def file_manifest(folder: Path, names: list[str]) -> dict:
     return manifest
 
 
+def copy_parent(folder: Path, spec: dict):
+    """Copy a verified, service-owned part into the new job. Never open the parent in COM."""
+    revision = spec["revise"]
+    source = folder.parent / revision["source_job"] / f"part{revision['part']}.SLDPRT"
+    if source.resolve() != source or not source.is_file() or source.stat().st_nlink != 1:
+        raise ValueError("Unsafe revision source")
+    digest = hashlib.sha256()
+    with source.open("rb") as src, (folder / "source.SLDPRT").open("xb") as dst:
+        while block := src.read(CHUNK):
+            if dst.tell() + len(block) > MAX_FILE:
+                raise ValueError("Oversized revision source")
+            digest.update(block)
+            dst.write(block)
+    if not hmac.compare_digest(digest.hexdigest(), revision["source_sha256"]):
+        raise ValueError("Native source digest changed")
+
+
 def public(job):
     return {"job": job.job, "state": job.state, **job.result}
 
@@ -157,9 +174,16 @@ class Bridge:
                 def notify(progress, current=job):
                     current.result = {"progress": progress}
 
+                if "revise" in job.spec:
+                    await asyncio.to_thread(copy_parent, folder, job.spec)
+                if job.cancel.is_set():
+                    job.state = "cancelled"
+                    continue
                 state, result = await asyncio.to_thread(
                     self.runner, job.spec, folder, job.cancel, self.timeout, notify
                 )
+                if "revise" in job.spec:
+                    (folder / "source.SLDPRT").unlink(missing_ok=True)
                 if state not in TERMINAL:
                     raise ValueError("Invalid worker state")
                 if state == "done":
@@ -215,7 +239,7 @@ class Bridge:
         if action == "close":
             self.close(msg.session)
             return {"closed": True}
-        if action == "submit":
+        if action in ("submit", "revise"):
             canonical = json.dumps(
                 msg.model_dump(exclude={"session", "request_id"}),
                 sort_keys=True,
@@ -232,13 +256,30 @@ class Bridge:
             if len(lease.jobs) >= 32 or self.queue.full():
                 raise Rejected(429, "Job capacity reached")
             try:
-                spec = compile_plan(msg)
+                if action == "revise":
+                    parent = lease.jobs.get(msg.source_job)
+                    name = f"part{msg.part}.SLDPRT"
+                    if not parent or parent.state != "done" or name not in parent.result["files"]:
+                        raise Rejected(404, "No completed source part in this session")
+                    if not hmac.compare_digest(
+                        parent.result["files"][name]["sha256"], msg.source_sha256
+                    ):
+                        raise Rejected(409, "Stale source part digest")
+                    spec = compile_revision(msg, parent.result)
+                else:
+                    spec = compile_plan(msg)
             except ValidationError:
                 raise
             except ValueError as e:
                 raise Rejected(422, str(e)[:256]) from e
             job = Job(secrets.token_hex(16), digest, spec)
-            self.audit("submitted", job=job.job, digest=digest)
+            self.audit(
+                "submitted",
+                job=job.job,
+                digest=digest,
+                operation=action,
+                source_job=getattr(msg, "source_job", None),
+            )
             lease.jobs[job.job] = job
             lease.requests[key] = job.job
             self.queue.put_nowait(job)

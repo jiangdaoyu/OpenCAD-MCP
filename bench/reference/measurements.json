@@ -80,14 +80,14 @@
       ]
     },
     "seconds": {
-      "build": 0.05073837500094669,
-      "rebuild": 0.048379749998275656,
-      "pairs": 3.858299896819517e-05,
-      "readback": 0.048129000002518296,
-      "total": 1.5464720829986618,
-      "step": 0.0025947080030164216,
-      "brep": 0.0003244580002501607,
-      "png": 1.3170682089985348
+      "build": 0.04847029200027464,
+      "rebuild": 0.04518275000009453,
+      "pairs": 2.341700019314885e-05,
+      "readback": 0.049968666997301625,
+      "total": 1.8233003340028517,
+      "step": 0.014411874999495922,
+      "brep": 0.00041037499977392145,
+      "png": 1.5834490830020513
     },
     "constraint_status": "analytic placement, no sketch DOF solver",
     "motion_ok": null,
@@ -110,12 +110,18 @@
         "valid": true,
         "solids": 1,
         "volume_relative_error": 3.303864821752942e-16,
+        "center_error_mm": 1.1237160124566278e-13,
+        "bounds_error_mm": 0.0,
+        "placement_limit_mm": 0.02,
         "passed": true
       },
       "brep": {
         "valid": true,
         "solids": 1,
         "volume_relative_error": 0.0,
+        "center_error_mm": 3.4507931183847257e-15,
+        "bounds_error_mm": 0.0,
+        "placement_limit_mm": 0.02,
         "passed": true
       }
     },
@@ -222,14 +228,14 @@
       ]
     },
     "seconds": {
-      "build": 0.47783212500144145,
-      "rebuild": 0.5394615000004706,
-      "pairs": 0.6128717499996128,
-      "readback": 0.13937254099801066,
-      "total": 3.8943783750000875,
-      "step": 0.003708167001605034,
-      "brep": 0.0008800840005278587,
-      "png": 1.824844499999017
+      "build": 0.4729312499985099,
+      "rebuild": 0.517316084002232,
+      "pairs": 0.6404217499984952,
+      "readback": 0.13462562499989872,
+      "total": 3.7431066669996653,
+      "step": 0.004691750000347383,
+      "brep": 0.0007231669987959322,
+      "png": 1.6943752500010305
     },
     "constraint_status": "analytic placement, no sketch DOF solver",
     "motion_ok": null,
@@ -266,12 +272,18 @@
         "valid": true,
         "solids": 11,
         "volume_relative_error": 6.501035722531636e-14,
+        "center_error_mm": 1.725682681102427e-13,
+        "bounds_error_mm": 0.0,
+        "placement_limit_mm": 0.01,
         "passed": true
       },
       "brep": {
         "valid": true,
         "solids": 11,
         "volume_relative_error": 8.768256273164056e-16,
+        "center_error_mm": 3.375864835438878e-15,
+        "bounds_error_mm": 0.0,
+        "placement_limit_mm": 0.01,
         "passed": true
       }
     },
@@ -342,14 +354,14 @@
       ]
     },
     "seconds": {
-      "build": 1.149776334001217,
-      "rebuild": 1.296799417003058,
-      "pairs": 0.005893542002013419,
-      "readback": 0.8168547909990593,
-      "total": 5.624257208000927,
-      "step": 0.013085999999020714,
-      "brep": 0.0062701250026293565,
-      "png": 2.156745457999932
+      "build": 1.1165961249971588,
+      "rebuild": 1.1845577919993957,
+      "pairs": 0.005527749999600928,
+      "readback": 0.7987755840003956,
+      "total": 5.293833540999913,
+      "step": 0.012241374999575783,
+      "brep": 0.008778499999607448,
+      "png": 1.9966307080030674
     },
     "constraint_status": "analytic placement, no sketch DOF solver",
     "motion_ok": null,
@@ -372,12 +384,18 @@
         "valid": true,
         "solids": 1,
         "volume_relative_error": 3.023112084983468e-08,
+        "center_error_mm": 4.671490477354023e-07,
+        "bounds_error_mm": 1.716848885280342e-12,
+        "placement_limit_mm": 0.01,
         "passed": true
       },
       "brep": {
         "valid": true,
         "solids": 1,
         "volume_relative_error": 1.8960147350561816e-15,
+        "center_error_mm": 1.332826278418224e-14,
+        "bounds_error_mm": 8.881784197001252e-16,
+        "placement_limit_mm": 0.01,
         "passed": true
       }
     },
@@ -484,14 +502,14 @@
       ]
     },
     "seconds": {
-      "build": 0.5902237500013143,
-      "rebuild": 0.6053871250005614,
-      "pairs": 0.15103245900172624,
-      "readback": 0.770220333000907,
-      "total": 4.3487914170000295,
-      "step": 0.039353207997919526,
-      "brep": 0.01687912499983213,
-      "png": 1.9120696249992761
+      "build": 0.5707931249999092,
+      "rebuild": 0.5763300420003361,
+      "pairs": 0.1584207919986511,
+      "readback": 0.7459216249990277,
+      "total": 4.167397459001222,
+      "step": 0.0323210829992604,
+      "brep": 0.016203125000174623,
+      "png": 1.814464292001503
     },
     "constraint_status": "analytic placement, no sketch DOF solver",
     "motion_ok": null,
@@ -514,12 +532,18 @@
         "valid": true,
         "solids": 1,
         "volume_relative_error": 2.2285082250717543e-13,
+        "center_error_mm": 3.2111262431510226e-12,
+        "bounds_error_mm": 2.2950530365051236e-12,
+        "placement_limit_mm": 0.01,
         "passed": true
       },
       "brep": {
         "valid": true,
         "solids": 1,
         "volume_relative_error": 2.195574605982024e-16,
+        "center_error_mm": 2.440325270995246e-15,
+        "bounds_error_mm": 1.7763568394002505e-15,
+        "placement_limit_mm": 0.01,
         "passed": true
       }
     },
@@ -626,14 +650,14 @@
       ]
     },
     "seconds": {
-      "build": 0.1845556249973015,
-      "rebuild": 0.1792297089996282,
-      "pairs": 0.0001957500026037451,
-      "readback": 0.17091400000208523,
-      "total": 2.0109347500001604,
-      "step": 0.010127249999641208,
-      "brep": 0.00221183399844449,
-      "png": 1.3653139580019342
+      "build": 0.17845095899974694,
+      "rebuild": 0.17211233300258755,
+      "pairs": 0.00019004100249730982,
+      "readback": 0.1674228750016482,
+      "total": 1.96855483300169,
+      "step": 0.01062616600029287,
+      "brep": 0.0021382910017564427,
+      "png": 1.342867125000339
     },
     "constraint_status": "analytic placement, no sketch DOF solver",
     "motion_ok": null,
@@ -656,12 +680,18 @@
         "valid": true,
         "solids": 1,
         "volume_relative_error": 1.2792149890719855e-12,
+        "center_error_mm": 5.379102792499051e-13,
+        "bounds_error_mm": 0.0,
+        "placement_limit_mm": 0.03,
         "passed": true
       },
       "brep": {
         "valid": true,
         "solids": 1,
         "volume_relative_error": 4.31901930012027e-15,
+        "center_error_mm": 6.378681518616866e-14,
+        "bounds_error_mm": 0.0,
+        "placement_limit_mm": 0.03,
         "passed": true
       }
     },
@@ -786,14 +816,14 @@
       ]
     },
     "seconds": {
-      "build": 0.2569297080008255,
-      "rebuild": 0.2554461250001623,
-      "pairs": 0.006300583001575433,
-      "readback": 0.39241108300120686,
-      "total": 2.6278377500020724,
-      "step": 0.025646291996963555,
-      "brep": 0.009477207997406367,
-      "png": 1.465539875000104
+      "build": 0.2857270420026907,
+      "rebuild": 0.27425070900062565,
+      "pairs": 0.00628129100005026,
+      "readback": 0.4497304169999552,
+      "total": 2.8411322079991805,
+      "step": 0.025670082999567967,
+      "brep": 0.009349416999612004,
+      "png": 1.6068705409998074
     },
     "constraint_status": "analytic placement, no sketch DOF solver",
     "motion_ok": null,
@@ -816,12 +846,328 @@
         "valid": true,
         "solids": 1,
         "volume_relative_error": 1.8442810997671487e-13,
+        "center_error_mm": 4.566068204262415e-12,
+        "bounds_error_mm": 3.552713678800501e-15,
+        "placement_limit_mm": 0.005,
         "passed": true
       },
       "brep": {
         "valid": true,
         "solids": 1,
         "volume_relative_error": 2.195572737818034e-16,
+        "center_error_mm": 2.2596340885291026e-15,
+        "bounds_error_mm": 0.0,
+        "placement_limit_mm": 0.005,
+        "passed": true
+      }
+    },
+    "solidworks_comparison": null,
+    "rebuilds": 1,
+    "successes": 1
+  },
+  {
+    "case": "L3_four_bar",
+    "passed": true,
+    "solids": 4,
+    "faces": 32,
+    "checks": [
+      {
+        "component": null,
+        "metric": "z",
+        "selector": null,
+        "second": null,
+        "target": 11.0,
+        "tolerance": 0.001,
+        "measured": 11.0,
+        "error": 0.0,
+        "passed": true
+      },
+      {
+        "component": "coupler",
+        "metric": "x",
+        "selector": null,
+        "second": null,
+        "target": 58.0,
+        "tolerance": 0.001,
+        "measured": 58.0,
+        "error": 0.0,
+        "passed": true
+      }
+    ],
+    "independent": {
+      "kind": "four_bar",
+      "passed": true,
+      "base": [
+        {
+          "name": "base upper 4 mm bores",
+          "measured": 2.0,
+          "target": 2.0,
+          "tolerance": 0.0,
+          "unit": "count",
+          "error": 0.0,
+          "passed": true
+        },
+        {
+          "name": "base largest pivot error",
+          "measured": 0.0,
+          "target": 0.0,
+          "tolerance": 0.001,
+          "unit": "mm",
+          "error": 0.0,
+          "passed": true
+        },
+        {
+          "name": "base thickness",
+          "measured": 3.0,
+          "target": 3.0,
+          "tolerance": 0.001,
+          "unit": "mm",
+          "error": 0.0,
+          "passed": true
+        },
+        {
+          "name": "crank upper 4 mm bores",
+          "measured": 2.0,
+          "target": 2.0,
+          "tolerance": 0.0,
+          "unit": "count",
+          "error": 0.0,
+          "passed": true
+        },
+        {
+          "name": "crank largest pivot error",
+          "measured": 2.5121479338940403e-15,
+          "target": 0.0,
+          "tolerance": 0.001,
+          "unit": "mm",
+          "error": 2.5121479338940403e-15,
+          "passed": true
+        },
+        {
+          "name": "crank thickness",
+          "measured": 3.0,
+          "target": 3.0,
+          "tolerance": 0.001,
+          "unit": "mm",
+          "error": 0.0,
+          "passed": true
+        },
+        {
+          "name": "rocker upper 4 mm bores",
+          "measured": 2.0,
+          "target": 2.0,
+          "tolerance": 0.0,
+          "unit": "count",
+          "error": 0.0,
+          "passed": true
+        },
+        {
+          "name": "rocker largest pivot error",
+          "measured": 8.926082647349967e-15,
+          "target": 0.0,
+          "tolerance": 0.001,
+          "unit": "mm",
+          "error": 8.926082647349967e-15,
+          "passed": true
+        },
+        {
+          "name": "rocker thickness",
+          "measured": 3.0,
+          "target": 3.0,
+          "tolerance": 0.001,
+          "unit": "mm",
+          "error": 0.0,
+          "passed": true
+        },
+        {
+          "name": "coupler upper 4 mm bores",
+          "measured": 2.0,
+          "target": 2.0,
+          "tolerance": 0.0,
+          "unit": "count",
+          "error": 0.0,
+          "passed": true
+        },
+        {
+          "name": "coupler largest pivot error",
+          "measured": 2.5121479338940403e-15,
+          "target": 0.0,
+          "tolerance": 0.001,
+          "unit": "mm",
+          "error": 2.5121479338940403e-15,
+          "passed": true
+        },
+        {
+          "name": "coupler thickness",
+          "measured": 3.000000000000001,
+          "target": 3.0,
+          "tolerance": 0.001,
+          "unit": "mm",
+          "error": 8.881784197001252e-16,
+          "passed": true
+        }
+      ],
+      "variant": [
+        {
+          "name": "base upper 4 mm bores",
+          "measured": 2.0,
+          "target": 2.0,
+          "tolerance": 0.0,
+          "unit": "count",
+          "error": 0.0,
+          "passed": true
+        },
+        {
+          "name": "base largest pivot error",
+          "measured": 0.0,
+          "target": 0.0,
+          "tolerance": 0.001,
+          "unit": "mm",
+          "error": 0.0,
+          "passed": true
+        },
+        {
+          "name": "base thickness",
+          "measured": 3.0,
+          "target": 3.0,
+          "tolerance": 0.001,
+          "unit": "mm",
+          "error": 0.0,
+          "passed": true
+        },
+        {
+          "name": "crank upper 4 mm bores",
+          "measured": 2.0,
+          "target": 2.0,
+          "tolerance": 0.0,
+          "unit": "count",
+          "error": 0.0,
+          "passed": true
+        },
+        {
+          "name": "crank largest pivot error",
+          "measured": 4.440892098500626e-15,
+          "target": 0.0,
+          "tolerance": 0.001,
+          "unit": "mm",
+          "error": 4.440892098500626e-15,
+          "passed": true
+        },
+        {
+          "name": "crank thickness",
+          "measured": 3.0,
+          "target": 3.0,
+          "tolerance": 0.001,
+          "unit": "mm",
+          "error": 0.0,
+          "passed": true
+        },
+        {
+          "name": "rocker upper 4 mm bores",
+          "measured": 2.0,
+          "target": 2.0,
+          "tolerance": 0.0,
+          "unit": "count",
+          "error": 0.0,
+          "passed": true
+        },
+        {
+          "name": "rocker largest pivot error",
+          "measured": 7.944109290391274e-15,
+          "target": 0.0,
+          "tolerance": 0.001,
+          "unit": "mm",
+          "error": 7.944109290391274e-15,
+          "passed": true
+        },
+        {
+          "name": "rocker thickness",
+          "measured": 3.0,
+          "target": 3.0,
+          "tolerance": 0.001,
+          "unit": "mm",
+          "error": 0.0,
+          "passed": true
+        },
+        {
+          "name": "coupler upper 4 mm bores",
+          "measured": 2.0,
+          "target": 2.0,
+          "tolerance": 0.0,
+          "unit": "count",
+          "error": 0.0,
+          "passed": true
+        },
+        {
+          "name": "coupler largest pivot error",
+          "measured": 3.972054645195637e-15,
+          "target": 0.0,
+          "tolerance": 0.001,
+          "unit": "mm",
+          "error": 3.972054645195637e-15,
+          "passed": true
+        },
+        {
+          "name": "coupler thickness",
+          "measured": 3.0,
+          "target": 3.0,
+          "tolerance": 0.001,
+          "unit": "mm",
+          "error": 0.0,
+          "passed": true
+        }
+      ]
+    },
+    "seconds": {
+      "build": 0.3162810419999005,
+      "rebuild": 0.3135569999976724,
+      "pairs": 0.014499666998744942,
+      "readback": 0.06427270800122642,
+      "total": 2.961947791001876,
+      "step": 0.0043287080006848555,
+      "brep": 0.0008210000014514662,
+      "png": 2.082998125002632
+    },
+    "constraint_status": "two passive groups, rank 12, 0 remaining DOF at both driven positions",
+    "motion_ok": true,
+    "geometry_changed": true,
+    "displacement": {
+      "landmark_distance_mm": {
+        "base": 0.0,
+        "coupler": 13.680805733026752,
+        "crank": 15.68575891814581,
+        "rocker": 15.685758918145812
+      },
+      "added": [],
+      "removed": []
+    },
+    "collisions": {
+      "interference": [],
+      "min_clearance": {
+        "a": "rocker",
+        "b": "coupler",
+        "mm": 0.9999999999999982
+      },
+      "threshold_mm3": 1e-07
+    },
+    "variant_interference": [],
+    "exchange": {
+      "step": {
+        "valid": true,
+        "solids": 4,
+        "volume_relative_error": 1.188444769146208e-16,
+        "center_error_mm": 7.590678528125315e-14,
+        "bounds_error_mm": 3.979039320256561e-13,
+        "placement_limit_mm": 0.001,
+        "passed": true
+      },
+      "brep": {
+        "valid": true,
+        "solids": 4,
+        "volume_relative_error": 0.0,
+        "center_error_mm": 1.1512108063996359e-14,
+        "bounds_error_mm": 5.3290705182007514e-14,
+        "placement_limit_mm": 0.001,
         "passed": true
       }
     },
@@ -964,14 +1310,14 @@
       ]
     },
     "seconds": {
-      "build": 2.2015158329995757,
-      "rebuild": 2.199171832999127,
-      "pairs": 26.00525670800198,
-      "readback": 2.0892087499996705,
-      "total": 35.72921179200057,
-      "step": 0.13728687500042724,
-      "brep": 0.05348183300156961,
-      "png": 2.646462624998094
+      "build": 2.2675520830016467,
+      "rebuild": 2.289078375000827,
+      "pairs": 34.654200999997556,
+      "readback": 1.9040936250021332,
+      "total": 44.00759279200065,
+      "step": 0.1297418750000361,
+      "brep": 0.033921082998858765,
+      "png": 2.3408360419998644
     },
     "constraint_status": "analytic placement, no sketch DOF solver",
     "motion_ok": true,
@@ -1006,12 +1352,18 @@
         "valid": true,
         "solids": 9,
         "volume_relative_error": 1.3279701675151437e-12,
+        "center_error_mm": 1.4187017138844898e-11,
+        "bounds_error_mm": 7.105427357601002e-15,
+        "placement_limit_mm": 0.01,
         "passed": true
       },
       "brep": {
         "valid": true,
         "solids": 9,
         "volume_relative_error": 3.1320051120640182e-16,
+        "center_error_mm": 4.176872140333539e-15,
+        "bounds_error_mm": 0.0,
+        "placement_limit_mm": 0.01,
         "passed": true
       }
     },
@@ -1082,14 +1434,14 @@
       ]
     },
     "seconds": {
-      "build": 0.17510716700053308,
-      "rebuild": 0.16213316599896643,
-      "pairs": 0.030353041998750996,
-      "readback": 0.08982570800071699,
-      "total": 2.9373495410000032,
-      "step": 0.008656209000037052,
-      "brep": 0.0018357080007262994,
-      "png": 2.374609499998769
+      "build": 0.16202312499808613,
+      "rebuild": 0.15702233299816726,
+      "pairs": 0.028252374999283347,
+      "readback": 0.0839205000011134,
+      "total": 2.6787435420010297,
+      "step": 0.006390834001649637,
+      "brep": 0.0012032920021738391,
+      "png": 2.1509787079994567
     },
     "constraint_status": "analytic placement, no sketch DOF solver",
     "motion_ok": null,
@@ -1117,12 +1469,18 @@
         "valid": true,
         "solids": 2,
         "volume_relative_error": 1.0937304246536148e-14,
+        "center_error_mm": 7.46708403167085e-13,
+        "bounds_error_mm": 1.4210854715202004e-14,
+        "placement_limit_mm": 0.05,
         "passed": true
       },
       "brep": {
         "valid": true,
         "solids": 2,
         "volume_relative_error": 6.161861547344308e-16,
+        "center_error_mm": 1.609381595656136e-14,
+        "bounds_error_mm": 0.0,
+        "placement_limit_mm": 0.05,
         "passed": true
       }
     },
@@ -1211,14 +1569,14 @@
       ]
     },
     "seconds": {
-      "build": 0.2892649999994319,
-      "rebuild": 0.2809403330029454,
-      "pairs": 0.13987045799876796,
-      "readback": 0.10620524999831105,
-      "total": 2.873177792000206,
-      "step": 0.006523874999402324,
-      "brep": 0.002205707998655271,
-      "png": 1.894245208997745
+      "build": 0.27881675000026007,
+      "rebuild": 0.27072837500236346,
+      "pairs": 0.14384733399856486,
+      "readback": 0.10123620900048991,
+      "total": 2.7154305839976587,
+      "step": 0.005545415999222314,
+      "brep": 0.0010413749987492338,
+      "png": 1.7717967909993604
     },
     "constraint_status": "analytic placement, no sketch DOF solver",
     "motion_ok": true,
@@ -1249,12 +1607,18 @@
         "valid": true,
         "solids": 5,
         "volume_relative_error": 2.5673512614368525e-14,
+        "center_error_mm": 5.567720817334691e-13,
+        "bounds_error_mm": 3.907985046680551e-13,
+        "placement_limit_mm": 0.02,
         "passed": true
       },
       "brep": {
         "valid": true,
         "solids": 5,
         "volume_relative_error": 4.639791436331661e-16,
+        "center_error_mm": 7.381883605234315e-15,
+        "bounds_error_mm": 0.0,
+        "placement_limit_mm": 0.02,
         "passed": true
       }
     },
@@ -1325,14 +1689,14 @@
       ]
     },
     "seconds": {
-      "build": 0.4367854579977575,
-      "rebuild": 0.43896337499973015,
-      "pairs": 0.4921060410015343,
-      "readback": 0.3197099579992937,
-      "total": 4.3263383749981585,
-      "step": 0.009500166001089383,
-      "brep": 0.0020320000003266614,
-      "png": 2.4806806660017173
+      "build": 0.40661116699993727,
+      "rebuild": 0.3996753749997879,
+      "pairs": 0.47925437500089174,
+      "readback": 0.18125995899754344,
+      "total": 3.7090101249996223,
+      "step": 0.008733499998925254,
+      "brep": 0.0019264579968876205,
+      "png": 2.0984629160011536
     },
     "constraint_status": "analytic placement, no sketch DOF solver",
     "motion_ok": true,
@@ -1362,12 +1726,18 @@
         "valid": true,
         "solids": 4,
         "volume_relative_error": 1.381973139803863e-10,
+        "center_error_mm": 6.242564579713285e-09,
+        "bounds_error_mm": 7.105427357601002e-15,
+        "placement_limit_mm": 0.05,
         "passed": true
       },
       "brep": {
         "valid": true,
         "solids": 4,
         "volume_relative_error": 3.518951372351156e-16,
+        "center_error_mm": 7.262632344606335e-15,
+        "bounds_error_mm": 7.105427357601002e-15,
+        "placement_limit_mm": 0.05,
         "passed": true
       }
     },
@@ -1474,14 +1844,14 @@
       ]
     },
     "seconds": {
-      "build": 0.5241089999981341,
-      "rebuild": 0.5198025829995458,
-      "pairs": 0.4781134580007347,
-      "readback": 0.1833548750000773,
-      "total": 3.568548541999917,
-      "step": 0.009362584001792129,
-      "brep": 0.002178624999942258,
-      "png": 1.5947529590011982
+      "build": 0.4970044580004469,
+      "rebuild": 0.4969962920004036,
+      "pairs": 0.4486964999996417,
+      "readback": 0.18116762499994365,
+      "total": 3.390844958001253,
+      "step": 0.008417207998718368,
+      "brep": 0.001519207999081118,
+      "png": 1.5025530419989082
     },
     "constraint_status": "analytic placement, no sketch DOF solver",
     "motion_ok": true,
@@ -1517,12 +1887,18 @@
         "valid": true,
         "solids": 10,
         "volume_relative_error": 1.5817178457744527e-15,
+        "center_error_mm": 8.308764376605265e-12,
+        "bounds_error_mm": 1.5916157281026244e-12,
+        "placement_limit_mm": 0.05,
         "passed": true
       },
       "brep": {
         "valid": true,
         "solids": 10,
         "volume_relative_error": 4.3137759430212346e-16,
+        "center_error_mm": 2.0097183471152322e-14,
+        "bounds_error_mm": 1.4210854715202004e-13,
+        "placement_limit_mm": 0.05,
         "passed": true
       }
     },
@@ -1611,14 +1987,14 @@
       ]
     },
     "seconds": {
-      "build": 0.3537275419985235,
-      "rebuild": 0.37554233300033957,
-      "pairs": 0.09638570899915067,
-      "readback": 0.09590749999915715,
-      "total": 2.4899238329999207,
-      "step": 0.006326917002297705,
-      "brep": 0.001016124999296153,
-      "png": 1.3255130409997946
+      "build": 0.3523737909999909,
+      "rebuild": 0.33412775000033434,
+      "pairs": 0.09554266600025585,
+      "readback": 0.08642508300181362,
+      "total": 2.3163419580014306,
+      "step": 0.00539454099998693,
+      "brep": 0.001174167002318427,
+      "png": 1.2409794999985024
     },
     "constraint_status": "analytic placement, no sketch DOF solver",
     "motion_ok": true,
@@ -1652,12 +2028,18 @@
         "valid": true,
         "solids": 8,
         "volume_relative_error": 1.4001155517917084e-13,
+        "center_error_mm": 2.0645963735347748e-11,
+        "bounds_error_mm": 2.418687472527381e-11,
+        "placement_limit_mm": 0.05,
         "passed": true
       },
       "brep": {
         "valid": true,
         "solids": 8,
         "volume_relative_error": 3.3819216226852857e-16,
+        "center_error_mm": 1.0695084443661336e-14,
+        "bounds_error_mm": 0.0,
+        "placement_limit_mm": 0.05,
         "passed": true
       }
     },
@@ -1908,14 +2290,14 @@
       ]
     },
     "seconds": {
-      "build": 1.8482443329994567,
-      "rebuild": 1.6261700000031851,
-      "pairs": 1.5962253749967203,
-      "readback": 0.5496526659990195,
-      "total": 9.203087750000122,
-      "step": 0.028104334000090603,
-      "brep": 0.005389833000663202,
-      "png": 2.887912416998006
+      "build": 1.7574189590013702,
+      "rebuild": 1.7397803750027379,
+      "pairs": 1.7139934999977413,
+      "readback": 0.5569807499996386,
+      "total": 9.318028290999791,
+      "step": 0.026770166998176137,
+      "brep": 0.005242374998488231,
+      "png": 2.8585092920002353
     },
     "constraint_status": "analytic placement, no sketch DOF solver",
     "motion_ok": true,
@@ -1972,12 +2354,483 @@
         "valid": true,
         "solids": 31,
         "volume_relative_error": 7.892595961583876e-15,
+        "center_error_mm": 3.403010562764444e-13,
+        "bounds_error_mm": 7.460698725481052e-14,
+        "placement_limit_mm": 0.05,
         "passed": true
       },
       "brep": {
         "valid": true,
         "solids": 31,
         "volume_relative_error": 3.5875436189017617e-16,
+        "center_error_mm": 2.2607373345928533e-14,
+        "bounds_error_mm": 0.0,
+        "placement_limit_mm": 0.05,
+        "passed": true
+      }
+    },
+    "solidworks_comparison": null,
+    "rebuilds": 1,
+    "successes": 1
+  },
+  {
+    "case": "L5_roller_conveyor",
+    "passed": true,
+    "solids": 170,
+    "faces": 1141,
+    "checks": [
+      {
+        "component": "unit.rail_front",
+        "metric": "x",
+        "selector": null,
+        "second": null,
+        "target": 640.0,
+        "tolerance": 0.1,
+        "measured": 640.0,
+        "error": 0.0,
+        "passed": true
+      }
+    ],
+    "independent": {
+      "kind": "roller_conveyor",
+      "passed": true,
+      "base": [
+        {
+          "name": "components in the complete conveyor",
+          "measured": 170.0,
+          "target": 170.0,
+          "tolerance": 0.0,
+          "unit": "count",
+          "error": 0.0,
+          "passed": true
+        },
+        {
+          "name": "roller rail length",
+          "measured": 640.0,
+          "target": 640.0,
+          "tolerance": 0.1,
+          "unit": "mm",
+          "error": 0.0,
+          "passed": true
+        },
+        {
+          "name": "largest roller or shaft centre error",
+          "measured": 4.121147867408581e-13,
+          "target": 0.0,
+          "tolerance": 0.01,
+          "unit": "mm",
+          "error": 4.121147867408581e-13,
+          "passed": true
+        },
+        {
+          "name": "largest hollow roller volume error",
+          "measured": 2.0372681319713593e-10,
+          "target": 0.0,
+          "tolerance": 0.01,
+          "unit": "mm\u00b3",
+          "error": 2.0372681319713593e-10,
+          "passed": true
+        },
+        {
+          "name": "largest sleeve radial clearance error",
+          "measured": 1.4942908022064216e-13,
+          "target": 0.0,
+          "tolerance": 0.005,
+          "unit": "mm",
+          "error": 1.4942908022064216e-13,
+          "passed": true
+        },
+        {
+          "name": "worst timing witness displacement, both lanes",
+          "measured": 5.684341886080802e-14,
+          "target": 0.0,
+          "tolerance": 0.01,
+          "unit": "mm",
+          "error": 5.684341886080802e-14,
+          "passed": true
+        },
+        {
+          "name": "largest belt neutral length error",
+          "measured": 1.4210854715202004e-13,
+          "target": 0.0,
+          "tolerance": 0.02,
+          "unit": "mm",
+          "error": 1.4210854715202004e-13,
+          "passed": true
+        },
+        {
+          "name": "largest alternating belt plane error",
+          "measured": 8.038873388460929e-14,
+          "target": 0.0,
+          "tolerance": 0.01,
+          "unit": "mm",
+          "error": 8.038873388460929e-14,
+          "passed": true
+        },
+        {
+          "name": "maximum belt to pulley gap",
+          "measured": 4.298643409747503e-16,
+          "target": 0.0,
+          "tolerance": 0.002,
+          "unit": "mm",
+          "error": 4.298643409747503e-16,
+          "passed": true
+        },
+        {
+          "name": "crank grip position error",
+          "measured": 6.703246762680666e-14,
+          "target": 0.0,
+          "tolerance": 0.02,
+          "unit": "mm",
+          "error": 6.703246762680666e-14,
+          "passed": true
+        },
+        {
+          "name": "rolling transport displacement error",
+          "measured": 1.618873422943526e-15,
+          "target": 0.0,
+          "tolerance": 0.02,
+          "unit": "mm",
+          "error": 1.618873422943526e-15,
+          "passed": true
+        },
+        {
+          "name": "pallet contact height",
+          "measured": 184.0,
+          "target": 184.0,
+          "tolerance": 0.01,
+          "unit": "mm",
+          "error": 0.0,
+          "passed": true
+        }
+      ],
+      "variant": [
+        {
+          "name": "components in the complete conveyor",
+          "measured": 170.0,
+          "target": 170.0,
+          "tolerance": 0.0,
+          "unit": "count",
+          "error": 0.0,
+          "passed": true
+        },
+        {
+          "name": "roller rail length",
+          "measured": 640.0,
+          "target": 640.0,
+          "tolerance": 0.1,
+          "unit": "mm",
+          "error": 0.0,
+          "passed": true
+        },
+        {
+          "name": "largest roller or shaft centre error",
+          "measured": 3.876204373507862e-13,
+          "target": 0.0,
+          "tolerance": 0.01,
+          "unit": "mm",
+          "error": 3.876204373507862e-13,
+          "passed": true
+        },
+        {
+          "name": "largest hollow roller volume error",
+          "measured": 1.7462298274040222e-10,
+          "target": 0.0,
+          "tolerance": 0.01,
+          "unit": "mm\u00b3",
+          "error": 1.7462298274040222e-10,
+          "passed": true
+        },
+        {
+          "name": "largest sleeve radial clearance error",
+          "measured": 8.576472865229334e-14,
+          "target": 0.0,
+          "tolerance": 0.005,
+          "unit": "mm",
+          "error": 8.576472865229334e-14,
+          "passed": true
+        },
+        {
+          "name": "worst timing witness displacement, both lanes",
+          "measured": 5.687116766346677e-14,
+          "target": 0.0,
+          "tolerance": 0.01,
+          "unit": "mm",
+          "error": 5.687116766346677e-14,
+          "passed": true
+        },
+        {
+          "name": "largest belt neutral length error",
+          "measured": 1.4210854715202004e-13,
+          "target": 0.0,
+          "tolerance": 0.02,
+          "unit": "mm",
+          "error": 1.4210854715202004e-13,
+          "passed": true
+        },
+        {
+          "name": "largest alternating belt plane error",
+          "measured": 8.038873388460929e-14,
+          "target": 0.0,
+          "tolerance": 0.01,
+          "unit": "mm",
+          "error": 8.038873388460929e-14,
+          "passed": true
+        },
+        {
+          "name": "maximum belt to pulley gap",
+          "measured": 0.0,
+          "target": 0.0,
+          "tolerance": 0.002,
+          "unit": "mm",
+          "error": 0.0,
+          "passed": true
+        },
+        {
+          "name": "crank grip position error",
+          "measured": 3.776586443654626e-14,
+          "target": 0.0,
+          "tolerance": 0.02,
+          "unit": "mm",
+          "error": 3.776586443654626e-14,
+          "passed": true
+        },
+        {
+          "name": "rolling transport displacement error",
+          "measured": 2.5774168970548242e-15,
+          "target": 0.0,
+          "tolerance": 0.02,
+          "unit": "mm",
+          "error": 2.5774168970548242e-15,
+          "passed": true
+        },
+        {
+          "name": "pallet contact height",
+          "measured": 184.0,
+          "target": 184.0,
+          "tolerance": 0.01,
+          "unit": "mm",
+          "error": 0.0,
+          "passed": true
+        }
+      ]
+    },
+    "seconds": {
+      "build": 6.786557542000082,
+      "rebuild": 6.950502499999857,
+      "pairs": 4.9659787909986335,
+      "readback": 1.6726989160015364,
+      "total": 33.793579207998846,
+      "step": 0.02247650000208523,
+      "brep": 0.004830334000871517,
+      "png": 9.927015875000507
+    },
+    "constraint_status": "analytic placement, no sketch DOF solver",
+    "motion_ok": true,
+    "geometry_changed": true,
+    "displacement": {
+      "landmark_distance_mm": {
+        "unit.belt_0": 0.0,
+        "unit.belt_1": 0.0,
+        "unit.belt_2": 0.0,
+        "unit.belt_3": 0.0,
+        "unit.belt_4": 0.0,
+        "unit.belt_5": 0.0,
+        "unit.belt_6": 0.0,
+        "unit.belt_7": 0.0,
+        "unit.belt_8": 0.0,
+        "unit.collar_0": 8.789807057511155,
+        "unit.collar_1": 8.789807057511156,
+        "unit.collar_2": 8.789807057511146,
+        "unit.collar_3": 8.789807057511146,
+        "unit.collar_4": 8.789807057511146,
+        "unit.collar_5": 8.789807057511146,
+        "unit.collar_6": 8.789807057511146,
+        "unit.collar_7": 8.789807057511146,
+        "unit.collar_8": 8.789807057511188,
+        "unit.collar_9": 8.789807057511188,
+        "unit.crank": 45.46654156319572,
+        "unit.crossbar_0": 0.0,
+        "unit.crossbar_1": 0.0,
+        "unit.crossbar_2": 0.0,
+        "unit.foot_front_0": 0.0,
+        "unit.foot_front_1": 0.0,
+        "unit.foot_front_2": 0.0,
+        "unit.foot_rear_0": 0.0,
+        "unit.foot_rear_1": 0.0,
+        "unit.foot_rear_2": 0.0,
+        "unit.front_bearing_0": 0.0,
+        "unit.front_bearing_1": 0.0,
+        "unit.front_bearing_2": 0.0,
+        "unit.front_bearing_3": 0.0,
+        "unit.front_bearing_4": 0.0,
+        "unit.front_bearing_5": 0.0,
+        "unit.front_bearing_6": 0.0,
+        "unit.front_bearing_7": 0.0,
+        "unit.front_bearing_8": 0.0,
+        "unit.front_bearing_9": 0.0,
+        "unit.front_plug_0": 18.358116536076324,
+        "unit.front_plug_1": 18.358116536076324,
+        "unit.front_plug_2": 18.358116536076327,
+        "unit.front_plug_3": 18.358116536076327,
+        "unit.front_plug_4": 18.358116536076334,
+        "unit.front_plug_5": 18.358116536076334,
+        "unit.front_plug_6": 18.358116536076334,
+        "unit.front_plug_7": 18.358116536076334,
+        "unit.front_plug_8": 18.358116536076334,
+        "unit.front_plug_9": 18.358116536076334,
+        "unit.front_washer_0": 8.485668822606884,
+        "unit.front_washer_1": 8.485668822606879,
+        "unit.front_washer_2": 8.485668822606879,
+        "unit.front_washer_3": 8.485668822606879,
+        "unit.front_washer_4": 8.485668822606879,
+        "unit.front_washer_5": 8.485668822606879,
+        "unit.front_washer_6": 8.485668822606879,
+        "unit.front_washer_7": 8.485668822606879,
+        "unit.front_washer_8": 8.485668822606879,
+        "unit.front_washer_9": 8.485668822606879,
+        "unit.grip": 78.7794394841063,
+        "unit.handle_pin": 79.893751327778,
+        "unit.inner_pulley_0": 15.663071690374933,
+        "unit.inner_pulley_1": 15.66307169037493,
+        "unit.inner_pulley_2": 15.66307169037493,
+        "unit.inner_pulley_3": 15.66307169037493,
+        "unit.inner_pulley_4": 15.66307169037493,
+        "unit.inner_pulley_5": 15.66307169037493,
+        "unit.inner_pulley_6": 15.66307169037493,
+        "unit.inner_pulley_7": 15.66307169037493,
+        "unit.inner_pulley_8": 15.66307169037493,
+        "unit.inner_pulley_9": 15.66307169037493,
+        "unit.leg_front_0": 0.0,
+        "unit.leg_front_1": 0.0,
+        "unit.leg_front_2": 0.0,
+        "unit.leg_rear_0": 0.0,
+        "unit.leg_rear_1": 0.0,
+        "unit.leg_rear_2": 0.0,
+        "unit.nut_0": 5.4464948053329385,
+        "unit.nut_1": 5.446494805332944,
+        "unit.nut_2": 5.446494805332934,
+        "unit.nut_3": 5.446494805332934,
+        "unit.nut_4": 5.446494805332934,
+        "unit.nut_5": 5.446494805332956,
+        "unit.nut_6": 5.446494805332956,
+        "unit.nut_7": 5.446494805332956,
+        "unit.nut_8": 5.446494805332956,
+        "unit.nut_9": 5.446494805332956,
+        "unit.outer_pulley_0": 15.663071690374933,
+        "unit.outer_pulley_1": 15.66307169037493,
+        "unit.outer_pulley_2": 15.66307169037493,
+        "unit.outer_pulley_3": 15.66307169037493,
+        "unit.outer_pulley_4": 15.66307169037493,
+        "unit.outer_pulley_5": 15.66307169037493,
+        "unit.outer_pulley_6": 15.66307169037493,
+        "unit.outer_pulley_7": 15.66307169037493,
+        "unit.outer_pulley_8": 15.66307169037493,
+        "unit.outer_pulley_9": 15.66307169037493,
+        "unit.pallet": 54.454272662223104,
+        "unit.rail_front": 0.0,
+        "unit.rail_rear": 0.0,
+        "unit.rear_bearing_0": 0.0,
+        "unit.rear_bearing_1": 0.0,
+        "unit.rear_bearing_2": 0.0,
+        "unit.rear_bearing_3": 0.0,
+        "unit.rear_bearing_4": 0.0,
+        "unit.rear_bearing_5": 0.0,
+        "unit.rear_bearing_6": 0.0,
+        "unit.rear_bearing_7": 0.0,
+        "unit.rear_bearing_8": 0.0,
+        "unit.rear_bearing_9": 0.0,
+        "unit.rear_plug_0": 18.358116536076324,
+        "unit.rear_plug_1": 18.358116536076324,
+        "unit.rear_plug_2": 18.358116536076327,
+        "unit.rear_plug_3": 18.358116536076327,
+        "unit.rear_plug_4": 18.358116536076334,
+        "unit.rear_plug_5": 18.358116536076334,
+        "unit.rear_plug_6": 18.358116536076334,
+        "unit.rear_plug_7": 18.358116536076334,
+        "unit.rear_plug_8": 18.358116536076334,
+        "unit.rear_plug_9": 18.358116536076334,
+        "unit.rear_washer_0": 8.485668822606884,
+        "unit.rear_washer_1": 8.485668822606879,
+        "unit.rear_washer_2": 8.485668822606879,
+        "unit.rear_washer_3": 8.485668822606879,
+        "unit.rear_washer_4": 8.485668822606879,
+        "unit.rear_washer_5": 8.485668822606879,
+        "unit.rear_washer_6": 8.485668822606879,
+        "unit.rear_washer_7": 8.485668822606879,
+        "unit.rear_washer_8": 8.485668822606879,
+        "unit.rear_washer_9": 8.485668822606879,
+        "unit.roller_0": 40.80355267086482,
+        "unit.roller_1": 40.80355267086482,
+        "unit.roller_2": 40.803552670864825,
+        "unit.roller_3": 40.803552670864825,
+        "unit.roller_4": 40.803552670864825,
+        "unit.roller_5": 40.8035526708648,
+        "unit.roller_6": 40.8035526708648,
+        "unit.roller_7": 40.8035526708648,
+        "unit.roller_8": 40.8035526708648,
+        "unit.roller_9": 40.80355267086485,
+        "unit.shaft_0": 12.688309018513106,
+        "unit.shaft_1": 12.688309018513104,
+        "unit.shaft_2": 12.68830901851311,
+        "unit.shaft_3": 12.68830901851311,
+        "unit.shaft_4": 12.68830901851311,
+        "unit.shaft_5": 12.688309018513085,
+        "unit.shaft_6": 12.688309018513085,
+        "unit.shaft_7": 12.688309018513085,
+        "unit.shaft_8": 12.688309018513085,
+        "unit.shaft_9": 12.688309018513136,
+        "unit.spacer_0": 8.44136099020546,
+        "unit.spacer_1": 8.441360990205455,
+        "unit.spacer_2": 8.441360990205455,
+        "unit.spacer_3": 8.441360990205455,
+        "unit.spacer_4": 8.441360990205455,
+        "unit.spacer_5": 8.441360990205455,
+        "unit.spacer_6": 8.441360990205455,
+        "unit.spacer_7": 8.441360990205455,
+        "unit.spacer_8": 8.441360990205455,
+        "unit.spacer_9": 8.441360990205455,
+        "unit.thrust_0": 7.859693659711634,
+        "unit.thrust_1": 7.859693659711634,
+        "unit.thrust_2": 7.859693659711634,
+        "unit.thrust_3": 7.859693659711635,
+        "unit.thrust_4": 7.859693659711635,
+        "unit.thrust_5": 7.859693659711632,
+        "unit.thrust_6": 7.859693659711632,
+        "unit.thrust_7": 7.859693659711632,
+        "unit.thrust_8": 7.859693659711632,
+        "unit.thrust_9": 7.859693659711632
+      },
+      "added": [],
+      "removed": []
+    },
+    "collisions": {
+      "interference": [],
+      "min_clearance": {
+        "a": "unit.rail_front",
+        "b": "unit.crossbar_0",
+        "mm": 0.0
+      },
+      "threshold_mm3": 1e-07
+    },
+    "variant_interference": [],
+    "exchange": {
+      "step": {
+        "valid": true,
+        "solids": 170,
+        "volume_relative_error": 1.9991721887432555e-16,
+        "center_error_mm": 3.074739766635657e-13,
+        "bounds_error_mm": 2.842170943040401e-14,
+        "placement_limit_mm": 0.1,
+        "passed": true
+      },
+      "brep": {
+        "valid": true,
+        "solids": 170,
+        "volume_relative_error": 1.9991721887432555e-16,
+        "center_error_mm": 3.8135448213299506e-13,
+        "bounds_error_mm": 0.0,
+        "placement_limit_mm": 0.1,
         "passed": true
       }
     },

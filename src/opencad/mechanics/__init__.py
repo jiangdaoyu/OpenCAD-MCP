@@ -1,7 +1,7 @@
 """Parametric, dimensioned mechanical parts and reference mechanisms."""
 
 # Import the finite list of generators to populate the registry.
-from . import engines, gears, housings, parts, robots  # noqa: F401
+from . import conveyor, engines, gears, housings, parts, robots  # noqa: F401
 from ._common import build, catalog, kinematics
 from .housings import sheet_blanks
 

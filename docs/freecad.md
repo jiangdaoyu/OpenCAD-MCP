@@ -28,7 +28,7 @@ The intended result is a native Part document with a **Parameters** spreadsheet.
 | `translate` | A linked Part compound with editable placement |
 | `assembly` | A static Part compound referencing its members |
 
-The exporter rejects other operations, nonzero global origins, joints and outputs without solids. Place geometry using explicit translations. Material, datums, checks, assumptions and manufacturing metadata remain in the adjacent JSON records. No assembly solver, color transfer, Sketcher constraints or FreeCAD-to-IR import is claimed.
+The exporter rejects other operations, nonzero global origins, joints, mates, per-component material overrides and outputs without solids. Place geometry using explicit translations. Material, datums, checks, assumptions and manufacturing metadata remain in the adjacent JSON records. No assembly solver, color transfer, Sketcher constraints or FreeCAD-to-IR import is claimed.
 
 ## Worker contract
 

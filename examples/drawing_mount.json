@@ -1,0 +1,34 @@
+{
+  "version": "1.0",
+  "name": "bearing_mount",
+  "units": "mm",
+  "parameters": {"length": 96, "width": 56, "thickness": 22, "bore": 16, "pitch": 60, "margin": "=(length-pitch)/2"},
+  "features": [
+    {"id":"stock","op":"box","args":{"length":"=length","width":"=width","height":"=thickness"}},
+    {"id":"rounded","op":"fillet","inputs":["stock"],"args":{"radius":6,"selector":{"parallel":[0,0,1],"all":true}}},
+    {"id":"drill","op":"cylinder","args":{"radius":"=bore/2","height":"=thickness+2"}},
+    {"id":"first","op":"translate","inputs":["drill"],"args":{"offset":["=margin","=width/2",-1]}},
+    {"id":"both","op":"pattern","inputs":["first"],"args":{"count":2,"offset":["=pitch",0,0]}},
+    {"id":"plate","op":"cut","inputs":["rounded","both"]}
+  ],
+  "material":{"name":"Aluminum (nominal)","density_kg_m3":2700},
+  "checks":[
+    {"metric":"x","target":"=length","tolerance":0.02},
+    {"metric":"y","target":"=width","tolerance":0.02},
+    {"metric":"z","target":"=thickness","tolerance":0.01},
+    {"metric":"diameter","selector":{"geometry":"CYLINDER","near":["=margin+bore/2","=width/2","=thickness/2"]},"target":"=bore","tolerance":0.01},
+    {"metric":"face_distance","selector":{"normal":[0,0,1]},"second":{"normal":[0,0,-1]},"target":"=thickness","tolerance":0.01},
+    {"metric":"volume","target":"=(length*width-(4-3.141592653589793)*36-3.141592653589793*bore*bore/2)*thickness","tolerance":0.01}
+  ],
+  "assumptions":["Two through holes, unthreaded. Nominal density for estimation."],
+  "manufacturing": {
+    "drawing": {
+      "paper": "A3", "revision": "C2", "scale": 1, "decimals": 2,
+      "section_y": "=width/2",
+      "detail": {"center":["=margin","=width/2"], "radius":"=bore*0.85", "magnification":3},
+      "tolerances":{"x":0.02,"y":0.02,"z":0.01,"diameter":0.01,"pitch":0.02},
+      "gdt":{"type":"flatness","surface":"+Z","value":0.03}
+    }
+  },
+  "exports":["drawing","dxf","step"]
+}

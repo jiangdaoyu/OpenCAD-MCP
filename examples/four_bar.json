@@ -1,0 +1,362 @@
+{
+  "version": "1.1",
+  "name": "fourBar",
+  "parameters": {
+    "span": 50,
+    "throw": 20,
+    "angle": 45
+  },
+  "features": [
+    {
+      "id": "drill",
+      "op": "cylinder",
+      "args": {
+        "radius": 2,
+        "height": 5
+      }
+    },
+    {
+      "id": "tool",
+      "op": "translate",
+      "args": {
+        "offset": [
+          4,
+          4,
+          -1
+        ]
+      },
+      "inputs": [
+        "drill"
+      ]
+    },
+    {
+      "id": "longBlank",
+      "op": "box",
+      "args": {
+        "length": "=span+8",
+        "width": 8,
+        "height": 3
+      }
+    },
+    {
+      "id": "longTools",
+      "op": "pattern",
+      "args": {
+        "count": 2,
+        "offset": [
+          "=span",
+          0,
+          0
+        ]
+      },
+      "inputs": [
+        "tool"
+      ]
+    },
+    {
+      "id": "longDrilled",
+      "op": "cut",
+      "args": {},
+      "inputs": [
+        "longBlank",
+        "longTools"
+      ]
+    },
+    {
+      "id": "longBar",
+      "op": "translate",
+      "args": {
+        "offset": [
+          -4,
+          -4,
+          0
+        ]
+      },
+      "inputs": [
+        "longDrilled"
+      ]
+    },
+    {
+      "id": "shortBlank",
+      "op": "box",
+      "args": {
+        "length": "=throw+8",
+        "width": 8,
+        "height": 3
+      }
+    },
+    {
+      "id": "shortTools",
+      "op": "pattern",
+      "args": {
+        "count": 2,
+        "offset": [
+          "=throw",
+          0,
+          0
+        ]
+      },
+      "inputs": [
+        "tool"
+      ]
+    },
+    {
+      "id": "shortDrilled",
+      "op": "cut",
+      "args": {},
+      "inputs": [
+        "shortBlank",
+        "shortTools"
+      ]
+    },
+    {
+      "id": "shortBar",
+      "op": "translate",
+      "args": {
+        "offset": [
+          -4,
+          -4,
+          0
+        ]
+      },
+      "inputs": [
+        "shortDrilled"
+      ]
+    },
+    {
+      "id": "base",
+      "op": "instance",
+      "args": {
+        "offset": [
+          0,
+          0,
+          0
+        ]
+      },
+      "inputs": [
+        "longBar"
+      ]
+    },
+    {
+      "id": "crank",
+      "op": "instance",
+      "args": {
+        "offset": [
+          0,
+          0,
+          4
+        ]
+      },
+      "inputs": [
+        "shortBar"
+      ]
+    },
+    {
+      "id": "rocker",
+      "op": "instance",
+      "args": {
+        "offset": [
+          "=span",
+          0,
+          4
+        ],
+        "angle": 90
+      },
+      "inputs": [
+        "shortBar"
+      ]
+    },
+    {
+      "id": "coupler",
+      "op": "instance",
+      "args": {
+        "offset": [
+          12,
+          16,
+          8
+        ]
+      },
+      "inputs": [
+        "longBar"
+      ]
+    }
+  ],
+  "outputs": [
+    "base",
+    "crank",
+    "rocker",
+    "coupler"
+  ],
+  "material": {
+    "name": "aluminium",
+    "density_kg_m3": 2700
+  },
+  "joints": [
+    {
+      "child": "base",
+      "kind": "fixed"
+    },
+    {
+      "child": "crank",
+      "kind": "revolute",
+      "parent": "base",
+      "value": "=angle",
+      "limits": [
+        25,
+        110
+      ]
+    }
+  ],
+  "mates": [
+    {
+      "id": "followerLayer",
+      "kind": "plane",
+      "a": {
+        "component": "base",
+        "selector": {
+          "normal": [
+            0,
+            0,
+            1
+          ]
+        }
+      },
+      "b": {
+        "component": "rocker",
+        "selector": {
+          "normal": [
+            0,
+            0,
+            1
+          ]
+        }
+      },
+      "value": 4
+    },
+    {
+      "id": "couplerLayer",
+      "kind": "plane",
+      "a": {
+        "component": "base",
+        "selector": {
+          "normal": [
+            0,
+            0,
+            1
+          ]
+        }
+      },
+      "b": {
+        "component": "coupler",
+        "selector": {
+          "normal": [
+            0,
+            0,
+            1
+          ]
+        }
+      },
+      "value": 8
+    },
+    {
+      "id": "drivenPin",
+      "kind": "concentric",
+      "a": {
+        "component": "crank",
+        "selector": {
+          "geometry": "CYLINDER",
+          "near": [
+            "=throw",
+            0,
+            5
+          ]
+        }
+      },
+      "b": {
+        "component": "coupler",
+        "selector": {
+          "geometry": "CYLINDER",
+          "near": [
+            12,
+            16,
+            9
+          ]
+        }
+      }
+    },
+    {
+      "id": "returnPin",
+      "kind": "concentric",
+      "a": {
+        "component": "base",
+        "selector": {
+          "geometry": "CYLINDER",
+          "near": [
+            "=span",
+            0,
+            1
+          ]
+        }
+      },
+      "b": {
+        "component": "rocker",
+        "selector": {
+          "geometry": "CYLINDER",
+          "near": [
+            "=span",
+            0,
+            5
+          ]
+        }
+      }
+    },
+    {
+      "id": "closure",
+      "kind": "concentric",
+      "a": {
+        "component": "rocker",
+        "selector": {
+          "geometry": "CYLINDER",
+          "near": [
+            "=span",
+            "=throw",
+            5
+          ]
+        }
+      },
+      "b": {
+        "component": "coupler",
+        "selector": {
+          "geometry": "CYLINDER",
+          "near": [
+            "=span+12",
+            16,
+            9
+          ]
+        }
+      }
+    }
+  ],
+  "assumptions": [
+    "Planar parallelogram, millimetres. Inputs are prescribed. Pins, bushings and fasteners omitted. No load or dynamic analysis."
+  ],
+  "checks": [
+    {
+      "metric": "z",
+      "target": 11,
+      "tolerance": 0.001
+    },
+    {
+      "metric": "x",
+      "component": "coupler",
+      "target": "=span+8",
+      "tolerance": 0.001
+    }
+  ],
+  "exports": [
+    "step",
+    "brep",
+    "viewer",
+    "png"
+  ]
+}

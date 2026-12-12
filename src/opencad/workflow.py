@@ -7,6 +7,7 @@ from io import BytesIO
 
 from .ir import Plan
 from .store import Store
+from .repair import repair
 
 ALIASES = {
     "法兰": "flange",
@@ -19,6 +20,7 @@ ALIASES = {
     "弹簧": "spring",
     "机械臂": "robot_arm",
     "发动机": "engine",
+    "输送机": "roller_conveyor",
     "垫圈": "washer",
     "圆柱": "cylinder",
     "长方体": "box",
@@ -129,36 +131,6 @@ def failure(e):
     )
 
 
-def repair(plan):
-    """Only reduce a failing explicit constant fillet or chamfer. Never rewrite checks."""
-    from .engine import FeatureError, build
-
-    try:
-        model = build(plan)
-        return dict(changes=[], plan=plan.model_dump(mode="json"), report=model.report)
-    except FeatureError as problem:
-        if problem.operation not in ("fillet", "chamfer"):
-            raise
-        key = "radius" if problem.operation == "fillet" else "length"
-        target = problem.feature
-    candidate = plan.model_copy(deep=True)
-    feature = next(f for f in candidate.features if f.id == target)
-    original = feature.args[key]
-    if type(original) not in (int, float) or original <= 0:
-        raise ValueError("repair requires a positive literal")
-    for i in range(1, 9):
-        value = original / (2**i)
-        feature.args[key] = value
-        try:
-            model = build(candidate)
-        except FeatureError:
-            continue
-        note = f"Proposed {target}.{key} change from {original} to {value} mm. Review before executing."
-        candidate.assumptions.append(note)
-        return dict(changes=[note], plan=candidate.model_dump(mode="json"), report=model.report)
-    raise ValueError("no valid repair within eight attempts")
-
-
 def dispatch(action, data, progress=None, root=None):
     if action == "capabilities":
         import cadquery
@@ -166,10 +138,13 @@ def dispatch(action, data, progress=None, root=None):
         from .features import operations
         from .freecad import available
         from .mechanics import catalog
+        from .mates import CONSTRAINTS
         from .native import capabilities
 
         return dict(
             cadquery=cadquery.__version__,
+            cad_ir=["1.0", "1.1"],
+            mates=list(CONSTRAINTS),
             features=operations(),
             library=catalog(),
             solidworks=capabilities(),
@@ -190,14 +165,17 @@ def dispatch(action, data, progress=None, root=None):
         if action == "execute":
             return store.execute(plan=plan, progress=progress, **data)
         if action == "repair":
-            return repair(plan)
+            return repair(plan, data.get("adjustment"))
         try:
             result = build(plan, progress, accept=False)
         except Exception as exc:
             if action != "diagnose":
                 raise
             err = failure(exc)
-            return dict(valid=False, error=err, repairable=err["operation"] in ("fillet", "chamfer"))
+            candidate = next((f for f in plan.features if f.id == err["feature"]), None)
+            field = {"fillet": "radius", "chamfer": "length"}.get(err["operation"])
+            value = candidate.args.get(field) if candidate and field else None
+            return dict(valid=False, error=err, repairable=type(value) in (int, float) and value > 0)
         return dict(valid=all(c["passed"] for c in result.report["checks"]), report=result.report)
     project = data.pop("project")
     if action == "history":
@@ -211,7 +189,11 @@ def dispatch(action, data, progress=None, root=None):
     if action == "features":
         return dict(tree=record["report"]["features"], parameters=plan.parameters)
     if action == "verify":
-        return dict(checks=record["report"]["checks"], overall=record["report"]["total"])
+        return dict(
+            checks=record["report"]["checks"],
+            overall=record["report"]["total"],
+            mate_solution=record["report"].get("mate_solution"),
+        )
     if action == "compare":
         from .analysis import compare, landmark_changes
         from .engine import build
@@ -249,6 +231,7 @@ def dispatch(action, data, progress=None, root=None):
                     value=v,
                     centers={k: s["center"] for k, s in m.report["components"].items()},
                     kinematics=m.report["motion"],
+                    mate_solution=m.report.get("mate_solution"),
                     **interference(m.parts, True),
                 )
             )

@@ -32,6 +32,7 @@ Call MCP `solidworks_bridge(action, data)`, or use Python `opencad.native.reques
 | `capabilities` | `{}` | Protocol, operations, format list, limits, JSON Schema per action |
 | `open` | `{}` | Random session ID and idle lifetime in seconds |
 | `submit` | `session`, `plan`, optional `request_id` and `options` | Job ID and state. A repeated request returns the existing job. A key reused for another payload returns 409. |
+| `revise` | `session`, `source_job`, `source_sha256`, `checks`, one or more edits and optional `part`, `request_id` | New job for a verified private copy. See [native revisions](#native-revisions). |
 | `status` | `session`, `job` | State, latest stage and completed part count while running, and on completion measurements, checks, feature names, warnings, revision and file manifest |
 | `cancel` | `session`, `job` | Updated state. Poll until terminal. |
 | `download` | `session`, `job`, `name`, optional byte `offset` | Base64 chunk, chunk SHA-256, complete file SHA-256, total bytes, offset and next_offset or null |
@@ -73,18 +74,62 @@ if report["state"] != "done":
 
 A dropped connection does not cancel a job. Reuse the session and request ID with the same submission if the acknowledgment was lost. Resume downloads at the last confirmed `next_offset` and verify both the chunk and complete hashes. To retry a terminal failure intentionally, supply a new request ID. Sessions are in memory and expire after an hour idle once all jobs have finished. A service restart invalidates them. Normal shutdown removes artifacts. After a crash the operator may need to remove abandoned job directories under `%LOCALAPPDATA%\OpenCAD-MCP\bridge` when the service is off and documents are closed. The audit log records events, times, opaque job identifiers, payload digests and outcomes. Keep the profile private and apply local retention controls.
 
+## Native revisions
+
+The experimental `revise` action opens a private copy of a completed solid SLDPRT generated in the same bridge session. It accepts a zero-based **part** index from the completed job's file manifest and an exact SHA-256 digest. Paths, file uploads, macros, arbitrary COM names, sheet and surface conversions, weldments, assemblies and drawings cannot be used as revision sources. To revise one part from a multi-part submission, select its individual SLDPRT. The associated assembly and drawing stay unchanged.
+
+Get the parent job's completed `status` before closing the session. Each item of `features` identifies its `part`, original `source`, `native` feature name and allowed `edits`. Reuse the returned name exactly. The service resolves the named feature on every edit. No face, edge or feature-tree position is used for selection. A single blind extrusion can expose `depth_mm`. A profile consisting of a single full circle can additionally expose `radius_mm`. The radius operation edits the underlying sketch geometry. It does not add a driving constraint.
+
+Insert the following snippet in the plate example above, after checking that `report["state"] == "done"` and before calling `close`. The original plate remains downloadable. Use `status`, `download` and `cancel` on the new job as usual. Download both revisions before closing the session.
+
+```python
+stock = next(f for f in report["features"] if f["source"] == "stock" and f["part"] == 0)
+assert "depth_mm" in stock["edits"]
+update = {
+    "session": session,
+    "source_job": report["job"],
+    "source_sha256": report["files"]["part0.SLDPRT"]["sha256"],
+    "part": 0,
+    "request_id": "plate-02",
+    "new_configuration": "ThickPlate",
+    "depths_mm": {stock["native"]: 10},
+    "checks": [
+        {"metric": "z", "target": 10, "tolerance": 0.005},
+        {"metric": "volume", "target": 8000, "tolerance": 0.05}
+    ]
+}
+new_job = request("revise", update)["job"]
+while True:
+    revised = request("status", {"session": session, "job": new_job})
+    if revised["state"] not in ("queued", "running", "cancelling"):
+        break
+    time.sleep(0.5)
+if revised["state"] == "done":
+    revised_files = {name: read_artifact(session, new_job, name) for name in revised["files"]}
+else:
+    print(revised["state"], revised.get("error"))
+```
+
+- Use `depths_mm` for blind extrusion depths and `radii_mm` for a single-circle profile. Both maps accept positive millimetre values keyed by the parent's native feature names. Each has a limit of 32 entries.
+- Provide at most one of `new_configuration` and `activate_configuration`. The former creates and selects a configuration, the latter selects an existing one. With neither, edits use the active configuration. Configuration creation or selection can be the sole change. Only the selected configuration is checked. Sketch and feature edits may also affect other configurations in the new copy.
+- Supply 1–32 numeric `checks` for the **revised** part. The original acceptance criteria are superseded explicitly. Supported metrics are `x`, `y`, `z` in mm, `area` in mm², `volume` in mm³ and `mass` in kg when the source has CAD-IR density. Each target is positive, with an absolute non-negative tolerance. CAD-IR parameters and the numeric global equations saved in the original part do not automatically synchronize with native edits. Update the original plan separately for reproducible plan-based regeneration.
+- The bridge checks the manifest, copies the file into an isolated job directory, verifies its digest again and opens only that copy. It rebuilds, checks for feature errors, saves a new SLDPRT, closes and reopens it, verifies each edited value within 0.000001 mm and compares the solid to the supplied engineering criteria. The dimension read-back threshold checks data transfer. Engineering acceptance depends on the supplied tolerances.
+- A completed job contains `part0.SLDPRT`, `part0.step` and a `lineage` record identifying the source, requested configuration and dimension changes. Use this job as another revision source if desired. On failure no revised artifacts are published. The original job stays available until lease cleanup. Reuse the original request ID after a dropped acknowledgment.
+
+The [revision API notes](native-research.md#editing-an-existing-part) document the COM contracts. Offline fakes exercise the edit sequence, stale digest rejection, rollback paths and read-back failures. A live pin test requires an authorized dedicated desktop, `OPENCAD_TEST_SOLIDWORKS=1` and additionally `OPENCAD_TEST_SW_REVISION=1`. It edits extrusion depth and circle radius, creates a configuration, compares the reimported STEP with the requested volume and height, and verifies that the source file hashes remain unchanged. Live results remain pending.
+
 ## Coverage and differences from the independent backend
 
 | Area | Adapter behavior pending live validation |
 | --- | --- |
 | IR operations | Millimetres. Positive Z boxes and cylinders. XY sketches with explicit numeric lines, polygons, ellipses, circles and rectangles. Positive blind extrusions, translations, binary cut/fuse/intersect. Each part must yield one body. Datum positions and translations are folded into sketch positions. No indexed face or edge references. |
-| Parameters and editing | Regenerate from the same CAD-IR with changed parameters. New native sketch and feature nodes are named where possible. Resolved parameters become numeric global equations prefixed with `oc_`. The original expressions and driving links remain in CAD-IR. Native sketches can be underconstrained. No in-place patching of arbitrary existing documents. |
+| Parameters and editing | Regenerate from the same CAD-IR with changed parameters. New native sketch and feature nodes are named where possible. Resolved parameters become numeric global equations prefixed with `oc_`. The original expressions and driving links remain in CAD-IR. Native sketches can be underconstrained. [Revisions](#native-revisions) can edit copies of eligible generated solids. No in-place patching of arbitrary existing documents. |
 | Assemblies | Select multiple outputs or use `assembly` and translation-only `instance` operations. Select `sldasm` for an assembly. The adapter flattens the tree into individually saved parts built in world coordinates and fixes them at identity transforms. No reusable references, mates or motion solver. |
 | Appearance | `options.configuration` creates and activates a named configuration. `material.name` must resolve in the default material database, unless unspecified. `options.rgb` is a normalized three-number array. `options.view` is front, right, top or isometric. |
 | Conversions | `options.feature` defaults to `solid`. Explicit alternatives are `sheet_base` for one closed planar base flange per output, `weldment` for inserting a weldment container, and `surface` for uncapped surface extrusion. A sheet base uses the input height for thickness and nominal radius. These conversions have different design semantics. No structural member profiles, bend planning, sheet unfolding or licensed extension calls. |
 | Documents | Native SLDPRT retained for every part, closed, reopened and measured. Optional per-part STEP, fixed SLDASM, SLDDRW with third-angle standard views, and one 1920 × 1080 BMP. Download all referenced parts with the original filenames beside their assembly and drawing. Verify external references again after relocation. |
 | Checks | Six directional extrema and body mass properties after reopening. Compare x/y/z spans in mm, area in mm², volume in mm³ and mass in kg against user tolerances. Mass uses `material.density_kg_m3`. Component totals include overlaps. Surface conversions support extent and area checks. Failed checks prevent file publication. |
-| Rejection | Unsupported features, joints, manufacturing rules, formats, extra fields and discarded feature branches fail explicitly. No generic COM dispatch, VBA, arbitrary file opening or Document Manager. |
+| Rejection | Unsupported features, joints, assembly mates, component material overrides, manufacturing rules, formats, extra fields and discarded feature branches fail explicitly. No generic COM dispatch, VBA, arbitrary file opening or Document Manager. |
 
 `options.formats` may explicitly replace `plan.exports` with a list drawn from `sldprt`, `sldasm`, `slddrw`, `step`, `bmp`. The IR default includes BREP, which requires an explicit override for this service. For example, use `{"formats":["sldprt","step","bmp"],"view":"isometric"}`. A multi-part drawing or screenshot requires assembly output.
 

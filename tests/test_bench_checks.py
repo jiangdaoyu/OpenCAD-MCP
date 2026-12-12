@@ -12,6 +12,23 @@ ROOT = Path(__file__).resolve().parents[1]
 CASES = sorted((ROOT / "bench" / "cases").glob("L*.json"))
 
 
+def test_displaced_exchange_fails_without_volume_change(monkeypatch):
+    monkeypatch.syspath_prepend(str(ROOT / "scripts"))
+    from bench import exchange_check
+    from opencad.analysis import metrics
+
+    spec = json.loads((ROOT / "bench/cases/L1_flange.json").read_text(encoding="utf-8"))
+    shape = next(iter(build(Plan.model_validate(spec["plan"])).parts.values()))
+    base = metrics(shape)
+    assert exchange_check(base, base, spec)["passed"]
+    displaced = metrics(shape.translate((0, 100, 0)))
+    row = exchange_check(base, displaced, spec)
+    assert row["volume_relative_error"] < 1e-8
+    assert row["bounds_error_mm"] == pytest.approx(100)
+    assert row["center_error_mm"] == pytest.approx(100)
+    assert not row["passed"]
+
+
 @pytest.mark.parametrize("path", CASES, ids=lambda p: p.stem)
 def test_analytic_checks(path, monkeypatch):
     monkeypatch.syspath_prepend(str(ROOT / "scripts"))

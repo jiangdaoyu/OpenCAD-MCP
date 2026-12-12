@@ -68,8 +68,10 @@ def _formula(value, cells: dict[str, str], prefix: str = "") -> str:
 
 def _request(plan: Plan) -> dict:
     """Map controlled object types, property names and references before spawning."""
-    if any(plan.origin) or plan.joints:
-        raise ValueError("FCStd requires zero global origin and no joints")
+    if plan.component_materials:
+        raise ValueError("FCStd does not translate component_materials")
+    if any(plan.origin) or plan.joints or plan.mates:
+        raise ValueError("FCStd requires zero global origin and no joints or mates")
     resolved = plan.resolved()
     cells = {name: f"B{i}" for i, name in enumerate(resolved.parameters, 1)}
     rows = []

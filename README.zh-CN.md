@@ -6,7 +6,7 @@
 
 ![本地 Viewer 中的九组件行星齿轮机构](docs/viewer.png)
 
-**当前为 0.1.0a1 本地预览版。** 已在 Apple Silicon Mac 上实测。已编写 Windows x64 和 Linux 的 CI 任务，尚无对应平台的执行结果。通过 FreeCADCmd 实测了[可编辑 FCStd 子集](docs/freecad.md)的保存、重开、改参和重算。Windows COM 适配器已完成离线测试，真实 SolidWorks 桌面和跨机联调仍需对应环境验收。未认定任何 SolidWorks 版本通过兼容性测试。
+**当前为 0.1.0a2 本地预览版。** 已在 Apple Silicon Mac 上实测。已编写 Windows x64 和 Linux 的 CI 任务，尚无对应平台的执行结果。通过 FreeCADCmd 实测了[可编辑 FCStd 子集](docs/freecad.md)的保存、重开、改参和重算。Windows COM 适配器已完成离线测试，真实 SolidWorks 桌面和跨机联调仍需对应环境验收。未认定任何 SolidWorks 版本通过兼容性测试。
 
 ## 安装并生成第一个模型
 
@@ -27,6 +27,17 @@ Windows 用户在 PowerShell 中运行以下命令。
 
 终端返回的 `directory` 是本次输出目录。用浏览器打开其中的 `viewer.html` 可旋转、剖切、选择、量取和导出截图。安装板包含两个直径 10 毫米的通孔和四个半径 6 毫米的圆角。计划会检查外形尺寸、孔径、面间距和体积。保留 `plan.json` 以编辑参数，STEP 和 BREP 文件只携带几何。默认工作目录为 `~/.opencad`。
 
+## 复现闭环机构
+
+```sh
+.venv/bin/python scripts/mcp_linkage.py --output artifacts/linkage
+.venv/bin/opencad build examples/drawing_mount.json
+```
+
+第一条命令启动本地 MCP 客户端。它会诊断四连杆尺寸不符，在给定范围内调整杆长，求解五个输入角下的闭环位置，检查干涉，接收四张带标定的视图，并导出含旧版本叠加的交互模型。再次运行请更换输出目录。详见[配合与自由度](docs/mates.md)和[组件材料与质量重心](docs/materials.md)。
+
+第二条命令导出带尺寸、公差、剖面、局部放大、孔表和上表面平面度标注的 [A3 工程图](docs/drawing.md)。图中的公差来自设计要求，实物合格性还需检测。
+
 ## 连接 MCP 客户端
 
 脚本会打印绝对路径。macOS 与 Linux 用户可按所用客户端选择以下命令。
@@ -46,13 +57,13 @@ Claude Desktop 在设置中的开发者页面编辑配置。Cursor 使用可信�
 
 > 新建 reducer 项目，使用 planetary 参数化行星齿轮库。太阳轮和行星轮各 18 齿，3 个行星轮，端面模数 1.5 毫米。检查内齿圈轴向宽度 10±0.01 毫米，输出四视图和组件清单。分别检查输入角为 0° 与 42° 时的干涉，保存快照，导出 STEP、BREP 与本地 Viewer。列出假设和未通过的检查。
 
-有视觉能力的客户端可结合图纸标注与校准线段估算尺寸。开放式需求理解由客户端完成。自动修复只对失败的常数圆角或倒角提出减小尺寸的建议，修改后重新验收。未接入 FEM、热或流体求解器。简化机械结构、局部法向测量及离散运动采样的适用范围见[机械库](docs/mechanics.md)和[接口说明](docs/api.md)。
+有视觉能力的客户端可结合图纸标注与校准线段估算尺寸。开放式需求理解由客户端完成。自动修复可逐个减小失败的常数圆角或倒角，也可在给定区间内求解一个参数以满足固定验收目标。所有原始检查通过后才会返回候选计划。未接入 FEM、热或流体求解器。简化机械结构、局部法向测量及离散运动采样的适用范围见[机械库](docs/mechanics.md)和[接口说明](docs/api.md)。
 
 ## 原生接入与复验
 
 - [Windows 部署和安全桥接](docs/native.md)需要授权的专用桌面。使用 `-Native` 安装可选依赖。跨机连接只支持受控私网 HTTPS 或本机加密隧道，使用独立凭据。不要把凭据写入模型或公开配置。
 - 可选本地 HTTP 使用 `opencad-mcp --http`，默认地址为 `http://127.0.0.1:8787/mcp`。先在宿主环境设置随机的 `OPENCAD_HTTP_TOKEN`，客户端通过 Bearer 头传入。每个使用者应有独立运行目录和凭据。
-- [CAD-Bench](bench/README.md) 包含五个等级的 13 项案例。可用 `.venv/bin/python scripts/bench.py` 重建，检查真实拓扑、尺寸、运动关系、改参、干涉和文件回读。预览图不能替代几何验收。
+- [CAD-Bench](bench/README.md) 包含五个等级的 15 项案例。可用 `.venv/bin/python scripts/bench.py` 重建，检查真实拓扑、尺寸、运动关系、改参、干涉和文件回读。预览图不能替代几何验收。
 - [制造说明](docs/fabrication.md)涵盖孔表、机箱展开和管材下料。生产前须独立复核适用标准、材料和公差。
 - [架构](ARCHITECTURE.md) · [开源调研](docs/research.md) · [接口清单](docs/signatures.md) · [贡献指南](CONTRIBUTING.md) · [安全说明](SECURITY.md) · [许可声明](THIRD_PARTY_NOTICES)
 

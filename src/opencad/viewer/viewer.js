@@ -49,6 +49,11 @@
   byId('features').parentElement.hidden = !data.features.length;
   byId('params').parentElement.hidden = !Object.keys(data.parameters).length;
 
+  if (data.precision_warning) {
+    byId('precision').hidden = false;
+    byId('precision').textContent = 'Large coordinates · float32 spacing near the scene limits is ' +
+      quantity(data.float32_spacing_mm, 'mm') + '. Verify small gaps on the B-Rep.';
+  }
   const viewport = byId('viewport');
   const scene = new THREE.Scene();
   const origin = vec(...data.origin);
@@ -105,7 +110,9 @@
         color:part.color, metalness:0.21, roughness:0.64, side:THREE.DoubleSide,
         polygonOffset:true, polygonOffsetFactor:1, polygonOffsetUnits:1
       });
-    return new THREE.Mesh(geom, mat);
+    const mesh = new THREE.Mesh(geom, mat);
+    mesh.position.fromArray(part.offset);
+    return mesh;
   }
   for (const part of data.previous) old.add(surface(part, true));
   byId('compare').hidden = !data.previous.length;
@@ -143,6 +150,7 @@
     const outline = new THREE.LineSegments(lines, new THREE.LineBasicMaterial({
       color:0x19354d, transparent:true, opacity:0.65
     }));
+    outline.position.copy(mesh.position);
     group.add(mesh, outline);
     scene.add(group);
     const direction = vec(...part.bounds.slice(0,3)).lerp(vec(...part.bounds.slice(3)), 0.5).sub(origin);
@@ -304,9 +312,16 @@
       highlight = new THREE.Line(line, new THREE.LineBasicMaterial({color:0xff5017, depthTest:false}));
       text += ' · ' + e.kind + ' · length ' + quantity(e.length, 'mm');
     } else {
-      const face = part.faces.findLast(f => f.first <= hit.faceIndex);
+      let lo = 0, hi = part.faces.length;
+      while (lo + 1 < hi) {
+        const mid = Math.floor((lo + hi) / 2);
+        if (part.faces[mid].first <= hit.faceIndex) lo = mid;
+        else hi = mid;
+      }
+      const face = part.faces[lo];
       if (mode === 'body' && face.body === null) {
-        write('This face has no solid body.');
+        write(face.owners.length ? 'Shared boundary of ' + face.owners.length +
+          ' solids. Select an unshared face to identify the solid.' : 'This face has no solid body.');
         draw();
         return;
       }
@@ -314,7 +329,7 @@
       geom.setAttribute('position', mesh.geometry.getAttribute('position').clone());
       const indices = [];
       part.faces.forEach((f,i) => {
-        if (mode === 'face' ? f !== face : f.body !== face.body) return;
+        if (mode === 'face' ? f !== face : !f.owners.includes(face.body)) return;
         const end = 3 * (part.faces[i+1]?.first ?? part.indices.length / 3);
         for (let j = f.first * 3; j < end; j++) indices.push(part.indices[j]);
       });
@@ -326,7 +341,11 @@
       text += mode === 'body' ? ' · solid · volume ' + quantity(part.volumes[face.body], 'mm³')
         : ' · ' + face.kind + ' · area ' + quantity(face.area, 'mm²');
     }
-    if (highlight) { highlight.renderOrder = 3; group.add(highlight); }
+    if (highlight) {
+      highlight.position.copy(mesh.position);
+      highlight.renderOrder = 3;
+      group.add(highlight);
+    }
     write(text);
     draw();
   }

@@ -81,3 +81,58 @@ def test_live_assembly_and_drawing(tmp_path):
     }
     assert (tmp_path / "view.bmp").read_bytes()[:2] == b"BM"
     print({"revision": result["revision"], "checks": result["checks"], "files": files})
+
+
+@pytest.mark.skipif(
+    os.getenv("OPENCAD_TEST_SW_REVISION") != "1",
+    reason="Requires explicit authorization for native part revision tests",
+)
+def test_live_revision_depth_radius_and_configuration(tmp_path):
+    """Edit a generated pin through COM, then check edited STEP and parent immutability."""
+    import math
+    import cadquery as cq
+    from opencad.native.compile import compile_revision
+    from opencad.native.protocol import Revise
+    from opencad.native.service import copy_parent
+
+    source = tmp_path / ("b" * 32)
+    dest = tmp_path / ("c" * 32)
+    source.mkdir()
+    dest.mkdir()
+    plan = {
+        "name": "Pin",
+        "features": [{"id": "pin", "op": "cylinder", "args": {"radius": 4, "height": 6}}],
+        "exports": ["step"],
+    }
+    state, base = execute(
+        compile_plan(Submit(session="0" * 32, plan=plan)), source, threading.Event(), 180
+    )
+    assert state == "done", base
+    original = file_manifest(source, base["files"])
+    (feature,) = base["features"]
+    request = Revise(
+        session="0" * 32,
+        source_job=source.name,
+        source_sha256=original["part0.SLDPRT"]["sha256"],
+        depths_mm={feature["native"]: 8},
+        radii_mm={feature["native"]: 6},
+        new_configuration="LongPin",
+        checks=[
+            {"metric": "z", "target": 8, "tolerance": 0.005},
+            {"metric": "volume", "target": math.pi * 36 * 8, "tolerance": 0.01},
+        ],
+    )
+    spec = compile_revision(request, base)
+    copy_parent(dest, spec)
+    state, result = execute(spec, dest, threading.Event(), 180)
+    assert state == "done", result
+    assert result["lineage"]["configuration"] == "LongPin"
+    assert all(c["passed"] for c in result["checks"])
+    assert file_manifest(source, base["files"]) == original
+    revised = file_manifest(dest, result["files"])
+    assert revised["part0.SLDPRT"]["sha256"] != original["part0.SLDPRT"]["sha256"]
+    (shape,) = cq.importers.importStep(str(dest / "part0.step")).vals()
+    assert shape.isValid() and len(shape.Solids()) == 1
+    assert shape.Volume() == pytest.approx(math.pi * 36 * 8, abs=0.01)
+    assert shape.BoundingBox().zlen == pytest.approx(8, abs=0.005)
+    print({"revision": result["revision"], "checks": result["checks"], "files": revised})

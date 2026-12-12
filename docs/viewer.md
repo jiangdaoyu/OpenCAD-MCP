@@ -19,13 +19,32 @@ Request `viewer` in `export_manufacturing_package`, then open `viewer.html` dire
 | Compare | Include the optional `previous` revision number in the export request. Compare shows the previous geometry as an orange overlay in the same coordinate frame. |
 | Save an image | Save PNG downloads the 3D canvas at 3840 pixels on its longer side. It excludes the tool panels. |
 
-The clip plane opens a visual section without generating cap faces. Explosion is for inspection only. Comparison and measurement reset exploded displacement. The viewer reports exact B-Rep lengths, areas and volumes for selected entities, rounded for display. Picking uses display triangles and sampled edges. Visibility, placement and selection are transient. Selections cannot be used as persistent topology references in a model plan.
+The clip plane opens a visual section without generating cap faces. Explosion is for inspection only. Comparison and measurement reset exploded displacement. The viewer integrates lengths, areas and volumes on the B-Rep for selected entities and rounds them for display. A face shared by adjacent split solids belongs to every incident solid. Selecting that face in Solid mode reports the ambiguity. Pick an unshared face to identify the body. Picking uses display triangles and sampled edges. Visibility, placement and selection are transient. Selections cannot be used as persistent topology references in a model plan.
+
+WebGL buffers store each part relative to its own bounding centre. Separate offsets place the parts in the assembly. The page warns when the estimated float32 spacing at a scene limit reaches 0.001 mm. That spacing indicates coordinate precision risk, especially for distant geometry in the previous revision. It is not an error bound for mesh picking or depth-buffer visibility. Verify close clearances on the CAD geometry.
 
 ## Agent images
 
 `render_multiview` returns four PNG views alongside the geometry report. Export format `png` writes `front.png`, `side.png`, `top.png` and `iso.png`. Front looks from −Y, right from +X, top from +Z and isometric from (+X, −Y, +Z). Each projection fits its own extents. Pixel distances across views have no common scale. Width must be an integer from 256 to 4096. Height is three quarters of width, rounded.
 
-The CPU renderer uses a single-threaded, Numba-compiled depth buffer, smooth shading within each face, visible B-Rep face boundaries and supersampling up to 1920 pixels wide. It runs without a display server, graphics context or external viewer. Compilation adds a first-use cost. Both paths tessellate private copies with Open CASCADE and never change source geometry. Maximum chord deflection is requested as one four-thousandth of each part's bounding diagonal with a floor of 0.00001 mm. Angular deflection is 0.12 radians. Those display settings are independent of manufacturing tolerances. Each revision is limited to two million triangles and each part to 1.5 million. Wire-only parts, empty scenes and failed face tessellations return explicit errors.
+The Python function `opencad.viewer.render_multiview(parts, directory, width)` returns a calibration dictionary keyed by `front`, `side`, `top` and `iso`. PNG exports store it under `views` in `manifest.json`. The MCP tool returns this manifest alongside the four images. Each entry includes its `file`, `width_px`, `height_px`, `projection` (orthographic), `mm_per_pixel` and camera registration.
+
+Pixel (0, 0) is the centre of the first pixel at top left. The viewport's world reference point `world_center_mm` projects to `center_px`. This pixel pair may contain a fractional offset from antialiasing. Use the recorded axes to project a world point in millimetres.
+
+```python
+import numpy as np
+
+def project(view, point_mm):
+    delta = np.asarray(point_mm) - view["world_center_mm"]
+    u, v = view["center_px"]
+    u += delta @ view["right_axis"] / view["mm_per_pixel"]
+    v -= delta @ view["up_axis"] / view["mm_per_pixel"]
+    return float(u), float(v)
+```
+
+`toward_camera` is the unit vector from the object toward the observer. Motion along this axis changes depth without changing projected coordinates. Pixel distances express projected separation only. A single image cannot recover depth, and a point can be hidden by a nearer surface.
+
+The CPU renderer uses a single-threaded, Numba-compiled depth buffer, smooth shading within each face, visible B-Rep face boundaries and supersampling up to 1920 pixels wide. It runs without a display server, graphics context or external viewer. Compilation adds a first-use cost. Both paths tessellate private copies with Open CASCADE and never change source geometry. Maximum chord deflection is requested as one four-thousandth of each part's bounding diagonal with a floor of 0.00001 mm. Angular deflection is 0.12 radians. The edge overlay also limits chord error using each edge’s arc length and a circular step of about 5.6 degrees. Closed edges have at least 64 sample intervals. Those display settings are independent of manufacturing tolerances. Each revision is limited to two million triangles and each part to 1.5 million. Wire-only parts, empty scenes and failed face tessellations return explicit errors.
 
 ## Implementation and licensing
 
@@ -42,7 +61,7 @@ Compare the bundled file and `node_modules/three/LICENSE` before updating the re
 
 ## Verification
 
-Run `python -m pytest -q tests/test_viewer.py` for the offline document, geometry provenance, occlusion and bounds checks.
+Run `python -m pytest -q tests/test_viewer.py` for the offline document, geometry provenance, shared-face ownership, small bores, pixel registration, occlusion and bounds checks.
 
 On a Mac with Swift, WebGL 2 and an active desktop session, run
 

@@ -253,7 +253,81 @@ def _arm(parts, p, check):
         check("tool roll datum rim error", min(dist(rim, h) for h in holes), 0, 0.02)
 
 
+def _conveyor(parts, p, check):
+    """Read the shaft line, drive witness holes and transported pallet from the solids."""
+    n = int(p["rollers"])
+    pitch, radius, width, height = p["pitch"], p["radius"], p["width"], p["height"]
+    theta = radians(p["angle"])
+    check("components in the complete conveyor", len(parts), 15 * n + 20, 0, "count")
+    check("roller rail length", parts["rail_front"].BoundingBox().xlen, n * pitch, 0.10)
+    axes, gaps, phases, shells = [], [], [], []
+    for i in range(n):
+        x = i * pitch
+        roller, shaft = parts[f"roller_{i}"], parts[f"shaft_{i}"]
+        axes.append(dist(roller.Center().toTuple(), (x, 0, height)))
+        axes.append(dist(shaft.Center().toTuple(), (x, -11 if i == 0 else -16, height)))
+        shells.append(abs(roller.Volume() - pi * (radius**2 - (radius - 3) ** 2) * width))
+        for side in ("front", "rear"):
+            bearing = parts[f"{side}_bearing_{i}"]
+            gaps.append(abs(bearing.distance(shaft) - 0.05))
+        # Angular position is observable even though the outside is circular.
+        for lane, axial in (("inner", 31.5), ("outer", 43)):
+            target = (x + 14.3 * cos(theta), -width / 2 - axial, height - 14.3 * sin(theta))
+            rims = _circles(parts[f"{lane}_pulley_{i}"], 1.8)
+            phases.append(min(dist(c, target) for c in rims))
+    check("largest roller or shaft centre error", max(axes), 0, 0.01)
+    check("largest hollow roller volume error", max(shells), 0, 0.01, "mm³")
+    check("largest sleeve radial clearance error", max(gaps), 0, 0.005)
+    check("worst timing witness displacement, both lanes", max(phases), 0, 0.01)
+
+    lengths, centers, contacts = [], [], []
+    for i in range(n - 1):
+        belt = parts[f"belt_{i}"]
+        # Two straight spans plus a full turn at the belt neutral radius.
+        length = belt.Volume() / (2 * 6)
+        lengths.append(abs(length - (2 * pitch + tau * 18)))
+        plane = -width / 2 - (37.75 if i % 2 else 26.25)
+        centers.append(dist(belt.Center().toTuple(), ((i + 0.5) * pitch, plane, height)))
+        lane = "outer" if i % 2 else "inner"
+        contacts.extend(belt.distance(parts[f"{lane}_pulley_{j}"]) for j in (i, i + 1))
+    check("largest belt neutral length error", max(lengths), 0, 0.02)
+    check("largest alternating belt plane error", max(centers), 0, 0.01)
+    check("maximum belt to pulley gap", max(contacts), 0, 0.002)
+
+    grip = (42 * cos(theta), width / 2 + 53, height - 42 * sin(theta))
+    check("crank grip position error", dist(parts["grip"].Center().toTuple(), grip), 0, 0.02)
+    pallet = ((n - 1) * pitch / 2 + radius * theta, 0, height + radius + 10)
+    check(
+        "rolling transport displacement error", dist(parts["pallet"].Center().toTuple(), pallet), 0, 0.02
+    )
+    check("pallet contact height", parts["pallet"].BoundingBox().zmin, height + radius, 0.01)
+
+
+def _four_bar(parts, p, check):
+    t = radians(p["angle"])
+    x, y = p["throw"] * cos(t), p["throw"] * sin(t)
+    length = p["span"]
+    ends = {
+        "base": ((0, 0, 3), (length, 0, 3)),
+        "crank": ((0, 0, 7), (x, y, 7)),
+        "rocker": ((length, 0, 7), (length + x, y, 7)),
+        "coupler": ((x, y, 11), (length + x, y, 11)),
+    }
+    for key, expected in ends.items():
+        rims = [c for c in _circles(parts[key], 2) if abs(c[2] - expected[0][2]) < 0.001]
+        check(key + " upper 4 mm bores", len(rims), 2, 0, "count")
+        if rims:
+            check(
+                key + " largest pivot error",
+                max(min(dist(p, q) for p in rims) for q in expected),
+                0,
+                0.001,
+            )
+        check(key + " thickness", parts[key].BoundingBox().zlen, 3, 0.001)
+
+
 _CHECKS = {
+    "four_bar": _four_bar,
     "flange": _flange,
     "ball_bearing": _bearing,
     "bolt": _bolt,
@@ -267,14 +341,18 @@ _CHECKS = {
     "robot_arm": _arm,
     "robot_leg": _leg,
     "engine": _slider,
+    "roller_conveyor": _conveyor,
 }
 
 
 def evaluate(spec: dict, base: Model, variant: Model) -> dict:
     """Return scalar evidence for both builds against frozen design parameters."""
-    (feature,) = spec["plan"]["features"]
-    kind = feature["args"]["kind"]
-    prefix = feature["id"] + "."
+    if spec["plan"].get("mates"):
+        kind, prefix = "four_bar", ""
+    else:
+        (feature,) = spec["plan"]["features"]
+        kind = feature["args"]["kind"]
+        prefix = feature["id"] + "."
     evidence = {"kind": kind, "passed": True}
 
     def validate(model, params):

@@ -6,7 +6,7 @@ from pydantic import Field, TypeAdapter
 
 from opencad.ir import Plan
 
-from .protocol import FORMATS, Message, Submit
+from .protocol import FORMATS, Message, Options, Revise, Submit
 
 Positive = Annotated[float, Field(gt=0, le=1e6)]
 Coordinate = Annotated[float, Field(ge=-1e6, le=1e6)]
@@ -86,6 +86,10 @@ specs = {
 
 
 def compile_plan(msg: Submit) -> dict:
+    if msg.plan.get("component_materials"):
+        raise ValueError("Native SOLIDWORKS does not translate component_materials")
+    if msg.plan.get("mates"):
+        raise ValueError("Native mates require explicit translation")
     plan = Plan.model_validate(msg.plan).resolved()
     options = msg.options
     formats = options.formats if options.formats is not None else plan.exports
@@ -250,3 +254,34 @@ def verify(spec: dict, measurements: dict) -> list:
             }
         )
     return results
+
+
+def compile_revision(msg: Revise, source: dict) -> dict:
+    """Only the completed job supplies the trusted feature and part inventory."""
+    if source.get("native_mode") != "solid":
+        raise ValueError("Only native solid part outputs can be revised")
+    if len(source["measurements"]) <= msg.part:
+        raise ValueError("Part not present in native manifest")
+    component = list(source["measurements"])[msg.part]
+    items = [{**item, "part": 0} for item in source["features"] if item.get("part") == msg.part]
+    available = {item["native"]: item["edits"] for item in items if item.get("edits")}
+    for field, changes in (("depth_mm", msg.depths_mm), ("radius_mm", msg.radii_mm)):
+        if any(field not in available.get(key, ()) for key in changes):
+            raise ValueError(f"Unknown feature or unsupported {field} edit")
+    density = source.get("density_kg_m3")
+    if not density and any(c.metric == "mass" for c in msg.checks):
+        raise ValueError("A mass check requires density on the source plan")
+    return {
+        "revise": msg.model_dump(exclude={"session", "checks", "request_id"}),
+        "features": items,
+        "parts": {component: None},
+        "options": Options().model_dump(),
+        "formats": ["sldprt", "step"],
+        "checks": [{"component": component, **c.model_dump()} for c in msg.checks],
+        "material": {"density_kg_m3": density},
+        "notes": [
+            "Native copy only. CAD-IR expressions and global equation snapshots do not track these edits.",
+            "Only the selected configuration was verified. Geometry edits may affect other configurations.",
+            "The supplied revision checks replace the original acceptance checks for this part.",
+        ],
+    }

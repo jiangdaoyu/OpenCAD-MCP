@@ -11,7 +11,7 @@ from typing import Annotated, Literal
 from urllib.parse import urlsplit
 
 import httpx
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 MAX_REQUEST = 1 << 20
 CHUNK = 384 << 10
@@ -59,6 +59,40 @@ class Submit(Session):
     request_id: Annotated[str, Field(pattern=r"^[a-zA-Z0-9_-]{1,64}$")] | None = None
 
 
+FeatureName = Annotated[str, Field(pattern=r"^oc_[0-9]{1,3}_[a-zA-Z][a-zA-Z0-9_]{0,47}$")]
+Length = Annotated[float, Field(gt=0, le=1e6)]
+
+
+class RevisionCheck(Message):
+    metric: Literal["x", "y", "z", "area", "volume", "mass"]
+    target: float = Field(gt=0)
+    tolerance: float = Field(ge=0)
+
+
+class Revise(Session):
+    """Fork a generated part. Feature keys must come from the source job's feature manifest."""
+
+    source_job: Opaque
+    source_sha256: Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
+    part: int = Field(0, ge=0, le=31)
+    depths_mm: dict[FeatureName, Length] = Field(default_factory=dict, max_length=32)
+    radii_mm: dict[FeatureName, Length] = Field(default_factory=dict, max_length=32)
+    new_configuration: Name | None = None
+    activate_configuration: Name | None = None
+    checks: list[RevisionCheck] = Field(min_length=1, max_length=32)
+    request_id: Annotated[str, Field(pattern=r"^[a-zA-Z0-9_-]{1,64}$")] | None = None
+
+    @model_validator(mode="after")
+    def coherent(self):
+        if self.new_configuration and self.activate_configuration:
+            raise ValueError("Choose one configuration operation")
+        if not (
+            self.new_configuration or self.activate_configuration or self.depths_mm or self.radii_mm
+        ):
+            raise ValueError("No revision requested")
+        return self
+
+
 class Query(Session):
     job: Opaque
 
@@ -74,6 +108,7 @@ MESSAGES = {
     "capabilities": Message,
     "open": Message,
     "submit": Submit,
+    "revise": Revise,
     "status": Query,
     "cancel": Query,
     "download": Download,
@@ -94,6 +129,7 @@ def capabilities() -> dict:
             "booleans": "single-solid result per output",
             "assembly": "fixed placement only; flat tree, translation-only instances, no mates",
             "parameters": "resolved values, no live CAD-IR equation links",
+            "revisions": "same-session generated solid parts only; extrusion depth, single-circle radius, configuration",
             "licensed_extensions": [],
             "chunk_bytes": CHUNK,
             "request_bytes": MAX_REQUEST,

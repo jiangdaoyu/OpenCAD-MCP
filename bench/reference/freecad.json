@@ -9,131 +9,721 @@
       "valid": true,
       "solids": 1,
       "volume_mm3": 44045.12900333071,
+      "bounds_mm": [
+        [
+          -40.0,
+          -40.0,
+          0.0
+        ],
+        [
+          40.0,
+          40.0,
+          10.0
+        ]
+      ],
+      "center_mm": [
+        1.0604580111621066e-12,
+        -1.1384041117682054e-13,
+        5.000000000000002
+      ],
+      "volume_relative_error": 4.146350351299942e-14,
+      "center_error_mm": 1.09150871926773e-12,
+      "bounds_error_mm": 0.0,
+      "placement_limit_mm": 0.02,
+      "passed": true,
+      "source_sha256": "473515c3274d6b6b80e46584ef95647a304e6f92ea8c66d4099a1d79c5424622",
       "expected_solids": 1,
       "expected_volume_mm3": 44045.12900332888,
-      "volume_relative_error": 4.146350351299942e-14,
-      "limit": 1e-05,
-      "passed": true
+      "expected_bounds_mm": [
+        [
+          -40.0,
+          -40.0,
+          0.0
+        ],
+        [
+          40.0,
+          40.0,
+          10.0
+        ]
+      ],
+      "expected_center_mm": [
+        -2.5274565886410007e-14,
+        -1.711467859556334e-15,
+        5.0
+      ],
+      "limit": 1e-05
     },
     "L2_ball_bearing": {
       "valid": true,
       "solids": 11,
       "volume_mm3": 7260.808436785077,
+      "bounds_mm": [
+        [
+          -20.0,
+          -20.0,
+          -1e-07
+        ],
+        [
+          20.0,
+          20.0,
+          12.0000001
+        ]
+      ],
+      "center_mm": [
+        5.303150997214722e-13,
+        1.3751675441910753e-13,
+        5.999999999999749
+      ],
+      "volume_relative_error": 3.412104298299841e-13,
+      "center_error_mm": 7.999532373148534e-13,
+      "bounds_error_mm": 0.0,
+      "placement_limit_mm": 0.01,
+      "passed": true,
+      "source_sha256": "38897b6b3edc363a783dccfa1c092bb7143d982375f0b0952b0926d253a42340",
       "expected_solids": 11,
       "expected_volume_mm3": 7260.8084367875545,
-      "volume_relative_error": 3.412104298299841e-13,
-      "limit": 1e-05,
-      "passed": true
+      "expected_bounds_mm": [
+        [
+          -20.0,
+          -20.0,
+          -1e-07
+        ],
+        [
+          20.0,
+          20.0,
+          12.0000001
+        ]
+      ],
+      "expected_center_mm": [
+        -2.1754670117739535e-13,
+        -1.1273472351210929e-15,
+        5.9999999999999964
+      ],
+      "limit": 1e-05
     },
     "L2_bolt": {
       "valid": true,
       "solids": 1,
       "volume_mm3": 1558.98629451949,
+      "bounds_mm": [
+        [
+          -6.500000100000003,
+          -7.505553599466851,
+          -5.0
+        ],
+        [
+          6.500000100000003,
+          7.505553599466851,
+          20.000000100000207
+        ]
+      ],
+      "center_mm": [
+        0.001525862772568505,
+        -0.0006523132495216314,
+        4.132494171214415
+      ],
+      "volume_relative_error": 1.0844221238801528e-06,
+      "center_error_mm": 0.0016596662670920596,
+      "bounds_error_mm": 1.716848885280342e-12,
+      "placement_limit_mm": 0.01,
+      "passed": true,
+      "source_sha256": "e1dfd96dd0f9c1388cad0cfc3b367c855bda61ec2bcacffcc6fe17ef5e7e0d27",
       "expected_solids": 1,
       "expected_volume_mm3": 1558.9846039220947,
-      "volume_relative_error": 1.0844221238801528e-06,
-      "limit": 0.0001,
-      "passed": true
+      "expected_bounds_mm": [
+        [
+          -6.500000100000001,
+          -7.505553599465135,
+          -5.0
+        ],
+        [
+          6.5000001,
+          7.505553599465134,
+          20.000000100000054
+        ]
+      ],
+      "expected_center_mm": [
+        1.674171401655409e-09,
+        -8.828381535975137e-10,
+        4.132467178571094
+      ],
+      "limit": 0.0001
     },
     "L2_helical_gear": {
       "valid": true,
       "solids": 1,
       "volume_mm3": 16569.595794680725,
+      "bounds_mm": [
+        [
+          -26.00000009999771,
+          -26.00000009999771,
+          -1.0000000621703097e-07
+        ],
+        [
+          26.000000100000182,
+          26.000000100000182,
+          10.000000100000006
+        ]
+      ],
+      "center_mm": [
+        -1.1172078352376861e-07,
+        -8.580169881491529e-09,
+        5.00000000000002
+      ],
+      "volume_relative_error": 1.1854740847596108e-07,
+      "center_error_mm": 1.1204937536957671e-07,
+      "bounds_error_mm": 2.2950530365051236e-12,
+      "placement_limit_mm": 0.01,
+      "passed": true,
+      "source_sha256": "cf702f9b56282aca2ed0b4d952f926d1cc8f0d75086e5ad599a1cbf73cf3fd99",
       "expected_solids": 1,
       "expected_volume_mm3": 16569.5977589636,
-      "volume_relative_error": 1.1854740847596108e-07,
-      "limit": 0.0001,
-      "passed": true
+      "expected_bounds_mm": [
+        [
+          -26.000000100000005,
+          -26.000000100000005,
+          -1.0000000621665665e-07
+        ],
+        [
+          26.00000010000001,
+          26.000000100000012,
+          10.000000100000012
+        ]
+      ],
+      "expected_center_mm": [
+        -4.016371970319621e-13,
+        -3.0498546745966896e-14,
+        5.000000000000008
+      ],
+      "limit": 0.0001
     },
     "L2_motor_housing": {
       "valid": true,
       "solids": 1,
       "volume_mm3": 148247.60566138523,
+      "bounds_mm": [
+        [
+          -49.5,
+          -49.5,
+          0.0
+        ],
+        [
+          49.5,
+          49.5,
+          88.0
+        ]
+      ],
+      "center_mm": [
+        -3.3376325936386786e-12,
+        -3.903720684614751e-12,
+        44.00000000000007
+      ],
+      "volume_relative_error": 5.889571772891277e-16,
+      "center_error_mm": 8.379959151520397e-11,
+      "bounds_error_mm": 0.0,
+      "placement_limit_mm": 0.03,
+      "passed": true,
+      "source_sha256": "a2619b6044194ca19cb046f9d844cc59311f1cfa7418ce3e08b78ce3c2280ce2",
       "expected_solids": 1,
       "expected_volume_mm3": 148247.60566138514,
-      "volume_relative_error": 5.889571772891277e-16,
-      "limit": 1e-05,
-      "passed": true
+      "expected_bounds_mm": [
+        [
+          -49.5,
+          -49.5,
+          0.0
+        ],
+        [
+          49.5,
+          49.5,
+          88.0
+        ]
+      ],
+      "expected_center_mm": [
+        -8.700212846256364e-11,
+        -8.659390876247072e-12,
+        43.999999999999986
+      ],
+      "limit": 1e-05
     },
     "L2_spur_gear": {
       "valid": true,
       "solids": 1,
       "volume_mm3": 16569.62150565505,
+      "bounds_mm": [
+        [
+          -26.000000100000005,
+          -26.0000001,
+          -1e-07
+        ],
+        [
+          26.0000001,
+          26.0000001,
+          10.0000001
+        ]
+      ],
+      "center_mm": [
+        1.3466290565896816e-10,
+        2.1705922467119106e-12,
+        5.000000000000001
+      ],
+      "volume_relative_error": 5.822700908586619e-07,
+      "center_error_mm": 3.0591722581242638e-09,
+      "bounds_error_mm": 3.552713678800501e-15,
+      "placement_limit_mm": 0.005,
+      "passed": true,
+      "source_sha256": "897c6a72071c9025f6835cf4bfb2bb5a70037c8a2f48460e2a35f4b6698ece5f",
       "expected_solids": 1,
       "expected_volume_mm3": 16569.611857665648,
-      "volume_relative_error": 5.822700908586619e-07,
-      "limit": 1e-05,
-      "passed": true
+      "expected_bounds_mm": [
+        [
+          -26.0000001,
+          -26.0000001,
+          -1e-07
+        ],
+        [
+          26.0000001,
+          26.0000001,
+          10.0000001
+        ]
+      ],
+      "expected_center_mm": [
+        3.1938343687154896e-09,
+        -3.496821243266569e-14,
+        5.000000000000002
+      ],
+      "limit": 1e-05
+    },
+    "L3_four_bar": {
+      "valid": true,
+      "solids": 4,
+      "volume_mm3": 3826.40710525537,
+      "bounds_mm": [
+        [
+          -5.656854249492381,
+          -5.65685424949276,
+          0.0
+        ],
+        [
+          69.79898987322372,
+          19.79898987322333,
+          11.0
+        ]
+      ],
+      "center_mm": [
+        32.0710678118651,
+        7.071067811865387,
+        5.499999999999999
+      ],
+      "volume_relative_error": 2.8522674459508994e-15,
+      "center_error_mm": 3.9364344113887903e-13,
+      "bounds_error_mm": 3.979039320256561e-13,
+      "placement_limit_mm": 0.001,
+      "passed": true,
+      "source_sha256": "83fd8930b38fe985a6d681d3809adaa62f0d0d9cfacc1b81d3a1ea735e6a23ea",
+      "expected_solids": 4,
+      "expected_volume_mm3": 3826.407105255381,
+      "expected_bounds_mm": [
+        [
+          -5.65685424949238,
+          -5.65685424949238,
+          0.0
+        ],
+        [
+          69.79898987322332,
+          19.798989873223338,
+          11.0
+        ]
+      ],
+      "expected_center_mm": [
+        32.07106781186548,
+        7.071067811865475,
+        5.500000000000001
+      ],
+      "limit": 1e-05
     },
     "L3_planetary": {
       "valid": true,
       "solids": 9,
       "volume_mm3": 46461.99132485897,
+      "bounds_mm": [
+        [
+          -46.5000001,
+          -46.500000099999994,
+          -3.6
+        ],
+        [
+          46.5000001,
+          46.500000099999994,
+          10.3
+        ]
+      ],
+      "center_mm": [
+        -7.753464517590285e-12,
+        -1.6432363118102395e-12,
+        3.6811211476806993
+      ],
+      "volume_relative_error": 2.8905105064381165e-07,
+      "center_error_mm": 3.8122339405281796e-07,
+      "bounds_error_mm": 1.4210854715202004e-14,
+      "placement_limit_mm": 0.01,
+      "passed": true,
+      "source_sha256": "88bcffb1d9b012c6fc6aedd4b87c05f6d4f097a9090d1184aac0d3c1e46416e4",
       "expected_solids": 9,
       "expected_volume_mm3": 46461.97789497545,
-      "volume_relative_error": 2.8905105064381165e-07,
-      "limit": 1e-05,
-      "passed": true
+      "expected_bounds_mm": [
+        [
+          -46.50000010000001,
+          -46.50000010000001,
+          -3.5999999999999996
+        ],
+        [
+          46.50000010000001,
+          46.50000010000001,
+          10.3
+        ]
+      ],
+      "expected_center_mm": [
+        -3.7054400130254293e-10,
+        -4.6658822456912064e-11,
+        3.6811207664574805
+      ],
+      "limit": 1e-05
     },
     "L3_sheet_enclosure": {
       "valid": true,
       "solids": 2,
       "volume_mm3": 47232.20447768345,
+      "bounds_mm": [
+        [
+          -60.0,
+          -40.0,
+          -2.6645352591e-15
+        ],
+        [
+          60.0,
+          40.000000000000014,
+          45.0
+        ]
+      ],
+      "center_mm": [
+        5.401208623050579e-13,
+        4.723096963253932e-13,
+        22.378219144168845
+      ],
+      "volume_relative_error": 1.4788467713626342e-14,
+      "center_error_mm": 7.305742442014933e-13,
+      "bounds_error_mm": 1.4210854715202004e-14,
+      "placement_limit_mm": 0.05,
+      "passed": true,
+      "source_sha256": "7174c5cd9638b3bf2f08d6ffd9dcfc8d796194c7029a941798185cd635499172",
       "expected_solids": 2,
       "expected_volume_mm3": 47232.20447768275,
-      "volume_relative_error": 1.4788467713626342e-14,
-      "limit": 1e-05,
-      "passed": true
+      "expected_bounds_mm": [
+        [
+          -60.0,
+          -40.00000000000001,
+          -2.6645352591003757e-15
+        ],
+        [
+          60.0,
+          40.00000000000001,
+          45.000000000000014
+        ]
+      ],
+      "expected_center_mm": [
+        -8.491815444933875e-15,
+        -9.503949343628517e-15,
+        22.37821914416887
+      ],
+      "limit": 1e-05
     },
     "L3_slider_crank": {
       "valid": true,
       "solids": 5,
       "volume_mm3": 23522.486462161905,
+      "bounds_mm": [
+        [
+          -15.0,
+          -5.1,
+          -29.25
+        ],
+        [
+          17.820721442346,
+          93.0,
+          29.25
+        ]
+      ],
+      "center_mm": [
+        1.2621363303364257,
+        55.29189280967029,
+        -6.60723369649717e-12
+      ],
+      "volume_relative_error": 6.142203167424618e-07,
+      "center_error_mm": 3.338770445574683e-06,
+      "bounds_error_mm": 3.907985046680551e-13,
+      "placement_limit_mm": 0.02,
+      "passed": true,
+      "source_sha256": "361d451bb683644668600eed9aee5c60d7672d1938e39160ef27bbf2f60603a0",
       "expected_solids": 5,
       "expected_volume_mm3": 23522.472014181694,
-      "volume_relative_error": 6.142203167424618e-07,
-      "limit": 1e-05,
-      "passed": true
+      "expected_bounds_mm": [
+        [
+          -15.0,
+          -5.1000000000000005,
+          -29.25
+        ],
+        [
+          17.82072144234639,
+          93.0,
+          29.25
+        ]
+      ],
+      "expected_center_mm": [
+        1.2621330353068971,
+        55.29189227099739,
+        2.3299755407633488e-11
+      ],
+      "limit": 1e-05
     },
     "L4_centrifugal_pump": {
       "valid": true,
       "solids": 4,
       "volume_mm3": 248111.81841664427,
+      "bounds_mm": [
+        [
+          -64.35000009999999,
+          -64.35000009999999,
+          -33.75
+        ],
+        [
+          83.7000001,
+          64.35000009999999,
+          39.6
+        ]
+      ],
+      "center_mm": [
+        0.9811459418137075,
+        0.4946980636561332,
+        6.624597127201036
+      ],
+      "volume_relative_error": 2.461278336069915e-05,
+      "center_error_mm": 0.0005237886307937049,
+      "bounds_error_mm": 7.105427357601002e-15,
+      "placement_limit_mm": 0.05,
+      "passed": true,
+      "source_sha256": "92fdf574b42b0d603968ada55592b93d8d9b21baae009fe0778701bbc5bd1adc",
       "expected_solids": 4,
       "expected_volume_mm3": 248117.92528938732,
-      "volume_relative_error": 2.461278336069915e-05,
-      "limit": 0.0001,
-      "passed": true
+      "expected_bounds_mm": [
+        [
+          -64.35000009999999,
+          -64.35000009999999,
+          -33.75
+        ],
+        [
+          83.7000001,
+          64.35000009999999,
+          39.599999999999994
+        ]
+      ],
+      "expected_center_mm": [
+        0.9807112943893108,
+        0.494412565923158,
+        6.624534459899514
+      ],
+      "limit": 0.0001
     },
     "L4_robot_arm": {
       "valid": true,
       "solids": 10,
       "volume_mm3": 404803.0299962962,
+      "bounds_mm": [
+        [
+          -54.0,
+          -54.0,
+          0.0
+        ],
+        [
+          235.09521775296807,
+          79.24102143626571,
+          263.76762468329196
+        ]
+      ],
+      "center_mm": [
+        42.87946896468354,
+        16.68188385627216,
+        101.74062660565238
+      ],
+      "volume_relative_error": 1.4599675964550568e-07,
+      "center_error_mm": 1.8814792803955748e-05,
+      "bounds_error_mm": 1.5916157281026244e-12,
+      "placement_limit_mm": 0.05,
+      "passed": true,
+      "source_sha256": "ad0fe43a05acae794b16f72bc9365fd4ccb2fa11337e38fc896eb19dc8ce32ac",
       "expected_solids": 10,
       "expected_volume_mm3": 404803.0890962355,
-      "volume_relative_error": 1.4599675964550568e-07,
-      "limit": 1e-05,
-      "passed": true
+      "expected_bounds_mm": [
+        [
+          -54.0,
+          -54.0,
+          0.0
+        ],
+        [
+          235.09521775296764,
+          79.24102143626513,
+          263.76762468329355
+        ]
+      ],
+      "expected_center_mm": [
+        42.87945548548107,
+        16.681880805848294,
+        101.74061383841136
+      ],
+      "limit": 1e-05
     },
     "L4_robot_leg": {
       "valid": true,
       "solids": 8,
       "volume_mm3": 129085.62218671176,
+      "bounds_mm": [
+        [
+          -34.00469022561,
+          -193.1285231015,
+          -28.0
+        ],
+        [
+          64.488008791477,
+          26.0,
+          30.0
+        ]
+      ],
+      "center_mm": [
+        12.980460208108466,
+        -50.43478653867117,
+        -2.8096736898445367
+      ],
+      "volume_relative_error": 4.21612895628099e-14,
+      "center_error_mm": 6.275939745475623e-11,
+      "bounds_error_mm": 2.418687472527381e-11,
+      "placement_limit_mm": 0.05,
+      "passed": true,
+      "source_sha256": "e8c4e728e7a06b17e61c1ce20fec54dc48e083b82b29b8ac851c39772d8e176f",
       "expected_solids": 8,
       "expected_volume_mm3": 129085.62218670631,
-      "volume_relative_error": 4.21612895628099e-14,
-      "limit": 1e-05,
-      "passed": true
+      "expected_bounds_mm": [
+        [
+          -34.0046902256097,
+          -193.1285231015242,
+          -28.0
+        ],
+        [
+          64.48800879147694,
+          26.0,
+          30.0
+        ]
+      ],
+      "expected_center_mm": [
+        12.980460208151086,
+        -50.434786538717226,
+        -2.809673689845529
+      ],
+      "limit": 1e-05
     },
     "L5_engine": {
       "valid": true,
       "solids": 31,
       "volume_mm3": 324498.7533703109,
+      "bounds_mm": [
+        [
+          -20.25,
+          -13.048788963498001,
+          -29.25
+        ],
+        [
+          20.25,
+          93.0,
+          150.75
+        ]
+      ],
+      "center_mm": [
+        1.1278153154428724e-06,
+        57.56162951712947,
+        60.749999999998025
+      ],
+      "volume_relative_error": 1.8358913922151742e-07,
+      "center_error_mm": 1.6759640400357396e-06,
+      "bounds_error_mm": 7.460698725481052e-14,
+      "placement_limit_mm": 0.05,
+      "passed": true,
+      "source_sha256": "227e55640fe749e753dda4cb660f0316659e4f6a3c2557ec028f4bbf8aba92ff",
       "expected_solids": 31,
       "expected_volume_mm3": 324498.693795875,
-      "volume_relative_error": 1.8358913922151742e-07,
-      "limit": 1e-05,
-      "passed": true
+      "expected_bounds_mm": [
+        [
+          -20.25,
+          -13.048788963498076,
+          -29.25
+        ],
+        [
+          20.25,
+          93.0,
+          150.75000000000003
+        ]
+      ],
+      "expected_center_mm": [
+        -5.850054628462455e-12,
+        57.56163075683705,
+        60.75000000000675
+      ],
+      "limit": 1e-05
+    },
+    "L5_roller_conveyor": {
+      "valid": true,
+      "solids": 170,
+      "volume_mm3": 4658541.069444564,
+      "bounds_mm": [
+        [
+          -32.0,
+          -217.0,
+          0.0
+        ],
+        [
+          608.0,
+          232.0,
+          204.00000000000003
+        ]
+      ],
+      "center_mm": [
+        286.56619072704774,
+        -9.931488882976032,
+        150.4721566219127
+      ],
+      "volume_relative_error": 3.1666887469693167e-13,
+      "center_error_mm": 3.1286264347581136e-11,
+      "bounds_error_mm": 2.842170943040401e-14,
+      "placement_limit_mm": 0.1,
+      "passed": true,
+      "source_sha256": "3f72ad78c69fac8c138d1d78636a5b2c686b0a6da6448f5279b22cdb39adf183",
+      "expected_solids": 170,
+      "expected_volume_mm3": 4658541.069446039,
+      "expected_bounds_mm": [
+        [
+          -32.0,
+          -217.0,
+          0.0
+        ],
+        [
+          608.0,
+          232.0,
+          204.0
+        ]
+      ],
+      "expected_center_mm": [
+        286.56619072701744,
+        -9.93148888297686,
+        150.47215662192045
+      ],
+      "limit": 1e-05
     }
   },
   "passed": true

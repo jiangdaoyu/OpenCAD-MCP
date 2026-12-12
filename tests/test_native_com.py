@@ -286,3 +286,154 @@ def test_multibody_combine_contract(op, code, tmp_path, monkeypatch):
     doc.FeatureManager.InsertCombineFeature.assert_called_once_with(
         code, left if op == "cut" else None, [right] if op == "cut" else [left, right]
     )
+
+
+def test_native_rejects_mates():
+    with pytest.raises(ValueError, match="Native mates"):
+        compile_mock({**PLAN, "version": "1.1", "mates": [{"id": "unsupported"}]})
+
+
+def simulated_revision(tmp_path, monkeypatch):
+    from opencad.native.compile import compile_revision
+    from opencad.native.protocol import Revise
+
+    base, doc = fake_desktop(tmp_path, monkeypatch)
+    source = {
+        "features": [
+            {
+                "source": "pin",
+                "operation": "extrude",
+                "native": "oc_0_pin",
+                "part": 0,
+                "edits": ["depth_mm", "radius_mm"],
+            }
+        ],
+        "native_mode": "solid",
+        "measurements": {"pin": {}},
+    }
+    request = Revise(
+        session="a" * 32,
+        source_job="b" * 32,
+        source_sha256="c" * 64,
+        depths_mm={"oc_0_pin": 8},
+        radii_mm={"oc_0_pin": 6},
+        new_configuration="LongPin",
+        checks=[{"metric": "z", "target": 8, "tolerance": 0.005}],
+    )
+    spec = compile_revision(request, source)
+    driver = Desktop(base.sw, spec, tmp_path, Types(), lambda: None)
+    base.sw.ActivateDoc3.return_value = doc
+    doc.GetPathName.side_effect = [
+        str(tmp_path / name)
+        for name in ("source.SLDPRT", "source.SLDPRT", "part0.SLDPRT", "part0.SLDPRT")
+    ]
+    feature = doc.FeatureByName.return_value
+    feature.Name = "oc_0_pin"
+    feature.GetTypeName2.return_value = "ICE"
+    feature.GetTypeName.return_value = "Boss"
+    feature.GetErrorCode2.return_value = 0
+    definition = feature.GetDefinition.return_value
+    definition.GetEndCondition.return_value = 0
+    definition.GetDepth.side_effect = [0.006, 0.008]
+    profile = feature.GetFirstSubFeature.return_value
+    profile.GetTypeName2.return_value = "ProfileFeature"
+    profile.GetNextSubFeature.return_value = None
+    sketch = profile.GetSpecificFeature2.return_value
+    arc = Mock()
+    arc.GetType.return_value = 1
+    arc.IsCircle.return_value = 1
+    arc.GetRadius.side_effect = [0.004, 0.006]
+    sketch.GetSketchSegments.return_value = [arc]
+    doc.SketchManager.ActiveSketch = sketch
+    doc.SketchManager.InsertSketch.side_effect = lambda update: setattr(
+        doc.SketchManager, "ActiveSketch", None
+    )
+    doc.GetBodies2.side_effect = [[simulated_box()]]
+    doc.ConfigurationManager.ActiveConfiguration.Name = "LongPin"
+    return driver, doc, feature, arc
+
+
+def test_revision_roundtrip_and_units(tmp_path, monkeypatch):
+    driver, doc, feature, arc = simulated_revision(tmp_path, monkeypatch)
+    state, result = driver.run()
+    assert state == "done"
+    assert driver.sw.OpenDoc6.call_args_list[0].args[0] == str(tmp_path / "source.SLDPRT")
+    assert driver.sw.OpenDoc6.call_args_list[1].args[0] == str(tmp_path / "part0.SLDPRT")
+    assert driver.sw.CloseDoc.call_count == 2 and not driver.created
+    driver.sw.NewDocument.assert_not_called()
+    doc.EditSketch.assert_called_once()
+    arc.SetRadius.assert_called_once_with(0.006)
+    definition = feature.GetDefinition.return_value
+    definition.SetDepth.assert_called_once_with(True, 0.008)
+    feature.ModifyDefinition.assert_called_once_with(definition, doc, None)
+    definition.ReleaseSelectionAccess.assert_not_called()
+    doc.ShowConfiguration2.assert_called_once_with("LongPin")
+    assert result["lineage"]["dimensions"] == [
+        {"native": "oc_0_pin", "field": "radius_mm", "before": 4, "requested": 6, "measured": 6},
+        {"native": "oc_0_pin", "field": "depth_mm", "before": 6, "requested": 8, "measured": 8},
+    ]
+    assert result["checks"][0]["passed"]
+    assert result["files"] == ["part0.SLDPRT", "part0.step"]
+
+
+@pytest.mark.parametrize(
+    "fault", ["depth", "feature", "type", "sketch", "circle", "validation", "configuration"]
+)
+def test_revision_fails_closed(tmp_path, monkeypatch, fault):
+    driver, doc, feature, arc = simulated_revision(tmp_path, monkeypatch)
+    definition = feature.GetDefinition.return_value
+    if fault == "depth":
+        definition.SetDepth.side_effect = NativeError("unsupported")
+    if fault == "feature":
+        feature.GetErrorCode2.return_value = 1
+    if fault == "type":
+        feature.GetTypeName.return_value = "Cut"
+    if fault == "sketch":
+        doc.SketchManager.ActiveSketch.GetSketchSegments.return_value = [arc, arc]
+    if fault == "circle":
+        arc.SetRadius.return_value = False
+    if fault == "validation":
+        definition.GetDepth.side_effect = [0.006, 0.007]
+    if fault == "configuration":
+        doc.ShowConfiguration2.return_value = False
+    with pytest.raises(NativeError):
+        driver.run()
+    assert not driver.created
+    if fault == "depth":
+        definition.ReleaseSelectionAccess.assert_called_once()
+    if fault == "circle":
+        doc.SketchManager.InsertSketch.assert_called_once_with(True)
+
+
+def test_activation_only_revision(tmp_path, monkeypatch):
+    driver, doc, _, _ = simulated_revision(tmp_path, monkeypatch)
+    driver.spec["revise"].update(
+        depths_mm={}, radii_mm={}, new_configuration=None, activate_configuration="LongPin"
+    )
+    state, result = driver.run()
+    assert state == "done" and result["lineage"]["dimensions"] == []
+    doc.ShowConfiguration2.assert_called_once_with("LongPin")
+    doc.AddConfiguration3.assert_not_called()
+
+
+def test_mismatched_document_is_never_edited_or_closed(tmp_path, monkeypatch):
+    driver, doc, _, _ = simulated_revision(tmp_path, monkeypatch)
+    doc.GetPathName.side_effect = [str(tmp_path / "other.SLDPRT")]
+    with pytest.raises(NativeError, match="controlled copy"):
+        driver.run()
+    doc.FeatureByName.assert_not_called()
+    driver.sw.CloseDoc.assert_not_called()
+
+
+def test_partial_open_failure_does_not_leak_document(tmp_path, monkeypatch):
+    driver, doc, _, _ = simulated_revision(tmp_path, monkeypatch)
+
+    def partial(path, kind, options, config, error, warning):
+        error.value = 1
+        return doc
+
+    driver.sw.OpenDoc6.side_effect = partial
+    with pytest.raises(NativeError, match="read-back"):
+        driver.run()
+    driver.sw.CloseDoc.assert_called_once()
+    doc.FeatureByName.assert_not_called()

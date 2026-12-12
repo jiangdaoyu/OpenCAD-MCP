@@ -1,0 +1,71 @@
+{
+  "requirement": "Drive equal rollers from a hand crank via staggered open belts. Move the pallet without slip on a frame with three transverse supports.",
+  "level": 5,
+  "plan": {
+    "version": "1.0",
+    "name": "roller_conveyor",
+    "units": "mm",
+    "origin": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "datums": {},
+    "parameters": {
+      "rollers": 10.0,
+      "pitch": 64.0,
+      "width": 320.0,
+      "radius": 24.0,
+      "height": 160.0,
+      "angle": 0.0
+    },
+    "features": [
+      {
+        "id": "unit",
+        "op": "mechanical",
+        "inputs": [],
+        "args": {
+          "kind": "roller_conveyor",
+          "params": {
+            "rollers": "=rollers",
+            "pitch": "=pitch",
+            "width": "=width",
+            "radius": "=radius",
+            "height": "=height",
+            "angle": "=angle"
+          }
+        }
+      }
+    ],
+    "outputs": [],
+    "material": {
+      "name": "unspecified",
+      "density_kg_m3": null
+    },
+    "checks": [
+      {
+        "component": "unit.rail_front",
+        "metric": "x",
+        "selector": null,
+        "second": null,
+        "target": 640.0,
+        "tolerance": 0.1
+      }
+    ],
+    "joints": [],
+    "assumptions": [
+      "Reference geometry for regression only. No material or load rating specified.",
+      "simplified"
+    ],
+    "manufacturing": {},
+    "exports": [
+      "step",
+      "brep",
+      "png"
+    ]
+  },
+  "change": {
+    "angle": 130
+  },
+  "max_exchange_volume_error": 1e-05
+}

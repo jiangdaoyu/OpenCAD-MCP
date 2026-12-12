@@ -34,6 +34,7 @@ jobs:
           uv sync --frozen --extra dev --extra native
       - run: uv run --no-sync opencad doctor
       - run: uv run --no-sync python scripts/release.py
+      - run: uv run --no-sync python scripts/mcp_linkage.py
       - run: uv run --no-sync python scripts/bench.py
       - uses: actions/upload-artifact@v4
         if: always()
@@ -41,5 +42,7 @@ jobs:
           name: evidence-${{ matrix.os }}
           path: |
             artifacts/bench/*/evidence.json
+            artifacts/bench/*/run.sha256.json
+            artifacts/linkage/roundtrip.json
             dist/SHA256SUMS
           if-no-files-found: warn

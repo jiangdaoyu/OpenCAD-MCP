@@ -87,3 +87,7 @@ footer { justify-content: space-between; gap: 8px; padding: 0 16px; font-size: 1
 }
 #tree details { margin-left: 4px; padding-left: 8px; border-left: 1px solid var(--line) }
 #tree summary { padding: 4px 0; overflow-wrap: anywhere }
+
+#precision { position: absolute; bottom: 114px; left: 16px; max-width: min(420px, 90%); padding: 6px 10px;
+  background: #fff1cf; border: 1px solid #e4c278; border-radius: 6px; color: #644818; font-size: 12px; pointer-events: none }
+@media (max-width: 560px) { #precision { bottom: 155px } }

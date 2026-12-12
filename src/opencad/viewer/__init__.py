@@ -38,7 +38,14 @@ def export_viewer(
     low = bounds[:, :3].min(axis=0)
     high = bounds[:, 3:].max(axis=0)
     origin = (low + high) / 2
+    # Local vertex buffers retain more detail. A large offset relative to
+    # the camera can still introduce float32 error in the graphics pipeline.
+    all_bounds = np.array([m.bounds for m in current + old]).reshape(-1, 3)
+    extent = np.max(np.abs(all_bounds - origin))
+    step_mm = float(np.spacing(np.float32(extent)))
     scene = {
+        "float32_spacing_mm": step_mm,
+        "precision_warning": step_mm >= 0.001,
         "parts": [m.document(origin) for m in current],
         "previous": [m.document(origin) for m in old],
         "origin": origin.tolist(),

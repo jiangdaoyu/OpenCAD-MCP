@@ -31,13 +31,15 @@ class FeatureError(ValueError):
         super().__init__(f"{f.id} ({f.op}): {exc}")
 
 
-def place(parts, joints, origin):
+def joint_chains(parts, joints):
     by_child = {j.child: j for j in joints}
     if len(by_child) != len(joints) or not set(by_child) <= parts.keys():
         raise ValueError("unknown or duplicate joint child")
-    for key, shape in list(parts.items()):
+    chains = {}
+    for key in parts:
         seen = set()
         name = key
+        chain = []
         while name in by_child:
             if name in seen:
                 raise ValueError("joint cycle")
@@ -47,13 +49,29 @@ def place(parts, joints, origin):
                 raise ValueError("missing parent")
             if j.limits and not j.limits[0] <= j.value <= j.limits[1]:
                 raise ValueError(f"joint {name} outside limits")
+            if j.kind == "fixed" and j.value != 0:
+                raise ValueError("fixed joint cannot move")
+            if j.kind != "fixed" and not any(j.axis):
+                raise ValueError("joint axis must be nonzero")
+            chain.append(j)
+            name = j.parent
+        chains[key] = (name, chain)
+    return chains
+
+
+def place(parts, joints, origin, mates=()):
+    chains = joint_chains(parts, joints)
+    if mates:
+        from .mates import solve
+
+        return solve(parts, chains, mates, origin)
+    for key, (_, chain) in chains.items():
+        shape = parts[key]
+        for j in chain:
             if j.kind == "revolute":
                 shape = rotate(shape, j.value, j.axis, j.origin)
             elif j.kind == "prismatic":
                 shape = translate(shape, cq.Vector(*j.axis).normalized() * j.value)
-            elif j.value != 0:
-                raise ValueError("fixed joint cannot move")
-            name = j.parent
         parts[key] = shape.translate(origin) if any(origin) else shape
 
 
@@ -141,8 +159,10 @@ def build(plan: Plan, progress=None, accept=True):
         raise ValueError("too many outputs")
     if sum(len(shape.Solids()) for shape in out.values()) > 2048:
         raise ValueError("output exceeds solid budget")
-    place(out, resolved.joints, resolved.origin)
+    solution = place(out, resolved.joints, resolved.origin, resolved.mates)
     report = inspect_parts(out, resolved)
+    if solution:
+        report["mate_solution"] = solution
     report.update(
         features=trace,
         motion=motion,

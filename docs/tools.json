@@ -107,6 +107,124 @@
     "description": "Dry-run geometry, constraints and checks without committing.",
     "inputSchema": {
       "$defs": {
+        "Anchor": {
+          "additionalProperties": false,
+          "description": "An assembly reference on the rest-pose B-Rep or a local design point.",
+          "properties": {
+            "component": {
+              "maxLength": 512,
+              "minLength": 1,
+              "title": "Component",
+              "type": "string"
+            },
+            "entity": {
+              "default": "face",
+              "enum": [
+                "face",
+                "edge",
+                "vertex",
+                "datum"
+              ],
+              "title": "Entity",
+              "type": "string"
+            },
+            "selector": {
+              "anyOf": [
+                {
+                  "additionalProperties": {
+                    "$ref": "#/$defs/JsonValue"
+                  },
+                  "type": "object"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Selector"
+            },
+            "point": {
+              "anyOf": [
+                {
+                  "maxItems": 3,
+                  "minItems": 3,
+                  "prefixItems": [
+                    {
+                      "anyOf": [
+                        {
+                          "type": "number"
+                        },
+                        {
+                          "type": "string"
+                        }
+                      ]
+                    },
+                    {
+                      "anyOf": [
+                        {
+                          "type": "number"
+                        },
+                        {
+                          "type": "string"
+                        }
+                      ]
+                    },
+                    {
+                      "anyOf": [
+                        {
+                          "type": "number"
+                        },
+                        {
+                          "type": "string"
+                        }
+                      ]
+                    }
+                  ],
+                  "type": "array"
+                },
+                {
+                  "pattern": "^[A-Za-z][A-Za-z0-9_]{0,47}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Point"
+            },
+            "direction": {
+              "anyOf": [
+                {
+                  "maxItems": 3,
+                  "minItems": 3,
+                  "prefixItems": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "number"
+                    }
+                  ],
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Direction"
+            }
+          },
+          "required": [
+            "component"
+          ],
+          "title": "Anchor",
+          "type": "object"
+        },
         "Check": {
           "additionalProperties": false,
           "properties": {
@@ -346,6 +464,81 @@
           "type": "object"
         },
         "JsonValue": {},
+        "Mate": {
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "pattern": "^[A-Za-z][A-Za-z0-9_]{0,47}$",
+              "title": "Id",
+              "type": "string"
+            },
+            "kind": {
+              "enum": [
+                "coincident",
+                "distance",
+                "on_plane",
+                "on_axis",
+                "concentric",
+                "plane",
+                "parallel",
+                "perpendicular",
+                "angle"
+              ],
+              "title": "Kind",
+              "type": "string"
+            },
+            "a": {
+              "$ref": "#/$defs/Anchor"
+            },
+            "b": {
+              "$ref": "#/$defs/Anchor"
+            },
+            "value": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "string"
+                }
+              ],
+              "default": 0.0,
+              "title": "Value"
+            },
+            "alignment": {
+              "default": "nearest",
+              "enum": [
+                "nearest",
+                "same",
+                "opposite"
+              ],
+              "title": "Alignment",
+              "type": "string"
+            },
+            "tolerance_mm": {
+              "default": 1e-05,
+              "exclusiveMinimum": 0,
+              "maximum": 0.1,
+              "title": "Tolerance Mm",
+              "type": "number"
+            },
+            "tolerance_deg": {
+              "default": 1e-05,
+              "exclusiveMinimum": 0,
+              "maximum": 0.1,
+              "title": "Tolerance Deg",
+              "type": "number"
+            }
+          },
+          "required": [
+            "id",
+            "kind",
+            "a",
+            "b"
+          ],
+          "title": "Mate",
+          "type": "object"
+        },
         "Material": {
           "additionalProperties": false,
           "properties": {
@@ -377,8 +570,11 @@
           "additionalProperties": false,
           "properties": {
             "version": {
-              "const": "1.0",
               "default": "1.0",
+              "enum": [
+                "1.0",
+                "1.1"
+              ],
               "title": "Version",
               "type": "string"
             },
@@ -475,6 +671,19 @@
             "material": {
               "$ref": "#/$defs/Material"
             },
+            "component_materials": {
+              "additionalProperties": {
+                "$ref": "#/$defs/Material"
+              },
+              "description": "CAD-IR 1.1. Complete material replacements keyed by final component name.",
+              "maxProperties": 512,
+              "propertyNames": {
+                "maxLength": 512,
+                "minLength": 1
+              },
+              "title": "Component Materials",
+              "type": "object"
+            },
             "checks": {
               "items": {
                 "$ref": "#/$defs/Check"
@@ -489,6 +698,14 @@
               },
               "maxItems": 256,
               "title": "Joints",
+              "type": "array"
+            },
+            "mates": {
+              "items": {
+                "$ref": "#/$defs/Mate"
+              },
+              "maxItems": 128,
+              "title": "Mates",
               "type": "array"
             },
             "assumptions": {
@@ -551,6 +768,124 @@
     "description": "Commit the whole plan only after a valid build. Use request_id for safe retries.",
     "inputSchema": {
       "$defs": {
+        "Anchor": {
+          "additionalProperties": false,
+          "description": "An assembly reference on the rest-pose B-Rep or a local design point.",
+          "properties": {
+            "component": {
+              "maxLength": 512,
+              "minLength": 1,
+              "title": "Component",
+              "type": "string"
+            },
+            "entity": {
+              "default": "face",
+              "enum": [
+                "face",
+                "edge",
+                "vertex",
+                "datum"
+              ],
+              "title": "Entity",
+              "type": "string"
+            },
+            "selector": {
+              "anyOf": [
+                {
+                  "additionalProperties": {
+                    "$ref": "#/$defs/JsonValue"
+                  },
+                  "type": "object"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Selector"
+            },
+            "point": {
+              "anyOf": [
+                {
+                  "maxItems": 3,
+                  "minItems": 3,
+                  "prefixItems": [
+                    {
+                      "anyOf": [
+                        {
+                          "type": "number"
+                        },
+                        {
+                          "type": "string"
+                        }
+                      ]
+                    },
+                    {
+                      "anyOf": [
+                        {
+                          "type": "number"
+                        },
+                        {
+                          "type": "string"
+                        }
+                      ]
+                    },
+                    {
+                      "anyOf": [
+                        {
+                          "type": "number"
+                        },
+                        {
+                          "type": "string"
+                        }
+                      ]
+                    }
+                  ],
+                  "type": "array"
+                },
+                {
+                  "pattern": "^[A-Za-z][A-Za-z0-9_]{0,47}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Point"
+            },
+            "direction": {
+              "anyOf": [
+                {
+                  "maxItems": 3,
+                  "minItems": 3,
+                  "prefixItems": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "number"
+                    }
+                  ],
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Direction"
+            }
+          },
+          "required": [
+            "component"
+          ],
+          "title": "Anchor",
+          "type": "object"
+        },
         "Check": {
           "additionalProperties": false,
           "properties": {
@@ -790,6 +1125,81 @@
           "type": "object"
         },
         "JsonValue": {},
+        "Mate": {
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "pattern": "^[A-Za-z][A-Za-z0-9_]{0,47}$",
+              "title": "Id",
+              "type": "string"
+            },
+            "kind": {
+              "enum": [
+                "coincident",
+                "distance",
+                "on_plane",
+                "on_axis",
+                "concentric",
+                "plane",
+                "parallel",
+                "perpendicular",
+                "angle"
+              ],
+              "title": "Kind",
+              "type": "string"
+            },
+            "a": {
+              "$ref": "#/$defs/Anchor"
+            },
+            "b": {
+              "$ref": "#/$defs/Anchor"
+            },
+            "value": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "string"
+                }
+              ],
+              "default": 0.0,
+              "title": "Value"
+            },
+            "alignment": {
+              "default": "nearest",
+              "enum": [
+                "nearest",
+                "same",
+                "opposite"
+              ],
+              "title": "Alignment",
+              "type": "string"
+            },
+            "tolerance_mm": {
+              "default": 1e-05,
+              "exclusiveMinimum": 0,
+              "maximum": 0.1,
+              "title": "Tolerance Mm",
+              "type": "number"
+            },
+            "tolerance_deg": {
+              "default": 1e-05,
+              "exclusiveMinimum": 0,
+              "maximum": 0.1,
+              "title": "Tolerance Deg",
+              "type": "number"
+            }
+          },
+          "required": [
+            "id",
+            "kind",
+            "a",
+            "b"
+          ],
+          "title": "Mate",
+          "type": "object"
+        },
         "Material": {
           "additionalProperties": false,
           "properties": {
@@ -821,8 +1231,11 @@
           "additionalProperties": false,
           "properties": {
             "version": {
-              "const": "1.0",
               "default": "1.0",
+              "enum": [
+                "1.0",
+                "1.1"
+              ],
               "title": "Version",
               "type": "string"
             },
@@ -919,6 +1332,19 @@
             "material": {
               "$ref": "#/$defs/Material"
             },
+            "component_materials": {
+              "additionalProperties": {
+                "$ref": "#/$defs/Material"
+              },
+              "description": "CAD-IR 1.1. Complete material replacements keyed by final component name.",
+              "maxProperties": 512,
+              "propertyNames": {
+                "maxLength": 512,
+                "minLength": 1
+              },
+              "title": "Component Materials",
+              "type": "object"
+            },
             "checks": {
               "items": {
                 "$ref": "#/$defs/Check"
@@ -933,6 +1359,14 @@
               },
               "maxItems": 256,
               "title": "Joints",
+              "type": "array"
+            },
+            "mates": {
+              "items": {
+                "$ref": "#/$defs/Mate"
+              },
+              "maxItems": 128,
+              "title": "Mates",
               "type": "array"
             },
             "assumptions": {
@@ -1291,6 +1725,124 @@
     "description": "Find the first failed feature or rejected dimensions.",
     "inputSchema": {
       "$defs": {
+        "Anchor": {
+          "additionalProperties": false,
+          "description": "An assembly reference on the rest-pose B-Rep or a local design point.",
+          "properties": {
+            "component": {
+              "maxLength": 512,
+              "minLength": 1,
+              "title": "Component",
+              "type": "string"
+            },
+            "entity": {
+              "default": "face",
+              "enum": [
+                "face",
+                "edge",
+                "vertex",
+                "datum"
+              ],
+              "title": "Entity",
+              "type": "string"
+            },
+            "selector": {
+              "anyOf": [
+                {
+                  "additionalProperties": {
+                    "$ref": "#/$defs/JsonValue"
+                  },
+                  "type": "object"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Selector"
+            },
+            "point": {
+              "anyOf": [
+                {
+                  "maxItems": 3,
+                  "minItems": 3,
+                  "prefixItems": [
+                    {
+                      "anyOf": [
+                        {
+                          "type": "number"
+                        },
+                        {
+                          "type": "string"
+                        }
+                      ]
+                    },
+                    {
+                      "anyOf": [
+                        {
+                          "type": "number"
+                        },
+                        {
+                          "type": "string"
+                        }
+                      ]
+                    },
+                    {
+                      "anyOf": [
+                        {
+                          "type": "number"
+                        },
+                        {
+                          "type": "string"
+                        }
+                      ]
+                    }
+                  ],
+                  "type": "array"
+                },
+                {
+                  "pattern": "^[A-Za-z][A-Za-z0-9_]{0,47}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Point"
+            },
+            "direction": {
+              "anyOf": [
+                {
+                  "maxItems": 3,
+                  "minItems": 3,
+                  "prefixItems": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "number"
+                    }
+                  ],
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Direction"
+            }
+          },
+          "required": [
+            "component"
+          ],
+          "title": "Anchor",
+          "type": "object"
+        },
         "Check": {
           "additionalProperties": false,
           "properties": {
@@ -1530,6 +2082,81 @@
           "type": "object"
         },
         "JsonValue": {},
+        "Mate": {
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "pattern": "^[A-Za-z][A-Za-z0-9_]{0,47}$",
+              "title": "Id",
+              "type": "string"
+            },
+            "kind": {
+              "enum": [
+                "coincident",
+                "distance",
+                "on_plane",
+                "on_axis",
+                "concentric",
+                "plane",
+                "parallel",
+                "perpendicular",
+                "angle"
+              ],
+              "title": "Kind",
+              "type": "string"
+            },
+            "a": {
+              "$ref": "#/$defs/Anchor"
+            },
+            "b": {
+              "$ref": "#/$defs/Anchor"
+            },
+            "value": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "string"
+                }
+              ],
+              "default": 0.0,
+              "title": "Value"
+            },
+            "alignment": {
+              "default": "nearest",
+              "enum": [
+                "nearest",
+                "same",
+                "opposite"
+              ],
+              "title": "Alignment",
+              "type": "string"
+            },
+            "tolerance_mm": {
+              "default": 1e-05,
+              "exclusiveMinimum": 0,
+              "maximum": 0.1,
+              "title": "Tolerance Mm",
+              "type": "number"
+            },
+            "tolerance_deg": {
+              "default": 1e-05,
+              "exclusiveMinimum": 0,
+              "maximum": 0.1,
+              "title": "Tolerance Deg",
+              "type": "number"
+            }
+          },
+          "required": [
+            "id",
+            "kind",
+            "a",
+            "b"
+          ],
+          "title": "Mate",
+          "type": "object"
+        },
         "Material": {
           "additionalProperties": false,
           "properties": {
@@ -1561,8 +2188,11 @@
           "additionalProperties": false,
           "properties": {
             "version": {
-              "const": "1.0",
               "default": "1.0",
+              "enum": [
+                "1.0",
+                "1.1"
+              ],
               "title": "Version",
               "type": "string"
             },
@@ -1659,6 +2289,19 @@
             "material": {
               "$ref": "#/$defs/Material"
             },
+            "component_materials": {
+              "additionalProperties": {
+                "$ref": "#/$defs/Material"
+              },
+              "description": "CAD-IR 1.1. Complete material replacements keyed by final component name.",
+              "maxProperties": 512,
+              "propertyNames": {
+                "maxLength": 512,
+                "minLength": 1
+              },
+              "title": "Component Materials",
+              "type": "object"
+            },
             "checks": {
               "items": {
                 "$ref": "#/$defs/Check"
@@ -1673,6 +2316,14 @@
               },
               "maxItems": 256,
               "title": "Joints",
+              "type": "array"
+            },
+            "mates": {
+              "items": {
+                "$ref": "#/$defs/Mate"
+              },
+              "maxItems": 128,
+              "title": "Mates",
               "type": "array"
             },
             "assumptions": {
@@ -1732,9 +2383,160 @@
   },
   {
     "name": "repair_model",
-    "description": "Propose and revalidate a smaller literal fillet or chamfer. Does not edit a saved project.",
+    "description": "Propose smaller literal fillets or chamfers, or solve one numeric parameter within supplied bounds. Review before saving.",
     "inputSchema": {
       "$defs": {
+        "Adjustment": {
+          "additionalProperties": false,
+          "description": "Find a literal parameter in [lower, upper] for one constant-target check.",
+          "properties": {
+            "parameter": {
+              "pattern": "^[A-Za-z][A-Za-z0-9_]{0,47}$",
+              "title": "Parameter",
+              "type": "string"
+            },
+            "lower": {
+              "title": "Lower",
+              "type": "number"
+            },
+            "upper": {
+              "title": "Upper",
+              "type": "number"
+            },
+            "check_index": {
+              "maximum": 255,
+              "minimum": 0,
+              "title": "Check Index",
+              "type": "integer"
+            }
+          },
+          "required": [
+            "parameter",
+            "lower",
+            "upper",
+            "check_index"
+          ],
+          "title": "Adjustment",
+          "type": "object"
+        },
+        "Anchor": {
+          "additionalProperties": false,
+          "description": "An assembly reference on the rest-pose B-Rep or a local design point.",
+          "properties": {
+            "component": {
+              "maxLength": 512,
+              "minLength": 1,
+              "title": "Component",
+              "type": "string"
+            },
+            "entity": {
+              "default": "face",
+              "enum": [
+                "face",
+                "edge",
+                "vertex",
+                "datum"
+              ],
+              "title": "Entity",
+              "type": "string"
+            },
+            "selector": {
+              "anyOf": [
+                {
+                  "additionalProperties": {
+                    "$ref": "#/$defs/JsonValue"
+                  },
+                  "type": "object"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Selector"
+            },
+            "point": {
+              "anyOf": [
+                {
+                  "maxItems": 3,
+                  "minItems": 3,
+                  "prefixItems": [
+                    {
+                      "anyOf": [
+                        {
+                          "type": "number"
+                        },
+                        {
+                          "type": "string"
+                        }
+                      ]
+                    },
+                    {
+                      "anyOf": [
+                        {
+                          "type": "number"
+                        },
+                        {
+                          "type": "string"
+                        }
+                      ]
+                    },
+                    {
+                      "anyOf": [
+                        {
+                          "type": "number"
+                        },
+                        {
+                          "type": "string"
+                        }
+                      ]
+                    }
+                  ],
+                  "type": "array"
+                },
+                {
+                  "pattern": "^[A-Za-z][A-Za-z0-9_]{0,47}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Point"
+            },
+            "direction": {
+              "anyOf": [
+                {
+                  "maxItems": 3,
+                  "minItems": 3,
+                  "prefixItems": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "number"
+                    }
+                  ],
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Direction"
+            }
+          },
+          "required": [
+            "component"
+          ],
+          "title": "Anchor",
+          "type": "object"
+        },
         "Check": {
           "additionalProperties": false,
           "properties": {
@@ -1974,6 +2776,81 @@
           "type": "object"
         },
         "JsonValue": {},
+        "Mate": {
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "pattern": "^[A-Za-z][A-Za-z0-9_]{0,47}$",
+              "title": "Id",
+              "type": "string"
+            },
+            "kind": {
+              "enum": [
+                "coincident",
+                "distance",
+                "on_plane",
+                "on_axis",
+                "concentric",
+                "plane",
+                "parallel",
+                "perpendicular",
+                "angle"
+              ],
+              "title": "Kind",
+              "type": "string"
+            },
+            "a": {
+              "$ref": "#/$defs/Anchor"
+            },
+            "b": {
+              "$ref": "#/$defs/Anchor"
+            },
+            "value": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "string"
+                }
+              ],
+              "default": 0.0,
+              "title": "Value"
+            },
+            "alignment": {
+              "default": "nearest",
+              "enum": [
+                "nearest",
+                "same",
+                "opposite"
+              ],
+              "title": "Alignment",
+              "type": "string"
+            },
+            "tolerance_mm": {
+              "default": 1e-05,
+              "exclusiveMinimum": 0,
+              "maximum": 0.1,
+              "title": "Tolerance Mm",
+              "type": "number"
+            },
+            "tolerance_deg": {
+              "default": 1e-05,
+              "exclusiveMinimum": 0,
+              "maximum": 0.1,
+              "title": "Tolerance Deg",
+              "type": "number"
+            }
+          },
+          "required": [
+            "id",
+            "kind",
+            "a",
+            "b"
+          ],
+          "title": "Mate",
+          "type": "object"
+        },
         "Material": {
           "additionalProperties": false,
           "properties": {
@@ -2005,8 +2882,11 @@
           "additionalProperties": false,
           "properties": {
             "version": {
-              "const": "1.0",
               "default": "1.0",
+              "enum": [
+                "1.0",
+                "1.1"
+              ],
               "title": "Version",
               "type": "string"
             },
@@ -2103,6 +2983,19 @@
             "material": {
               "$ref": "#/$defs/Material"
             },
+            "component_materials": {
+              "additionalProperties": {
+                "$ref": "#/$defs/Material"
+              },
+              "description": "CAD-IR 1.1. Complete material replacements keyed by final component name.",
+              "maxProperties": 512,
+              "propertyNames": {
+                "maxLength": 512,
+                "minLength": 1
+              },
+              "title": "Component Materials",
+              "type": "object"
+            },
             "checks": {
               "items": {
                 "$ref": "#/$defs/Check"
@@ -2117,6 +3010,14 @@
               },
               "maxItems": 256,
               "title": "Joints",
+              "type": "array"
+            },
+            "mates": {
+              "items": {
+                "$ref": "#/$defs/Mate"
+              },
+              "maxItems": 128,
+              "title": "Mates",
               "type": "array"
             },
             "assumptions": {
@@ -2165,6 +3066,17 @@
       "properties": {
         "plan": {
           "$ref": "#/$defs/Plan"
+        },
+        "adjustment": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Adjustment"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
         }
       },
       "required": [
@@ -2286,6 +3198,7 @@
             "capabilities",
             "open",
             "submit",
+            "revise",
             "status",
             "cancel",
             "download",

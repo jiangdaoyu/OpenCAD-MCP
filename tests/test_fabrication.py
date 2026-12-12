@@ -218,3 +218,25 @@ def test_package_and_stale_assembly_rejection(tmp_path):
     plan.parameters["length"] = 140.0
     with pytest.raises(ValueError, match="volume"):
         fabricate(model, tmp_path)
+
+
+@pytest.mark.parametrize("other_name", [" +GradeB", "GradeA"])
+def test_cut_list_keeps_materials_separate(tmp_path, other_name):
+    # Four members of identical section and length. Opposite sides use distinct materials.
+    data = rectangular_frame(width=460, height=400).model_dump(mode="json")
+    other = {"name": other_name, "density_kg_m3": 2500 if other_name == "GradeA" else 7500}
+    data.update(
+        version="1.1",
+        material={"name": "GradeA", "density_kg_m3": 7500},
+        component_materials={"frame.left": other, "frame.right": other},
+    )
+    model = build(Plan.model_validate(data))
+    fabricate(model, tmp_path)
+    rows = _read(tmp_path / "cut_list.csv")
+    assert len(rows) == 2
+    by_members = {r["components"]: r for r in rows}
+    assert by_members["frame.left frame.right"]["material"] == (
+        "' +GradeB" if other_name != "GradeA" else "GradeA"
+    )
+    assert by_members["frame.lower frame.upper"]["material"] == "GradeA"
+    assert all(int(r["quantity"]) == 2 and float(r["total_mm"]) == 800 for r in rows)

@@ -281,7 +281,14 @@ class Desktop:
     def feature_body(self, feature, node):
         require(feature is not None, f"{node['op']} failed")
         feature.Name = f"oc_{len(self.tree)}_{node['id']}"
-        self.tree.append({"source": node["id"], "operation": node["op"], "native": feature.Name})
+        edits = []
+        if node["op"] == "extrude" and self.options["feature"] == "solid":
+            edits.append("depth_mm")
+            if len(node["profile"]) == 1 and node["profile"][0]["kind"] == "circle":
+                edits.append("radius_mm")
+        self.tree.append(
+            {"source": node["id"], "operation": node["op"], "native": feature.Name, "edits": edits}
+        )
         faces = invoke(feature, "GetFaces")
         require(faces is not None and len(faces) > 0, "Feature created no faces")
         # Each accepted operation must produce precisely one body. No topology index is persisted.
@@ -353,16 +360,27 @@ class Desktop:
         return str(path)
 
     def reopen(self, path):
-        # Open only the just-created local native artifact, never a client-selected path.
+        # Open only a locally generated artifact or its digest-checked private copy.
         errors = self.types.out("I4", 0)
         warnings = self.types.out("I4", 0)
         doc = invoke(self.sw, "OpenDoc6", path, 1, 1, "", errors, warnings)
+        if doc is not None:
+            if "revise" in self.spec:
+                require(
+                    Path(invoke(doc, "GetPathName")) == Path(path),
+                    "Opened document differs from the controlled copy",
+                )
+            self.created.append(doc)
         require(doc is not None and not errors.value, "Native part read-back failed")
-        self.created.append(doc)
         if warnings.value:
             self.warnings.append({"file": Path(path).name, "open_warnings": warnings.value})
         active = invoke(self.sw, "ActivateDoc3", Path(path).name, False, 2, errors)
         require(active is not None and errors.value == 0, "Native part reactivation failed")
+        if "revise" in self.spec:
+            require(
+                Path(invoke(active, "GetPathName")) == Path(path),
+                "Opened document differs from the controlled copy",
+            )
         return doc
 
     def part(self, idx, node):
@@ -420,13 +438,26 @@ class Desktop:
         try:
             parts = {}
             paths = []
+            extra = {}
             for i, (key, node) in enumerate(self.spec["parts"].items()):
-                self.progress("part", i)
-                doc, path, parts[key] = self.part(i, node)
+                if "revise" in self.spec:
+                    from .revision import revise
+
+                    self.progress("revise", 0)
+                    doc, path, parts[key], extra["lineage"] = revise(self)
+                else:
+                    self.progress("part", i)
+                    start = len(self.tree)
+                    doc, path, parts[key] = self.part(i, node)
+                    for item in self.tree[start:]:
+                        item["part"] = i
                 paths.append(path)
             self.progress("checks", len(parts))
             checks = verify(self.spec, parts)
             report = {
+                **extra,
+                "native_mode": self.options["feature"],
+                "density_kg_m3": self.spec["material"]["density_kg_m3"],
                 "measurements": parts,
                 "checks": checks,
                 "features": self.tree,

@@ -40,10 +40,30 @@ print(kinematics("engine", {"angle": 42})["points"]["wrist_0"])
 | `bolt`, `nut` | Explicit helical thread. The modelled basic form and clearance are documented below. |
 | `spur_gear`, `helical_gear`, `planetary` | Involute flanks interpolated with B-splines, circular lands and radial root extension where necessary. No cutter-generated trochoid, shift, tip relief or wear correction. |
 | `motor_housing`, `gearbox_housing` | Finned sleeve with flanges and axial holes, or two-shaft rounded reducer housing with lid and pilot holes. The reducer ports have no seals or bearing seats. |
-| `sheet_enclosure` | Crossed U-channels with tangent inside bends, corner clearances and six cut vents. `sheet_blanks(**params, k=0.42)` gives the rectangular blank envelope and bend centres for each channel along its local length. Vents need separate cutting. Each 90° bend adds π(r + kt)/2 along the neutral axis. The default K-factor is an assumption to be calibrated against forming data. |
+| `sheet_enclosure` | Crossed U-channels with tangent inside bends, corner clearances and six cut vents. `sheet_blanks(**params, k=0.42)` gives the rectangular blank envelope and bend centres for each channel along its local length. The [fabrication export](fabrication.md) includes the vent contours on its DXF cutting layer. Each 90° bend adds π(r + kt)/2 along the neutral axis. The default K-factor is an assumption to be calibrated against forming data. |
 | `slider_crank`, `engine` | Crank throws and guides with pistons, recessed crowns for rings, rods and hollow wrist pins. The inline short block adds bores, liners, rings, main bearing webs and plain bearings. No cylinder head, valve train, lubrication circuit or combustion simulation. |
 | `robot_leg`, `robot_arm` | Two-joint sagittal quadruped leg with a foot pad, or six-axis serial arm with a wrist and drilled flange. Linkages and shaft envelopes only. Drives, cabling, hard stops and load limits are omitted. |
 | `centrifugal_pump` | Curved open impeller, shaft, annular collector, tangential outlet and inlet cover. No spiral volute optimisation, seals or hydraulic performance model. |
+| `roller_conveyor` | Hand crank, hollow rollers, flanged plain bearings, alternating open belts, frame and moving work pallet. Prescribed rolling motion with simplified fasteners. |
+
+### Roller conveyor
+
+The [Level 5 fixture](../bench/cases/L5_roller_conveyor.json) has ten equally spaced driven rollers. Each station has a tube, two plugs, a through shaft, two flanged bearing sleeves, two pulleys, a thrust ring, a spacer, two washers, a nut and a collar. Adjacent stations are linked by nine separate belts. Six feet and posts, three crossbars, two rails, the crank assembly and a pallet bring the total to **170 solids**. Prototype geometry is shared across stations. Each component retains a separate identity and placement.
+
+| Input | Default | Meaning and accepted range |
+| --- | ---: | --- |
+| `rollers` | 10 | Integral count from 6 to 20 |
+| `pitch` | 64 | Axle spacing in mm, from twice the radius plus 6 mm to 140 mm |
+| `width` | 320 | Roller face width in mm, from 160 to 950 |
+| `radius` | 24 | Roller outside radius in mm, from 22 to 36 |
+| `height` | 160 | Axle height in mm, from 115 to 550 |
+| `angle` | 0 | Crank rotation in degrees. Travel must keep the entire pallet between the first and last axle planes. |
+
+The Y-axis is parallel to the shafts. Viewed from −Y, positive crank rotation is clockwise and advances the pallet along +X. Each pulley pair transmits 1 to 1 without slip. Belts alternate between the inner and outer lanes of successive stations. Their 2 mm thick by 6 mm wide sections wrap 17 mm radius pulleys. Each neutral path has length `2 × pitch + 2π × 18` mm. At crank angle θ in radians the pallet has advanced `radius × θ` mm from the centred position, so the reference change to 130° advances it by 54.45427 mm.
+
+Run `python scripts/bench.py L5_roller_conveyor` to check both poses. The independent checks recover shaft and roller centres, sleeve clearance, pulley phase from an eccentric hole in every wheel, belt paths from their solid volume, belt contact, crank pose and loaded pallet position. A shared surface between assembled components may give zero minimum distance. Positive intersection volume is checked separately. A regression test also changes the roller count, spacing, frame size and direction of travel.
+
+This benchmark assumes rigid coupling of the shafts, plugs and pulleys. Belt shapes model the occupied space without tracking material points or tension. Nuts have smooth envelope bores and the model omits shaft threads, keys, welds, drive losses, guards and load ratings. Motion checks concern the specified poses and do not certify the mechanism for fabrication or operation.
 
 ### Tooth geometry
 

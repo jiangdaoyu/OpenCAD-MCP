@@ -1,6 +1,14 @@
 # Changelog
 
-## 0.1.0a1 · Unreleased
+## 0.1.0a2 · Local preview
+
+- Added CAD-IR 1.1 assembly mates and per-component materials. Preserved the serialized form of existing 1.0 plans.
+- Added a four-bar mechanism, a 170-solid roller conveyor, a reproducible MCP client, bounded dimensional repair and multiple edge treatment proposals.
+- Added scaled SVG drawing views, section hatching, detail dimensions, tolerances and a limited flatness callout. Improved edge integration, shared-face selection, small feature sampling and image calibration.
+- Added native revisions for eligible service-generated parts with offline protocol tests. Licensed desktop acceptance remains outstanding.
+- Bound the full benchmark case and changed plan to every archive. Added world-frame checks during STEP and BREP exchange and FreeCAD readback.
+
+## 0.1.0a1 · Local preview
 
 - Added CAD-IR 1.0, versioned local projects, expressions, point constraints and semantic geometric selection.
 - Added CadQuery/OCP modeling, 26 mechanical generators, assembly motion, local metrology, exchange, reference drawings and bounded fabrication operations.

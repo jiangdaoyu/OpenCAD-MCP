@@ -65,8 +65,8 @@ def _shade(normals: np.ndarray, base: np.ndarray) -> np.ndarray:
     return np.clip(base * (diffuse + rim)[:, None] + gloss[:, None], 0, 255)
 
 
-def render_multiview(parts: dict[str, cq.Shape], directory: Path, width: int = 1600) -> list[Path]:
-    """Write front, right, top and isometric PNGs in the same world coordinate system."""
+def render_multiview(parts: dict[str, cq.Shape], directory: Path, width: int = 1600) -> dict[str, dict]:
+    """Write four PNGs and return per-view pixel calibration for their common world frame."""
     if isinstance(width, bool) or not isinstance(width, int) or not 256 <= width <= 4096:
         raise ValueError("PNG width must be an integer in [256, 4096]")
     models = meshes(parts, inspectable=False)
@@ -81,10 +81,11 @@ def render_multiview(parts: dict[str, cq.Shape], directory: Path, width: int = 1
 
     directory = Path(directory)
     directory.mkdir(parents=True, exist_ok=True)
-    results = []
+    results = {}
     # Supersample small and standard outputs. Bound memory at larger resolutions.
     size = (width, round(width * 0.75))
-    w, h = (v * (2 if width <= 1920 else 1) for v in size)
+    supersample = 2 if width <= 1920 else 1
+    w, h = (v * supersample for v in size)
     for name, direction in (
         ("front", (0, -1, 0)),
         ("side", (1, 0, 0)),
@@ -119,6 +120,20 @@ def render_multiview(parts: dict[str, cq.Shape], directory: Path, width: int = 1
         if image.size != size:
             image = image.resize(size, Image.Resampling.LANCZOS)
         image.save(path, compress_level=4)
-        results.append(path)
+        # Raster samples lie on integer coordinates before resizing. Pillow
+        # maps pixel centres by (x + 0.5) / supersample - 0.5, so the exact
+        # reference pixel carries a subpixel offset on supersampled images.
+        results[name] = {
+            "file": path.name,
+            "projection": "orthographic",
+            "width_px": size[0],
+            "height_px": size[1],
+            "right_axis": x.tolist(),
+            "up_axis": rotation[:, 1].tolist(),
+            "toward_camera": z.tolist(),
+            "world_center_mm": (((low + high) / 2) @ rotation.T).tolist(),
+            "center_px": [(n / 2 + 0.5) / supersample - 0.5 for n in (w, h)],
+            "mm_per_pixel": float(supersample / scale),
+        }
         del depth, labels, pixels, line, image
     return results

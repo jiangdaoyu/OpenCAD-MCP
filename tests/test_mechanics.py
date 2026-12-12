@@ -39,6 +39,10 @@ def _pose_matches_solids(kind, parts, pose):
             [(a + b) / 2 for a, b in zip(points["tool"], points["tcp"], strict=True)]
         )
         assert centre("wrist_pin") == pytest.approx(points["pitch"])
+    if kind == "roller_conveyor":
+        assert len(parts) == 170
+        for key, target in points.items():
+            assert centre(key) == pytest.approx(target, abs=1e-6)
     if kind == "planetary":
         for name, target in points.items():
             assert centre(name) == pytest.approx(target, abs=1e-5)
@@ -186,3 +190,40 @@ def test_sheet_neutral_axis_volume():
 def test_invalid_parameters(kind, params):
     with pytest.raises(ValueError):
         build(kind, params)
+
+
+def test_conveyor_reverse_motion_and_alternate_size():
+    params = {"angle": -90, "rollers": 6, "radius": 22, "width": 180, "height": 125, "pitch": 54}
+    pose = kinematics("roller_conveyor", params)
+    parts = build("roller_conveyor", params)
+    assert len(parts) == 110
+    assert not interference(parts)["interference"]
+    assert parts["rail_front"].BoundingBox().xlen == pytest.approx(324)
+    assert parts["pallet"].Center().toTuple() == pytest.approx((135 - 11 * pi, 0, 157))
+    assert parts["grip"].Center().toTuple() == pytest.approx((0, 143, 167))
+    assert pose["dof"] == 1 and set(pose["angles"].values()) == {-90}
+    assert parts["belt_0"].Center().y == pytest.approx(-116.25)
+    assert parts["belt_1"].Center().y == pytest.approx(-127.75)
+    # Timing witness on the last output pulley must turn with the input.
+    witness = [
+        e.arcCenter().toTuple()
+        for e in parts["outer_pulley_5"].Edges()
+        if e.geomType() == "CIRCLE" and abs(e.radius() - 1.8) < 1e-7
+    ]
+    assert min(dist(p, (270, -133, 139.3)) for p in witness) < 1e-6
+
+
+@pytest.mark.parametrize(
+    "overrides",
+    [
+        {"angle": 1000},
+        {"rollers": 21},
+        {"rollers": 8.5},
+        {"radius": 32, "pitch": 60},
+        {"width": 120},
+        {"height": 100},
+    ],
+)
+def test_conveyor_bounds(overrides):
+    with pytest.raises(ValueError):
+        build("roller_conveyor", overrides)

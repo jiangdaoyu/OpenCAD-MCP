@@ -11,6 +11,20 @@ from opencad.sketch import sketch, solve
 limit_kernel()
 
 
+def test_ellipse_length_uses_adaptive_quadrature():
+    import cadquery as cq
+    from scipy.special import ellipe
+    from opencad.analysis import measure
+    from opencad.ir import Check
+
+    # Perimeter from the complete elliptic integral of the second kind.
+    expected = 400 * ellipe(1 - (20 / 100) ** 2)
+    check = Check(
+        metric="edge_length", selector={"geometry": "ELLIPSE"}, target=expected, tolerance=1e-7
+    )
+    assert abs(measure(cq.Edge.makeEllipse(100, 20), check) - expected) < check.tolerance
+
+
 def circle(z, r):
     return sketch([dict(kind="circle", center=[0, 0], radius=r)], origin=[0, 0, z])[0]
 

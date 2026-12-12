@@ -13,6 +13,7 @@ from mcp.server.fastmcp import Context, FastMCP
 from mcp.types import CallToolResult, ImageContent, TextContent
 
 from .ir import Plan
+from .repair import Adjustment
 from .native import request
 from .runner import run
 from .workflow import failure
@@ -191,9 +192,14 @@ async def diagnose_model_failure(ctx: Context, plan: Plan) -> CallToolResult:
 
 
 @mcp.tool()
-async def repair_model(ctx: Context, plan: Plan) -> CallToolResult:
-    """Propose and revalidate a smaller literal fillet or chamfer. Does not edit a saved project."""
-    return await call(ctx, "repair", plan=plan.model_dump(mode="json"))
+async def repair_model(ctx: Context, plan: Plan, adjustment: Adjustment | None = None) -> CallToolResult:
+    """Propose smaller literal fillets or chamfers, or solve one numeric parameter within supplied bounds. Review before saving."""
+    return await call(
+        ctx,
+        "repair",
+        plan=plan.model_dump(mode="json"),
+        adjustment=adjustment.model_dump() if adjustment else None,
+    )
 
 
 @mcp.tool()
@@ -220,7 +226,7 @@ async def export_manufacturing_package(
 
 @mcp.tool()
 async def solidworks_bridge(
-    action: Literal["capabilities", "open", "submit", "status", "cancel", "download", "close"],
+    action: Literal["capabilities", "open", "submit", "revise", "status", "cancel", "download", "close"],
     data: dict | None = None,
 ) -> CallToolResult:
     """Invoke the preconfigured authenticated Windows bridge. Query capabilities for request schemas."""
@@ -232,7 +238,7 @@ async def solidworks_bridge(
 
 @mcp.resource("opencad://ir/schema")
 def schema() -> str:
-    """CAD-IR 1.0 JSON Schema."""
+    """CAD-IR 1.0 and 1.1 JSON Schema."""
     return json.dumps(Plan.model_json_schema())
 
 

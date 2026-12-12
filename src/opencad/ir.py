@@ -1,4 +1,4 @@
-"""CAD-IR 1.0. Units are mm, degrees and kg. No Python evaluation."""
+"""CAD-IR 1.0 and 1.1. Units are mm, degrees and kg. No Python evaluation."""
 
 import ast
 import math
@@ -111,8 +111,63 @@ class Joint(Strict):
     limits: tuple[float, float] | None = None
 
 
+class Anchor(Strict):
+    """An assembly reference on the rest-pose B-Rep or a local design point."""
+
+    component: str = Field(min_length=1, max_length=512)
+    entity: Literal["face", "edge", "vertex", "datum"] = "face"
+    selector: dict[str, JsonValue] | None = None
+    point: tuple[float | str, float | str, float | str] | Id | None = None
+    direction: Vector | None = None
+
+    @model_validator(mode="after")
+    def geometry(self):
+        if self.entity == "datum":
+            if self.selector is not None or self.point is None:
+                raise ValueError("a datum uses point, optional direction and no selector")
+        elif self.selector is None or self.point is not None or self.direction is not None:
+            raise ValueError("geometric anchors require only a semantic selector")
+        return self
+
+
+class Mate(Strict):
+    id: Id
+    kind: Literal[
+        "coincident",
+        "distance",
+        "on_plane",
+        "on_axis",
+        "concentric",
+        "plane",
+        "parallel",
+        "perpendicular",
+        "angle",
+    ]
+    a: Anchor
+    b: Anchor
+    value: float | str = 0.0
+    alignment: Literal["nearest", "same", "opposite"] = "nearest"
+    tolerance_mm: float = Field(default=1e-5, gt=0, le=0.1)
+    tolerance_deg: float = Field(default=1e-5, gt=0, le=0.1)
+
+    @model_validator(mode="after")
+    def semantics(self):
+        if self.a.component == self.b.component:
+            raise ValueError("a mate must link two different components")
+        if self.alignment != "nearest" and self.kind not in ("plane", "concentric", "parallel"):
+            raise ValueError("alignment applies only to plane, concentric or parallel")
+        if isinstance(self.value, float):
+            if self.kind == "angle" and not 0 < self.value < 180:
+                raise ValueError("angle must lie between 0 and 180 degrees, use parallel at endpoints")
+            if self.kind == "distance" and self.value <= 0:
+                raise ValueError("distance must be positive, use coincident for zero")
+            if self.kind not in ("distance", "angle", "plane", "on_plane") and self.value:
+                raise ValueError("mate does not accept a dimension")
+        return self
+
+
 class Plan(Strict):
-    version: Literal["1.0"] = "1.0"
+    version: Literal["1.0", "1.1"] = "1.0"
     name: Id
     units: Literal["mm"] = "mm"
     origin: Vector = (0, 0, 0)
@@ -121,8 +176,15 @@ class Plan(Strict):
     features: list[Feature] = Field(min_length=1, max_length=256)
     outputs: list[Id] = Field(default_factory=list, max_length=128)
     material: Material = Field(default_factory=Material)
+    component_materials: dict[Annotated[str, Field(min_length=1, max_length=512)], Material] = Field(
+        default_factory=dict,
+        max_length=512,
+        exclude_if=lambda items: not items,
+        description="CAD-IR 1.1. Complete material replacements keyed by final component name.",
+    )
     checks: list[Check] = Field(default_factory=list, max_length=256)
     joints: list[Joint] = Field(default_factory=list, max_length=256)
+    mates: list[Mate] = Field(default_factory=list, max_length=128, exclude_if=lambda items: not items)
     assumptions: list[str] = Field(default_factory=list, max_length=128)
     manufacturing: dict[str, JsonValue] = Field(default_factory=dict)
     exports: list[
@@ -131,6 +193,12 @@ class Plan(Strict):
 
     @model_validator(mode="after")
     def topology(self):
+        if self.component_materials and self.version == "1.0":
+            raise ValueError("component_materials require CAD-IR 1.1")
+        if self.mates and self.version == "1.0":
+            raise ValueError("mates require CAD-IR 1.1")
+        if len({m.id for m in self.mates}) != len(self.mates):
+            raise ValueError("duplicate mate id")
         seen = set()
         for f in self.features:
             if f.id in seen or not set(f.inputs) <= seen:
@@ -141,6 +209,10 @@ class Plan(Strict):
         if len(self.model_dump_json()) > 512000:
             raise ValueError("plan too large")
         return self
+
+    def material_for(self, component: str) -> Material:
+        """A component's entire material record replaces the assembly default."""
+        return self.component_materials.get(component, self.material)
 
     def resolved(self):
         env = {}
@@ -167,5 +239,17 @@ class Plan(Strict):
                 check[key] = resolve_data(check[key], env)
         for joint in data["joints"]:
             joint["value"] = expression(joint["value"], env)
+        if self.mates:
+            data["mates"] = resolve_data(data["mates"], env)
+            for mate in data["mates"]:
+                mate["value"] = bounded(mate["value"])
+                for key in ("a", "b"):
+                    ref = mate[key]
+                    if isinstance(ref["point"], str):
+                        if ref["point"] not in self.datums:
+                            raise ValueError(f"unknown datum {ref['point']}")
+                        ref["point"] = self.datums[ref["point"]]
+                    elif ref["point"] is not None:
+                        ref["point"] = [bounded(coord) for coord in ref["point"]]
         data["manufacturing"] = resolve_data(data["manufacturing"], env)
         return Plan.model_validate(data)

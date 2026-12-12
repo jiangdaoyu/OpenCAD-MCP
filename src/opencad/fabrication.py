@@ -227,16 +227,19 @@ def _stock(shape):
     return "rectangular", *dims[0], _number(length)
 
 
-def _cuts(directory, parts, members, material):
+def _cuts(directory, parts, members, plan):
     # Same escaping policy as the general BOM. Import here to avoid an import cycle.
     from .manufacture import safe_cell
 
     grouped = defaultdict(list)
     for member in sorted(members):
-        grouped[_stock(parts[member])].append(member)
+        material = plan.material_for(member)
+        # Keep conflicting or unknown densities separate even for a shared grade label.
+        key = (material.name, material.density_kg_m3 or 0.0, _stock(parts[member]))
+        grouped[key].append(member)
     rows = [
         (safe_cell(material), *spec, len(names), _number(spec[-1] * len(names)), " ".join(names))
-        for spec, names in sorted(grouped.items())
+        for (material, _, spec), names in sorted(grouped.items())
     ]
     _write(
         directory / "cut_list.csv",
@@ -286,7 +289,7 @@ def fabricate(model: Model, directory: Path) -> None:
             else:
                 raise ValueError("Unexpected enclosure structure")
     if members:
-        _cuts(directory, model.parts, members, plan.material.name)
+        _cuts(directory, model.parts, members, plan)
     if sheets:
         _sheets(directory, sheets, plan.manufacturing.get("sheet_k_factor", 0.42))
     _write(

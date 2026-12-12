@@ -1,7 +1,9 @@
 """Run frozen CAD-Bench specifications with an isolated process per design."""
 
 import argparse
+import hashlib
 import json
+import math
 import os
 import subprocess
 import sys
@@ -10,6 +12,41 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 CASES = ROOT / "bench" / "cases"
+MOVING = {
+    "four_bar",
+    "planetary",
+    "slider_crank",
+    "centrifugal_pump",
+    "robot_arm",
+    "robot_leg",
+    "engine",
+    "roller_conveyor",
+}
+
+
+def exchange_check(base, stats, spec):
+    """Detect rigid displacements even when count and volume are unchanged."""
+    tolerance = spec["plan"]["checks"][0]["tolerance"]
+    err = abs(stats["volume"] - base["volume"]) / base["volume"]
+    mid = math.dist(stats["center"], base["center"])
+    extent = max(
+        abs(a - b)
+        for actual, target in zip(stats["bounds"], base["bounds"], strict=True)
+        for a, b in zip(actual, target, strict=True)
+    )
+    return dict(
+        valid=stats["valid"],
+        solids=stats["solids"],
+        volume_relative_error=err,
+        center_error_mm=mid,
+        bounds_error_mm=extent,
+        placement_limit_mm=tolerance,
+        passed=stats["valid"]
+        and stats["solids"] == base["solids"]
+        and err <= spec["max_exchange_volume_error"]
+        and mid <= tolerance
+        and extent <= tolerance,
+    )
 
 
 def run_case(path, output):
@@ -22,6 +59,8 @@ def run_case(path, output):
     from opencad.ir import Plan
     from opencad.manufacture import package, write_json
 
+    out = output / path.stem
+    out.mkdir(parents=True, exist_ok=False)
     spec = json.loads(path.read_text(encoding="utf-8"))
     plan = Plan.model_validate(spec["plan"])
     t = time.perf_counter()
@@ -29,43 +68,48 @@ def run_case(path, output):
     base = model.report["total"]
     test = plan.model_copy(deep=True)
     test.parameters.update({k: float(v) for k, v in spec["change"].items()})
-    test.checks = []
+    if not plan.mates:
+        test.checks = []
     variant = build(test)
     independent = evaluate(spec, model, variant)
     start = time.perf_counter()
     collisions = interference(model.parts, clearance=True)
     moved = interference(variant.parts)
     collision_s = time.perf_counter() - start
-    out = output / path.stem
-    out.mkdir(parents=True, exist_ok=True)
     manifest = package(model, out, width=1920)
     start = time.perf_counter()
-    imported = cq.importers.importStep(str(out / "model.step")).val()
+    roots = cq.importers.importStep(str(out / "model.step")).vals()
+    imported = cq.Compound.makeCompound(roots)
     brep = cq.Shape.importBrep(str(out / "model.brep"))
     checks = {}
     for name, shape in [("step", imported), ("brep", brep)]:
-        stats = metrics(shape)
-        err = abs(stats["volume"] - base["volume"]) / base["volume"]
-        checks[name] = dict(
-            valid=stats["valid"],
-            solids=stats["solids"],
-            volume_relative_error=err,
-            passed=stats["valid"]
-            and stats["solids"] == base["solids"]
-            and err <= spec["max_exchange_volume_error"],
-        )
+        checks[name] = exchange_check(base, metrics(shape), spec)
     exchange_s = time.perf_counter() - start
     for view in ("iso", "front", "side", "top"):
         with Image.open(out / (view + ".png")) as im:
-            if im.width != 1920 or len(im.convert("RGB").resize((32, 32)).getcolors(1024)) < 4:
+            if im.size != (1920, 1440) or len(im.convert("RGB").resize((32, 32)).getcolors(1024)) < 4:
                 raise ValueError(f"invalid view {view}")
-    motion = model.report["motion"]["unit"]
-    changed = variant.report["motion"]["unit"]
+    constraint_status = "analytic placement, no sketch DOF solver"
+    if plan.mates:
+        motion, changed = (item.report["mate_solution"] for item in (model, variant))
+        if any(s["dof"] != 0 or s["rank"] != 12 for s in (motion, changed)):
+            raise ValueError("linkage is not fully constrained")
+        constraint_status = "two passive groups, rank 12, 0 remaining DOF at both driven positions"
+        motion, changed = motion["transforms"], changed["transforms"]
+    else:
+        motion = model.report["motion"]["unit"]
+        changed = variant.report["motion"]["unit"]
     displacement = landmark_changes(model.parts, variant.parts)
     geometry_changed = max(displacement["landmark_distance_mm"].values()) > 1e-6
-    motion_ok = (changed != motion and geometry_changed) if motion else None
+    motion_ok = None
+    if independent["kind"] in MOVING:
+        motion_ok = bool(changed and motion and changed != motion and geometry_changed)
     passed = (
         independent["passed"]
+        and base["valid"]
+        and variant.report["total"]["valid"]
+        and not displacement["added"]
+        and not displacement["removed"]
         and geometry_changed
         and motion_ok is not False
         and all(i["passed"] for i in checks.values())
@@ -87,7 +131,7 @@ def run_case(path, output):
             total=time.perf_counter() - t,
             **manifest["seconds"],
         ),
-        constraint_status="analytic placement, no sketch DOF solver",
+        constraint_status=constraint_status,
         motion_ok=motion_ok,
         geometry_changed=geometry_changed,
         displacement=displacement,
@@ -101,6 +145,10 @@ def run_case(path, output):
     write_json(out / "evidence.json", evidence)
     write_json(out / "variant.json", variant.report)
     write_json(out / "variant-plan.json", test.model_dump(mode="json"))
+    write_json(out / "case.json", spec)
+    if passed:
+        digests = {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(out.iterdir())}
+        write_json(out / "run.sha256.json", digests)
     print(
         json.dumps(
             dict(
@@ -126,6 +174,8 @@ def main():
     cases = sorted(CASES.glob(args.pattern + ".json"))
     if not cases:
         p.error("no cases matched")
+    if any((args.output / path.stem).exists() for path in cases):
+        p.error("case folder exists, choose a fresh --output directory for this run")
     count = 0
     env = os.environ | dict(
         OMP_NUM_THREADS="1", OPENBLAS_NUM_THREADS="1", VECLIB_MAXIMUM_THREADS="1", NUMBA_NUM_THREADS="1"

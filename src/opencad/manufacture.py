@@ -25,49 +25,10 @@ def section(s):
 
 
 def drawing(s, plan, path):
-    """Hidden-line removal views, true intersection at half Z and enlarged top center."""
-    b = s.BoundingBox()
-    views = [
-        ("FRONT", s, (0, -1, 0)),
-        ("RIGHT", s, (1, 0, 0)),
-        ("TOP", s, (0, 0, 1)),
-        (f"SECTION Z = {(b.zmin + b.zmax) / 2:.3f}", section(s).val(), (0, 0, 1)),
-        ("DETAIL / TOP CENTER 2×", s, (0, 0, 1)),
-    ]
-    svg = [
-        '<svg xmlns="http://www.w3.org/2000/svg" width="1320" height="760" viewBox="0 0 1320 760">',
-        '<rect width="1320" height="760" fill="#fff"/>',
-        '<g fill="#153448" font-family="sans-serif" font-size="16">',
-        f'<text x="28" y="42" font-size="26">{plan.name} / DIMENSIONS IN mm</text>',
-    ]
-    for i, (title, part, direction) in enumerate(views):
-        x, y = 20 + 430 * (i % 3), 70 + 330 * (i // 3)
-        view = cq.exporters.getSVG(
-            part,
-            dict(
-                width=410,
-                height=260,
-                projectionDir=direction,
-                showAxes=False,
-                marginLeft=32,
-                marginTop=22,
-                showHidden=i < 3,
-            ),
-        )
-        inner = view[view.index("<g ") : view.rindex("</svg>")]
-        vb = "102.5 65 205 130" if i == 4 else "0 0 410 260"
-        svg.extend(
-            [
-                f'<text x="{x + 10}" y="{y + 18}">{title}</text>',
-                f'<svg x="{x}" y="{y + 28}" width="410" height="260" viewBox="{vb}" overflow="hidden">{inner}</svg>',
-            ]
-        )
-    for i, (axis, dim) in enumerate(zip("XYZ", [b.xlen, b.ylen, b.zlen])):
-        y = 465 + 70 * i
-        svg.append(f'<path d="M912 {y}h340 m-340 -8v16 m340 -16v16" stroke="#4d7384"/>')
-        svg.append(f'<text x="1000" y="{y - 12}">OVERALL {axis}   {dim:.4f} mm</text>')
-    svg.append('<text x="908" y="690">REFERENCE ONLY / NTS</text></g></svg>')
-    path.write_text("\n".join(svg), encoding="utf-8")
+    """Write the scaled engineering sheet using manufacturing.drawing options."""
+    from .drawing import drawing as write_sheet
+
+    write_sheet(s, plan, path)
 
 
 def flat_channel(width, depth, height, thickness, radius, k_factor):
@@ -123,10 +84,12 @@ def package(model, directory, formats=None, previous=None, width=1600):
         out = csv.writer(f)
         out.writerow(["component", "material", "solids", "volume_mm3", "mass_kg"])
         for key, m in model.report["components"].items():
+            material = plan.material_for(key)
             out.writerow(
-                [safe_cell(key), safe_cell(plan.material.name), m["solids"], m["volume"], m["mass"]]
+                [safe_cell(key), safe_cell(material.name), m["solids"], m["volume"], m["mass"]]
             )
     timings = {}
+    views = None
     for fmt in dict.fromkeys(formats if formats is not None else plan.exports):
         then = perf_counter()
         if fmt in {"step", "brep", "stl", "3mf"}:
@@ -159,7 +122,7 @@ def package(model, directory, formats=None, previous=None, width=1600):
         elif fmt == "png":
             from .viewer import render_multiview
 
-            render_multiview(parts, directory, width=width)
+            views = render_multiview(parts, directory, width=width)
         elif fmt == "viewer":
             from .viewer import export_viewer
 
@@ -183,5 +146,7 @@ def package(model, directory, formats=None, previous=None, width=1600):
             if p.is_file() and p.name != "manifest.json"
         },
     )
+    if views is not None:
+        manifest["views"] = views
     write_json(directory / "manifest.json", manifest)
     return manifest

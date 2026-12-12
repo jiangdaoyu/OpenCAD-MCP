@@ -1,0 +1,456 @@
+{
+  "requirement": "Planar parallelogram. Two 50 mm and two 20 mm links, 3 mm thick, 8 mm wide, 4 mm through bores. Ground, input and return, and coupler occupy three layers with 1 mm gaps. Drive from 45 to 85 degrees. Solve the two passive bodies without residual freedom. Check all upper hole rims against the open branch.",
+  "level": 3,
+  "plan": {
+    "version": "1.1",
+    "name": "fourBar",
+    "units": "mm",
+    "origin": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "datums": {},
+    "parameters": {
+      "span": 50.0,
+      "throw": 20.0,
+      "angle": 45.0
+    },
+    "features": [
+      {
+        "id": "drill",
+        "op": "cylinder",
+        "inputs": [],
+        "args": {
+          "radius": 2,
+          "height": 5
+        }
+      },
+      {
+        "id": "tool",
+        "op": "translate",
+        "inputs": [
+          "drill"
+        ],
+        "args": {
+          "offset": [
+            4,
+            4,
+            -1
+          ]
+        }
+      },
+      {
+        "id": "longBlank",
+        "op": "box",
+        "inputs": [],
+        "args": {
+          "length": "=span+8",
+          "width": 8,
+          "height": 3
+        }
+      },
+      {
+        "id": "longTools",
+        "op": "pattern",
+        "inputs": [
+          "tool"
+        ],
+        "args": {
+          "count": 2,
+          "offset": [
+            "=span",
+            0,
+            0
+          ]
+        }
+      },
+      {
+        "id": "longDrilled",
+        "op": "cut",
+        "inputs": [
+          "longBlank",
+          "longTools"
+        ],
+        "args": {}
+      },
+      {
+        "id": "longBar",
+        "op": "translate",
+        "inputs": [
+          "longDrilled"
+        ],
+        "args": {
+          "offset": [
+            -4,
+            -4,
+            0
+          ]
+        }
+      },
+      {
+        "id": "shortBlank",
+        "op": "box",
+        "inputs": [],
+        "args": {
+          "length": "=throw+8",
+          "width": 8,
+          "height": 3
+        }
+      },
+      {
+        "id": "shortTools",
+        "op": "pattern",
+        "inputs": [
+          "tool"
+        ],
+        "args": {
+          "count": 2,
+          "offset": [
+            "=throw",
+            0,
+            0
+          ]
+        }
+      },
+      {
+        "id": "shortDrilled",
+        "op": "cut",
+        "inputs": [
+          "shortBlank",
+          "shortTools"
+        ],
+        "args": {}
+      },
+      {
+        "id": "shortBar",
+        "op": "translate",
+        "inputs": [
+          "shortDrilled"
+        ],
+        "args": {
+          "offset": [
+            -4,
+            -4,
+            0
+          ]
+        }
+      },
+      {
+        "id": "base",
+        "op": "instance",
+        "inputs": [
+          "longBar"
+        ],
+        "args": {
+          "offset": [
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      {
+        "id": "crank",
+        "op": "instance",
+        "inputs": [
+          "shortBar"
+        ],
+        "args": {
+          "offset": [
+            0,
+            0,
+            4
+          ]
+        }
+      },
+      {
+        "id": "rocker",
+        "op": "instance",
+        "inputs": [
+          "shortBar"
+        ],
+        "args": {
+          "offset": [
+            "=span",
+            0,
+            4
+          ],
+          "angle": 90
+        }
+      },
+      {
+        "id": "coupler",
+        "op": "instance",
+        "inputs": [
+          "longBar"
+        ],
+        "args": {
+          "offset": [
+            12,
+            16,
+            8
+          ]
+        }
+      }
+    ],
+    "outputs": [
+      "base",
+      "crank",
+      "rocker",
+      "coupler"
+    ],
+    "material": {
+      "name": "aluminium",
+      "density_kg_m3": 2700.0
+    },
+    "checks": [
+      {
+        "component": null,
+        "metric": "z",
+        "selector": null,
+        "second": null,
+        "target": 11.0,
+        "tolerance": 0.001
+      },
+      {
+        "component": "coupler",
+        "metric": "x",
+        "selector": null,
+        "second": null,
+        "target": "=span+8",
+        "tolerance": 0.001
+      }
+    ],
+    "joints": [
+      {
+        "child": "base",
+        "parent": null,
+        "kind": "fixed",
+        "origin": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "axis": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "value": 0.0,
+        "limits": null
+      },
+      {
+        "child": "crank",
+        "parent": "base",
+        "kind": "revolute",
+        "origin": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "axis": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "value": "=angle",
+        "limits": [
+          25.0,
+          110.0
+        ]
+      }
+    ],
+    "mates": [
+      {
+        "id": "followerLayer",
+        "kind": "plane",
+        "a": {
+          "component": "base",
+          "entity": "face",
+          "selector": {
+            "normal": [
+              0,
+              0,
+              1
+            ]
+          },
+          "point": null,
+          "direction": null
+        },
+        "b": {
+          "component": "rocker",
+          "entity": "face",
+          "selector": {
+            "normal": [
+              0,
+              0,
+              1
+            ]
+          },
+          "point": null,
+          "direction": null
+        },
+        "value": 4.0,
+        "alignment": "nearest",
+        "tolerance_mm": 1e-05,
+        "tolerance_deg": 1e-05
+      },
+      {
+        "id": "couplerLayer",
+        "kind": "plane",
+        "a": {
+          "component": "base",
+          "entity": "face",
+          "selector": {
+            "normal": [
+              0,
+              0,
+              1
+            ]
+          },
+          "point": null,
+          "direction": null
+        },
+        "b": {
+          "component": "coupler",
+          "entity": "face",
+          "selector": {
+            "normal": [
+              0,
+              0,
+              1
+            ]
+          },
+          "point": null,
+          "direction": null
+        },
+        "value": 8.0,
+        "alignment": "nearest",
+        "tolerance_mm": 1e-05,
+        "tolerance_deg": 1e-05
+      },
+      {
+        "id": "drivenPin",
+        "kind": "concentric",
+        "a": {
+          "component": "crank",
+          "entity": "face",
+          "selector": {
+            "geometry": "CYLINDER",
+            "near": [
+              "=throw",
+              0,
+              5
+            ]
+          },
+          "point": null,
+          "direction": null
+        },
+        "b": {
+          "component": "coupler",
+          "entity": "face",
+          "selector": {
+            "geometry": "CYLINDER",
+            "near": [
+              12,
+              16,
+              9
+            ]
+          },
+          "point": null,
+          "direction": null
+        },
+        "value": 0.0,
+        "alignment": "nearest",
+        "tolerance_mm": 1e-05,
+        "tolerance_deg": 1e-05
+      },
+      {
+        "id": "returnPin",
+        "kind": "concentric",
+        "a": {
+          "component": "base",
+          "entity": "face",
+          "selector": {
+            "geometry": "CYLINDER",
+            "near": [
+              "=span",
+              0,
+              1
+            ]
+          },
+          "point": null,
+          "direction": null
+        },
+        "b": {
+          "component": "rocker",
+          "entity": "face",
+          "selector": {
+            "geometry": "CYLINDER",
+            "near": [
+              "=span",
+              0,
+              5
+            ]
+          },
+          "point": null,
+          "direction": null
+        },
+        "value": 0.0,
+        "alignment": "nearest",
+        "tolerance_mm": 1e-05,
+        "tolerance_deg": 1e-05
+      },
+      {
+        "id": "closure",
+        "kind": "concentric",
+        "a": {
+          "component": "rocker",
+          "entity": "face",
+          "selector": {
+            "geometry": "CYLINDER",
+            "near": [
+              "=span",
+              "=throw",
+              5
+            ]
+          },
+          "point": null,
+          "direction": null
+        },
+        "b": {
+          "component": "coupler",
+          "entity": "face",
+          "selector": {
+            "geometry": "CYLINDER",
+            "near": [
+              "=span+12",
+              16,
+              9
+            ]
+          },
+          "point": null,
+          "direction": null
+        },
+        "value": 0.0,
+        "alignment": "nearest",
+        "tolerance_mm": 1e-05,
+        "tolerance_deg": 1e-05
+      }
+    ],
+    "assumptions": [
+      "Planar parallelogram, millimetres. Inputs are prescribed. Pins, bushings and fasteners omitted. No load or dynamic analysis."
+    ],
+    "manufacturing": {},
+    "exports": [
+      "step",
+      "brep",
+      "png"
+    ]
+  },
+  "change": {
+    "angle": 85
+  },
+  "max_exchange_volume_error": 1e-05
+}

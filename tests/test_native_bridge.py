@@ -276,3 +276,69 @@ def test_spawned_worker_timeout(monkeypatch, tmp_path):
     updates = []
     state, _ = execute({}, tmp_path, threading.Event(), 0.25, updates.append)
     assert state == "timeout"
+
+
+def test_revision_isolated_fork_and_digest_guard(auth, tmp_path):
+    calls = []
+
+    def runner(spec, folder, cancel, timeout, notify):
+        calls.append(folder)
+        part = folder / "part0.SLDPRT"
+        if "revise" in spec:
+            assert (folder / "source.SLDPRT").read_bytes() == b"simulation parent"
+            assert "session" not in spec["revise"]
+            assert spec["revise"]["depths_mm"] == {"oc_0_block": 10}
+            part.write_bytes(b"simulation child")
+        else:
+            part.write_bytes(b"simulation parent")
+        return "done", {
+            "files": [part.name],
+            "native_mode": "solid",
+            "measurements": {"block": {}},
+            "features": [
+                {"native": "oc_0_block", "operation": "extrude", "part": 0, "edits": ["depth_mm"]}
+            ],
+        }
+
+    with TestClient(Bridge(tmp_path, runner).app(), headers=auth) as client:
+
+        def wait(job):
+            return poll(lambda action, **data: rpc(client, action, **data), session=session, job=job)
+
+        session = rpc(client, "open")["session"]
+        parent = wait(rpc(client, "submit", session=session, plan=PLAN)["job"])
+        revision = {
+            "session": session,
+            "source_job": parent["job"],
+            "part": 0,
+            "source_sha256": parent["files"]["part0.SLDPRT"]["sha256"],
+            "depths_mm": {"oc_0_block": 10},
+            "checks": [{"metric": "z", "target": 10, "tolerance": 0.01}],
+        }
+        wrong = rpc(client, "open")["session"]
+        for code, changes in [
+            (404, {"session": wrong}),
+            (404, {"part": 1}),
+            (409, {"source_sha256": "0" * 64}),
+            (422, {"source_job": "../../other"}),
+            (422, {"path": "external.SLDPRT"}),
+            (422, {"depths_mm": {"oc_1_unknown": 10}}),
+            (422, {"depths_mm": {"oc_0_block": 0}}),
+            (422, {"depths_mm": {}}),
+            (422, {"checks": []}),
+            (422, {"new_configuration": "B", "activate_configuration": "A"}),
+            (422, {"radii_mm": {"oc_0_block": 4}}),
+        ]:
+            rpc(client, "revise", code, **{**revision, **changes})
+        child = wait(rpc(client, "revise", **revision)["job"])
+        assert child["state"] == "done"
+        assert child["job"] == rpc(client, "revise", **revision)["job"]
+        assert len(calls) == 2
+        assert (calls[1] / "part0.SLDPRT").read_bytes() == b"simulation child"
+        assert not (calls[1] / "source.SLDPRT").exists()
+        source = calls[0] / "part0.SLDPRT"
+        assert source.read_bytes() == b"simulation parent"
+        source.write_bytes(b"simulation tamper")
+        failed = wait(rpc(client, "revise", **revision, request_id="after-tamper")["job"])
+        assert failed["state"] == "failed" and "files" not in failed
+        assert len(calls) == 2 and not (tmp_path / failed["job"]).exists()

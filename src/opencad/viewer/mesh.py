@@ -1,5 +1,6 @@
 """Tessellate private copies, preserving B-Rep provenance for the display layer."""
 
+from collections import defaultdict
 from dataclasses import dataclass
 from typing import Any
 
@@ -10,7 +11,7 @@ from OCP.BRepMesh import BRepMesh_IncrementalMesh
 from OCP.TopAbs import TopAbs_REVERSED
 from OCP.TopLoc import TopLoc_Location
 
-from ..analysis import surface_area, volume_properties
+from ..analysis import edge_length, surface_area, volume_properties
 
 # Components alternate cool machining finishes and warmer accents.
 PALETTE = (0x749AB8, 0xDE9968, 0x54A89F, 0xA9B8CB, 0xA89DC7, 0xD3AE58, 0x537795)
@@ -29,14 +30,16 @@ class Mesh:
     color: int
 
     def document(self, origin: np.ndarray) -> dict:
-        """Use relative coordinates before conversion to browser float32 buffers."""
+        """Keep float32 vertex buffers local to each part even in a large assembly."""
+        local = (np.array(self.bounds[:3]) + np.array(self.bounds[3:])) / 2
         return {
             "name": self.name,
-            "positions": (self.vertices - origin).ravel().round(8).tolist(),
+            "offset": (local - origin).tolist(),
+            "positions": (self.vertices - local).ravel().round(8).tolist(),
             "indices": self.triangles.ravel().tolist(),
             "faces": self.faces,
             "edges": [
-                {**e, "points": (e["points"] - origin).ravel().round(8).tolist()} for e in self.edges
+                {**e, "points": (e["points"] - local).ravel().round(8).tolist()} for e in self.edges
             ],
             "bounds": self.bounds,
             "volumes": self.volumes,
@@ -55,7 +58,12 @@ def _part(name: str, shape: cq.Shape, color: int, inspectable: bool) -> Mesh:
         raise ValueError(f"OCCT could not generate a display mesh for {name}")
 
     bodies = part.Solids() if inspectable else []
-    body_ids = {face: i for i, body in enumerate(bodies) for face in body.Faces()}
+    # Split solids can share one topological face with opposite orientations.
+    # Keep its full incidence list even though Faces() emits the face only once.
+    owners = defaultdict(list)
+    for index, body in enumerate(bodies):
+        for boundary in body.Faces():
+            owners[boundary].append(index)
     vertices, triangles, faces, edges = [], [], [], []
     for face in part.Faces():
         location = TopLoc_Location()
@@ -66,7 +74,13 @@ def _part(name: str, shape: cq.Shape, color: int, inspectable: bool) -> Mesh:
             raise ValueError(f"Display mesh exceeds the per-part triangle limit for {name}")
         meta: dict[str, Any] = {"first": len(triangles)}
         if inspectable:
-            meta.update(kind=face.geomType(), area=surface_area(face), body=body_ids.get(face))
+            ids = owners[face]
+            meta.update(
+                kind=face.geomType(),
+                area=surface_area(face),
+                owners=ids,
+                body=ids[0] if len(ids) == 1 else None,
+            )
         faces.append(meta)
         transform = location.Transformation()
         offset = len(vertices) - 1  # OCCT nodes start at 1
@@ -85,15 +99,23 @@ def _part(name: str, shape: cq.Shape, color: int, inspectable: bool) -> Mesh:
         for edge in part.Edges():
             if BRep_Tool.Degenerated_s(edge.wrapped):
                 continue
-            points, _ = edge.sample(float(chord))
-            if edge.IsClosed() and points:
+            length = edge_length(edge)
+            # The part's global chord error can exceed a small bore diameter.
+            # Adapt to local edge length, and limit circular steps to ~5.6°.
+            local = min(chord, max(1e-7, length / 4096))
+            if edge.geomType() == "CIRCLE":
+                local = min(local, max(1e-7, edge.radius() * (1 - np.cos(np.pi / 64))))
+            points, _ = edge.sample(float(local))
+            if edge.IsClosed():
+                if len(points) < 64:
+                    points, _ = edge.sample(64)
                 points.append(points[0])
             if len(points) < 2:
                 raise ValueError(f"Unsampled edge in {name}")
             edges.append(
                 {
                     "kind": edge.geomType(),
-                    "length": edge.Length(),
+                    "length": length,
                     "points": np.array([p.toTuple() for p in points], dtype=float),
                 }
             )
