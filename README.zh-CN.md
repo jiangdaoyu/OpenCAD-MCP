@@ -1,0 +1,59 @@
+# OpenCAD-MCP
+
+[English](README.md) · [建模接口](docs/api.md) · [基准与下载](bench/README.md) · [能力矩阵](docs/coverage.md)
+
+本项目为 AI Agent 提供参数化机械建模、草图约束、装配、几何核验和制造文件导出。独立引擎使用 CadQuery 与 Open CASCADE 构造精确 B-Rep。无需安装 SolidWorks、虚拟机或 Wine。浏览器用的网格来自精确模型。
+
+![本地 Viewer 中的九组件行星齿轮机构](docs/viewer.png)
+
+**当前为 0.1.0a1 本地预览版。** 已在 Apple Silicon Mac 上实测。已编写 Windows x64 和 Linux 的 CI 任务，尚无对应平台的执行结果。通过 FreeCADCmd 实测了[可编辑 FCStd 子集](docs/freecad.md)的保存、重开、改参和重算。Windows COM 适配器已完成离线测试，真实 SolidWorks 桌面和跨机联调仍需对应环境验收。未认定任何 SolidWorks 版本通过兼容性测试。
+
+## 安装并生成第一个模型
+
+先安装 [uv](https://docs.astral.sh/uv/)，终端进入仓库目录。脚本使用独立的 Python 3.13 环境，按锁文件和哈希安装依赖，并用边长 5 毫米的立方体验证几何内核。若需使用清华镜像，可先设置 `UV_DEFAULT_INDEX=https://pypi.tuna.tsinghua.edu.cn/simple`。在共享 Mac 上，可将 `OPENCAD_HOME` 和 `UV_CACHE_DIR` 指向工作 SSD 上本账户的专用目录。
+
+```sh
+./scripts/install.sh
+.venv/bin/opencad build examples/plate.json
+.venv/bin/opencad build bench/cases/L3_planetary.json --formats step brep viewer png
+```
+
+Windows 用户在 PowerShell 中运行以下命令。
+
+```powershell
+.\scripts\install.ps1
+.\.venv\Scripts\opencad.exe build examples\plate.json
+```
+
+终端返回的 `directory` 是本次输出目录。用浏览器打开其中的 `viewer.html` 可旋转、剖切、选择、量取和导出截图。安装板包含两个直径 10 毫米的通孔和四个半径 6 毫米的圆角。计划会检查外形尺寸、孔径、面间距和体积。保留 `plan.json` 以编辑参数，STEP 和 BREP 文件只携带几何。默认工作目录为 `~/.opencad`。
+
+## 连接 MCP 客户端
+
+脚本会打印绝对路径。macOS 与 Linux 用户可按所用客户端选择以下命令。
+
+```sh
+codex mcp add opencad -- "$PWD/.venv/bin/opencad-mcp"
+claude mcp add --transport stdio opencad -- "$PWD/.venv/bin/opencad-mcp"
+```
+
+Claude Desktop 在设置中的开发者页面编辑配置。Cursor 使用可信项目内的 `.cursor/mcp.json`。将以下条目合并到已有配置，替换为实际路径后重启客户端。Windows 使用以 `.venv/Scripts/opencad-mcp.exe` 结尾的绝对路径。
+
+```json
+{"mcpServers":{"opencad":{"command":"/绝对路径/.venv/bin/opencad-mcp","args":[]}}}
+```
+
+可让 Agent 执行以下任务。
+
+> 新建 reducer 项目，使用 planetary 参数化行星齿轮库。太阳轮和行星轮各 18 齿，3 个行星轮，端面模数 1.5 毫米。检查内齿圈轴向宽度 10±0.01 毫米，输出四视图和组件清单。分别检查输入角为 0° 与 42° 时的干涉，保存快照，导出 STEP、BREP 与本地 Viewer。列出假设和未通过的检查。
+
+有视觉能力的客户端可结合图纸标注与校准线段估算尺寸。开放式需求理解由客户端完成。自动修复只对失败的常数圆角或倒角提出减小尺寸的建议，修改后重新验收。未接入 FEM、热或流体求解器。简化机械结构、局部法向测量及离散运动采样的适用范围见[机械库](docs/mechanics.md)和[接口说明](docs/api.md)。
+
+## 原生接入与复验
+
+- [Windows 部署和安全桥接](docs/native.md)需要授权的专用桌面。使用 `-Native` 安装可选依赖。跨机连接只支持受控私网 HTTPS 或本机加密隧道，使用独立凭据。不要把凭据写入模型或公开配置。
+- 可选本地 HTTP 使用 `opencad-mcp --http`，默认地址为 `http://127.0.0.1:8787/mcp`。先在宿主环境设置随机的 `OPENCAD_HTTP_TOKEN`，客户端通过 Bearer 头传入。每个使用者应有独立运行目录和凭据。
+- [CAD-Bench](bench/README.md) 包含五个等级的 13 项案例。可用 `.venv/bin/python scripts/bench.py` 重建，检查真实拓扑、尺寸、运动关系、改参、干涉和文件回读。预览图不能替代几何验收。
+- [制造说明](docs/fabrication.md)涵盖孔表、机箱展开和管材下料。生产前须独立复核适用标准、材料和公差。
+- [架构](ARCHITECTURE.md) · [开源调研](docs/research.md) · [接口清单](docs/signatures.md) · [贡献指南](CONTRIBUTING.md) · [安全说明](SECURITY.md) · [许可声明](THIRD_PARTY_NOTICES)
+
+原创代码采用 [Apache-2.0](LICENSE) 许可。本项目与 SolidWorks 厂商无隶属或背书关系。

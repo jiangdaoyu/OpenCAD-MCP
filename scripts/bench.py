@@ -1,0 +1,153 @@
+"""Run frozen CAD-Bench specifications with an isolated process per design."""
+
+import argparse
+import json
+import os
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+CASES = ROOT / "bench" / "cases"
+
+
+def run_case(path, output):
+    import cadquery as cq
+    from bench_checks import evaluate
+    from PIL import Image
+
+    from opencad.analysis import interference, landmark_changes, metrics
+    from opencad.engine import build
+    from opencad.ir import Plan
+    from opencad.manufacture import package, write_json
+
+    spec = json.loads(path.read_text(encoding="utf-8"))
+    plan = Plan.model_validate(spec["plan"])
+    t = time.perf_counter()
+    model = build(plan)
+    base = model.report["total"]
+    test = plan.model_copy(deep=True)
+    test.parameters.update({k: float(v) for k, v in spec["change"].items()})
+    test.checks = []
+    variant = build(test)
+    independent = evaluate(spec, model, variant)
+    start = time.perf_counter()
+    collisions = interference(model.parts, clearance=True)
+    moved = interference(variant.parts)
+    collision_s = time.perf_counter() - start
+    out = output / path.stem
+    out.mkdir(parents=True, exist_ok=True)
+    manifest = package(model, out, width=1920)
+    start = time.perf_counter()
+    imported = cq.importers.importStep(str(out / "model.step")).val()
+    brep = cq.Shape.importBrep(str(out / "model.brep"))
+    checks = {}
+    for name, shape in [("step", imported), ("brep", brep)]:
+        stats = metrics(shape)
+        err = abs(stats["volume"] - base["volume"]) / base["volume"]
+        checks[name] = dict(
+            valid=stats["valid"],
+            solids=stats["solids"],
+            volume_relative_error=err,
+            passed=stats["valid"]
+            and stats["solids"] == base["solids"]
+            and err <= spec["max_exchange_volume_error"],
+        )
+    exchange_s = time.perf_counter() - start
+    for view in ("iso", "front", "side", "top"):
+        with Image.open(out / (view + ".png")) as im:
+            if im.width != 1920 or len(im.convert("RGB").resize((32, 32)).getcolors(1024)) < 4:
+                raise ValueError(f"invalid view {view}")
+    motion = model.report["motion"]["unit"]
+    changed = variant.report["motion"]["unit"]
+    displacement = landmark_changes(model.parts, variant.parts)
+    geometry_changed = max(displacement["landmark_distance_mm"].values()) > 1e-6
+    motion_ok = (changed != motion and geometry_changed) if motion else None
+    passed = (
+        independent["passed"]
+        and geometry_changed
+        and motion_ok is not False
+        and all(i["passed"] for i in checks.values())
+        and not collisions["interference"]
+        and not moved["interference"]
+    )
+    evidence = dict(
+        case=path.stem,
+        passed=passed,
+        solids=base["solids"],
+        faces=base["faces"],
+        checks=model.report["checks"],
+        independent=independent,
+        seconds=dict(
+            build=model.report["elapsed_s"],
+            rebuild=variant.report["elapsed_s"],
+            pairs=collision_s,
+            readback=exchange_s,
+            total=time.perf_counter() - t,
+            **manifest["seconds"],
+        ),
+        constraint_status="analytic placement, no sketch DOF solver",
+        motion_ok=motion_ok,
+        geometry_changed=geometry_changed,
+        displacement=displacement,
+        collisions=collisions,
+        variant_interference=moved["interference"],
+        exchange=checks,
+        solidworks_comparison=None,
+        rebuilds=1,
+        successes=1,
+    )
+    write_json(out / "evidence.json", evidence)
+    write_json(out / "variant.json", variant.report)
+    write_json(out / "variant-plan.json", test.model_dump(mode="json"))
+    print(
+        json.dumps(
+            dict(
+                case=path.stem,
+                passed=passed,
+                seconds=evidence["seconds"]["total"],
+                solids=base["solids"],
+            )
+        ),
+        flush=True,
+    )
+    return 0 if passed else 1
+
+
+def main():
+    p = argparse.ArgumentParser()
+    p.add_argument("pattern", nargs="?", default="L*")
+    p.add_argument("--output", type=Path, default=ROOT / "artifacts" / "bench")
+    p.add_argument("--single", type=Path)
+    args = p.parse_args()
+    if args.single:
+        return run_case(args.single, args.output)
+    cases = sorted(CASES.glob(args.pattern + ".json"))
+    if not cases:
+        p.error("no cases matched")
+    count = 0
+    env = os.environ | dict(
+        OMP_NUM_THREADS="1", OPENBLAS_NUM_THREADS="1", VECLIB_MAXIMUM_THREADS="1", NUMBA_NUM_THREADS="1"
+    )
+    for path in cases:
+        print("Running", path.stem, flush=True)
+        try:
+            rc = subprocess.run(
+                [sys.executable, __file__, "--single", str(path), "--output", str(args.output)],
+                env=env,
+                timeout=420,
+                check=False,
+            ).returncode
+        except subprocess.TimeoutExpired:
+            rc = 124
+        if rc:
+            print("FAILED", path.stem, rc, flush=True)
+        else:
+            count += 1
+    print(f"{count}/{len(cases)} accepted")
+    return int(count != len(cases))
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

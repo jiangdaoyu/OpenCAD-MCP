@@ -1,0 +1,2318 @@
+[
+  {
+    "name": "capabilities",
+    "description": "Discover supported features, defaults, geometry fidelity and backend limits.",
+    "inputSchema": {
+      "properties": {},
+      "title": "capabilitiesArguments",
+      "type": "object"
+    }
+  },
+  {
+    "name": "analyze_design_requirements",
+    "description": "Extract explicitly named dimensions and a candidate mechanical family. Review before use.",
+    "inputSchema": {
+      "properties": {
+        "text": {
+          "title": "Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "text"
+      ],
+      "title": "analyze_design_requirementsArguments",
+      "type": "object"
+    }
+  },
+  {
+    "name": "measure_reference",
+    "description": "Estimate dimensions from two-point segments on a calibrated orthographic reference image.",
+    "inputSchema": {
+      "properties": {
+        "png_or_jpeg_base64": {
+          "title": "Png Or Jpeg Base64",
+          "type": "string"
+        },
+        "scale_mm": {
+          "title": "Scale Mm",
+          "type": "number"
+        },
+        "calibration": {
+          "items": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array"
+          },
+          "title": "Calibration",
+          "type": "array"
+        },
+        "measurements": {
+          "additionalProperties": {
+            "items": {
+              "items": {
+                "type": "number"
+              },
+              "type": "array"
+            },
+            "type": "array"
+          },
+          "title": "Measurements",
+          "type": "object"
+        }
+      },
+      "required": [
+        "png_or_jpeg_base64",
+        "scale_mm",
+        "calibration",
+        "measurements"
+      ],
+      "title": "measure_referenceArguments",
+      "type": "object"
+    }
+  },
+  {
+    "name": "create_modeling_plan",
+    "description": "Generate editable CAD-IR with defaults and assumptions for a library part, box or cylinder.",
+    "inputSchema": {
+      "properties": {
+        "kind": {
+          "title": "Kind",
+          "type": "string"
+        },
+        "parameters": {
+          "additionalProperties": {
+            "type": "number"
+          },
+          "title": "Parameters",
+          "type": "object"
+        },
+        "name": {
+          "default": "part",
+          "title": "Name",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "parameters"
+      ],
+      "title": "create_modeling_planArguments",
+      "type": "object"
+    }
+  },
+  {
+    "name": "validate_modeling_plan",
+    "description": "Dry-run geometry, constraints and checks without committing.",
+    "inputSchema": {
+      "$defs": {
+        "Check": {
+          "additionalProperties": false,
+          "properties": {
+            "component": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Component"
+            },
+            "metric": {
+              "enum": [
+                "x",
+                "y",
+                "z",
+                "volume",
+                "area",
+                "mass",
+                "diameter",
+                "face_area",
+                "edge_length",
+                "face_distance",
+                "wall_chord"
+              ],
+              "title": "Metric",
+              "type": "string"
+            },
+            "selector": {
+              "anyOf": [
+                {
+                  "additionalProperties": {
+                    "$ref": "#/$defs/JsonValue"
+                  },
+                  "type": "object"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Selector"
+            },
+            "second": {
+              "anyOf": [
+                {
+                  "additionalProperties": {
+                    "$ref": "#/$defs/JsonValue"
+                  },
+                  "type": "object"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Second"
+            },
+            "target": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "string"
+                }
+              ],
+              "title": "Target"
+            },
+            "tolerance": {
+              "minimum": 0,
+              "title": "Tolerance",
+              "type": "number"
+            }
+          },
+          "required": [
+            "metric",
+            "target",
+            "tolerance"
+          ],
+          "title": "Check",
+          "type": "object"
+        },
+        "Feature": {
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "pattern": "^[A-Za-z][A-Za-z0-9_]{0,47}$",
+              "title": "Id",
+              "type": "string"
+            },
+            "op": {
+              "pattern": "^[A-Za-z][A-Za-z0-9_]{0,47}$",
+              "title": "Op",
+              "type": "string"
+            },
+            "inputs": {
+              "items": {
+                "pattern": "^[A-Za-z][A-Za-z0-9_]{0,47}$",
+                "type": "string"
+              },
+              "maxItems": 128,
+              "title": "Inputs",
+              "type": "array"
+            },
+            "args": {
+              "additionalProperties": {
+                "$ref": "#/$defs/JsonValue"
+              },
+              "title": "Args",
+              "type": "object"
+            }
+          },
+          "required": [
+            "id",
+            "op"
+          ],
+          "title": "Feature",
+          "type": "object"
+        },
+        "Joint": {
+          "additionalProperties": false,
+          "properties": {
+            "child": {
+              "title": "Child",
+              "type": "string"
+            },
+            "parent": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Parent"
+            },
+            "kind": {
+              "enum": [
+                "fixed",
+                "revolute",
+                "prismatic"
+              ],
+              "title": "Kind",
+              "type": "string"
+            },
+            "origin": {
+              "default": [
+                0,
+                0,
+                0
+              ],
+              "maxItems": 3,
+              "minItems": 3,
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "title": "Origin",
+              "type": "array"
+            },
+            "axis": {
+              "default": [
+                0,
+                0,
+                1
+              ],
+              "maxItems": 3,
+              "minItems": 3,
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "title": "Axis",
+              "type": "array"
+            },
+            "value": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "string"
+                }
+              ],
+              "default": 0.0,
+              "title": "Value"
+            },
+            "limits": {
+              "anyOf": [
+                {
+                  "maxItems": 2,
+                  "minItems": 2,
+                  "prefixItems": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "number"
+                    }
+                  ],
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Limits"
+            }
+          },
+          "required": [
+            "child",
+            "kind"
+          ],
+          "title": "Joint",
+          "type": "object"
+        },
+        "JsonValue": {},
+        "Material": {
+          "additionalProperties": false,
+          "properties": {
+            "name": {
+              "default": "unspecified",
+              "maxLength": 120,
+              "title": "Name",
+              "type": "string"
+            },
+            "density_kg_m3": {
+              "anyOf": [
+                {
+                  "exclusiveMinimum": 0,
+                  "maximum": 100000,
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Density Kg M3"
+            }
+          },
+          "title": "Material",
+          "type": "object"
+        },
+        "Plan": {
+          "additionalProperties": false,
+          "properties": {
+            "version": {
+              "const": "1.0",
+              "default": "1.0",
+              "title": "Version",
+              "type": "string"
+            },
+            "name": {
+              "pattern": "^[A-Za-z][A-Za-z0-9_]{0,47}$",
+              "title": "Name",
+              "type": "string"
+            },
+            "units": {
+              "const": "mm",
+              "default": "mm",
+              "title": "Units",
+              "type": "string"
+            },
+            "origin": {
+              "default": [
+                0,
+                0,
+                0
+              ],
+              "maxItems": 3,
+              "minItems": 3,
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "title": "Origin",
+              "type": "array"
+            },
+            "datums": {
+              "patternProperties": {
+                "^[A-Za-z][A-Za-z0-9_]{0,47}$": {
+                  "maxItems": 3,
+                  "minItems": 3,
+                  "prefixItems": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "number"
+                    }
+                  ],
+                  "type": "array"
+                }
+              },
+              "title": "Datums",
+              "type": "object"
+            },
+            "parameters": {
+              "maxProperties": 256,
+              "patternProperties": {
+                "^[A-Za-z][A-Za-z0-9_]{0,47}$": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "title": "Parameters",
+              "type": "object"
+            },
+            "features": {
+              "items": {
+                "$ref": "#/$defs/Feature"
+              },
+              "maxItems": 256,
+              "minItems": 1,
+              "title": "Features",
+              "type": "array"
+            },
+            "outputs": {
+              "items": {
+                "pattern": "^[A-Za-z][A-Za-z0-9_]{0,47}$",
+                "type": "string"
+              },
+              "maxItems": 128,
+              "title": "Outputs",
+              "type": "array"
+            },
+            "material": {
+              "$ref": "#/$defs/Material"
+            },
+            "checks": {
+              "items": {
+                "$ref": "#/$defs/Check"
+              },
+              "maxItems": 256,
+              "title": "Checks",
+              "type": "array"
+            },
+            "joints": {
+              "items": {
+                "$ref": "#/$defs/Joint"
+              },
+              "maxItems": 256,
+              "title": "Joints",
+              "type": "array"
+            },
+            "assumptions": {
+              "items": {
+                "type": "string"
+              },
+              "maxItems": 128,
+              "title": "Assumptions",
+              "type": "array"
+            },
+            "manufacturing": {
+              "additionalProperties": {
+                "$ref": "#/$defs/JsonValue"
+              },
+              "title": "Manufacturing",
+              "type": "object"
+            },
+            "exports": {
+              "items": {
+                "enum": [
+                  "step",
+                  "brep",
+                  "iges",
+                  "3mf",
+                  "stl",
+                  "drawing",
+                  "dxf",
+                  "viewer",
+                  "png",
+                  "fcstd"
+                ],
+                "type": "string"
+              },
+              "title": "Exports",
+              "type": "array"
+            }
+          },
+          "required": [
+            "name",
+            "features"
+          ],
+          "title": "Plan",
+          "type": "object"
+        }
+      },
+      "properties": {
+        "plan": {
+          "$ref": "#/$defs/Plan"
+        }
+      },
+      "required": [
+        "plan"
+      ],
+      "title": "validate_modeling_planArguments",
+      "type": "object"
+    }
+  },
+  {
+    "name": "execute_modeling_plan",
+    "description": "Commit the whole plan only after a valid build. Use request_id for safe retries.",
+    "inputSchema": {
+      "$defs": {
+        "Check": {
+          "additionalProperties": false,
+          "properties": {
+            "component": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Component"
+            },
+            "metric": {
+              "enum": [
+                "x",
+                "y",
+                "z",
+                "volume",
+                "area",
+                "mass",
+                "diameter",
+                "face_area",
+                "edge_length",
+                "face_distance",
+                "wall_chord"
+              ],
+              "title": "Metric",
+              "type": "string"
+            },
+            "selector": {
+              "anyOf": [
+                {
+                  "additionalProperties": {
+                    "$ref": "#/$defs/JsonValue"
+                  },
+                  "type": "object"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Selector"
+            },
+            "second": {
+              "anyOf": [
+                {
+                  "additionalProperties": {
+                    "$ref": "#/$defs/JsonValue"
+                  },
+                  "type": "object"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Second"
+            },
+            "target": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "string"
+                }
+              ],
+              "title": "Target"
+            },
+            "tolerance": {
+              "minimum": 0,
+              "title": "Tolerance",
+              "type": "number"
+            }
+          },
+          "required": [
+            "metric",
+            "target",
+            "tolerance"
+          ],
+          "title": "Check",
+          "type": "object"
+        },
+        "Feature": {
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "pattern": "^[A-Za-z][A-Za-z0-9_]{0,47}$",
+              "title": "Id",
+              "type": "string"
+            },
+            "op": {
+              "pattern": "^[A-Za-z][A-Za-z0-9_]{0,47}$",
+              "title": "Op",
+              "type": "string"
+            },
+            "inputs": {
+              "items": {
+                "pattern": "^[A-Za-z][A-Za-z0-9_]{0,47}$",
+                "type": "string"
+              },
+              "maxItems": 128,
+              "title": "Inputs",
+              "type": "array"
+            },
+            "args": {
+              "additionalProperties": {
+                "$ref": "#/$defs/JsonValue"
+              },
+              "title": "Args",
+              "type": "object"
+            }
+          },
+          "required": [
+            "id",
+            "op"
+          ],
+          "title": "Feature",
+          "type": "object"
+        },
+        "Joint": {
+          "additionalProperties": false,
+          "properties": {
+            "child": {
+              "title": "Child",
+              "type": "string"
+            },
+            "parent": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Parent"
+            },
+            "kind": {
+              "enum": [
+                "fixed",
+                "revolute",
+                "prismatic"
+              ],
+              "title": "Kind",
+              "type": "string"
+            },
+            "origin": {
+              "default": [
+                0,
+                0,
+                0
+              ],
+              "maxItems": 3,
+              "minItems": 3,
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "title": "Origin",
+              "type": "array"
+            },
+            "axis": {
+              "default": [
+                0,
+                0,
+                1
+              ],
+              "maxItems": 3,
+              "minItems": 3,
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "title": "Axis",
+              "type": "array"
+            },
+            "value": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "string"
+                }
+              ],
+              "default": 0.0,
+              "title": "Value"
+            },
+            "limits": {
+              "anyOf": [
+                {
+                  "maxItems": 2,
+                  "minItems": 2,
+                  "prefixItems": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "number"
+                    }
+                  ],
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Limits"
+            }
+          },
+          "required": [
+            "child",
+            "kind"
+          ],
+          "title": "Joint",
+          "type": "object"
+        },
+        "JsonValue": {},
+        "Material": {
+          "additionalProperties": false,
+          "properties": {
+            "name": {
+              "default": "unspecified",
+              "maxLength": 120,
+              "title": "Name",
+              "type": "string"
+            },
+            "density_kg_m3": {
+              "anyOf": [
+                {
+                  "exclusiveMinimum": 0,
+                  "maximum": 100000,
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Density Kg M3"
+            }
+          },
+          "title": "Material",
+          "type": "object"
+        },
+        "Plan": {
+          "additionalProperties": false,
+          "properties": {
+            "version": {
+              "const": "1.0",
+              "default": "1.0",
+              "title": "Version",
+              "type": "string"
+            },
+            "name": {
+              "pattern": "^[A-Za-z][A-Za-z0-9_]{0,47}$",
+              "title": "Name",
+              "type": "string"
+            },
+            "units": {
+              "const": "mm",
+              "default": "mm",
+              "title": "Units",
+              "type": "string"
+            },
+            "origin": {
+              "default": [
+                0,
+                0,
+                0
+              ],
+              "maxItems": 3,
+              "minItems": 3,
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "title": "Origin",
+              "type": "array"
+            },
+            "datums": {
+              "patternProperties": {
+                "^[A-Za-z][A-Za-z0-9_]{0,47}$": {
+                  "maxItems": 3,
+                  "minItems": 3,
+                  "prefixItems": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "number"
+                    }
+                  ],
+                  "type": "array"
+                }
+              },
+              "title": "Datums",
+              "type": "object"
+            },
+            "parameters": {
+              "maxProperties": 256,
+              "patternProperties": {
+                "^[A-Za-z][A-Za-z0-9_]{0,47}$": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "title": "Parameters",
+              "type": "object"
+            },
+            "features": {
+              "items": {
+                "$ref": "#/$defs/Feature"
+              },
+              "maxItems": 256,
+              "minItems": 1,
+              "title": "Features",
+              "type": "array"
+            },
+            "outputs": {
+              "items": {
+                "pattern": "^[A-Za-z][A-Za-z0-9_]{0,47}$",
+                "type": "string"
+              },
+              "maxItems": 128,
+              "title": "Outputs",
+              "type": "array"
+            },
+            "material": {
+              "$ref": "#/$defs/Material"
+            },
+            "checks": {
+              "items": {
+                "$ref": "#/$defs/Check"
+              },
+              "maxItems": 256,
+              "title": "Checks",
+              "type": "array"
+            },
+            "joints": {
+              "items": {
+                "$ref": "#/$defs/Joint"
+              },
+              "maxItems": 256,
+              "title": "Joints",
+              "type": "array"
+            },
+            "assumptions": {
+              "items": {
+                "type": "string"
+              },
+              "maxItems": 128,
+              "title": "Assumptions",
+              "type": "array"
+            },
+            "manufacturing": {
+              "additionalProperties": {
+                "$ref": "#/$defs/JsonValue"
+              },
+              "title": "Manufacturing",
+              "type": "object"
+            },
+            "exports": {
+              "items": {
+                "enum": [
+                  "step",
+                  "brep",
+                  "iges",
+                  "3mf",
+                  "stl",
+                  "drawing",
+                  "dxf",
+                  "viewer",
+                  "png",
+                  "fcstd"
+                ],
+                "type": "string"
+              },
+              "title": "Exports",
+              "type": "array"
+            }
+          },
+          "required": [
+            "name",
+            "features"
+          ],
+          "title": "Plan",
+          "type": "object"
+        }
+      },
+      "properties": {
+        "project": {
+          "title": "Project",
+          "type": "string"
+        },
+        "plan": {
+          "$ref": "#/$defs/Plan"
+        },
+        "request_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Request Id"
+        },
+        "expected_revision": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Expected Revision"
+        },
+        "create_only": {
+          "default": false,
+          "title": "Create Only",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "project",
+        "plan"
+      ],
+      "title": "execute_modeling_planArguments",
+      "type": "object"
+    }
+  },
+  {
+    "name": "project_history",
+    "description": "List revisions, parent links and named snapshots.",
+    "inputSchema": {
+      "properties": {
+        "project": {
+          "title": "Project",
+          "type": "string"
+        }
+      },
+      "required": [
+        "project"
+      ],
+      "title": "project_historyArguments",
+      "type": "object"
+    }
+  },
+  {
+    "name": "manage_project",
+    "description": "Open saved data, copy to name, snapshot, undo or restore by name or revision.",
+    "inputSchema": {
+      "properties": {
+        "project": {
+          "title": "Project",
+          "type": "string"
+        },
+        "operation": {
+          "enum": [
+            "open",
+            "copy",
+            "snapshot",
+            "undo",
+            "restore"
+          ],
+          "title": "Operation",
+          "type": "string"
+        },
+        "name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Name"
+        },
+        "revision": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Revision"
+        }
+      },
+      "required": [
+        "project",
+        "operation"
+      ],
+      "title": "manage_projectArguments",
+      "type": "object"
+    }
+  },
+  {
+    "name": "rebuild",
+    "description": "Edit existing parameters and rebuild, enforcing original acceptance checks.",
+    "inputSchema": {
+      "properties": {
+        "project": {
+          "title": "Project",
+          "type": "string"
+        },
+        "parameters": {
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "title": "Parameters",
+          "type": "object"
+        }
+      },
+      "required": [
+        "project",
+        "parameters"
+      ],
+      "title": "rebuildArguments",
+      "type": "object"
+    }
+  },
+  {
+    "name": "inspect_feature_tree",
+    "description": "Return ordered feature dependencies, solver state and execution times.",
+    "inputSchema": {
+      "properties": {
+        "project": {
+          "title": "Project",
+          "type": "string"
+        }
+      },
+      "required": [
+        "project"
+      ],
+      "title": "inspect_feature_treeArguments",
+      "type": "object"
+    }
+  },
+  {
+    "name": "inspect_geometry",
+    "description": "Return component properties. Optionally probe one selected face at UV for curvature and inward chord.",
+    "inputSchema": {
+      "properties": {
+        "project": {
+          "title": "Project",
+          "type": "string"
+        },
+        "component": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Component"
+        },
+        "selector": {
+          "anyOf": [
+            {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Selector"
+        },
+        "uv": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "number"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Uv"
+        }
+      },
+      "required": [
+        "project"
+      ],
+      "title": "inspect_geometryArguments",
+      "type": "object"
+    }
+  },
+  {
+    "name": "render_multiview",
+    "description": "Return front, side, top and isometric PNG images plus exact geometric properties.",
+    "inputSchema": {
+      "properties": {
+        "project": {
+          "title": "Project",
+          "type": "string"
+        },
+        "width": {
+          "default": 1200,
+          "title": "Width",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "project"
+      ],
+      "title": "render_multiviewArguments",
+      "type": "object"
+    }
+  },
+  {
+    "name": "verify_dimensions",
+    "description": "Compare measurements to the declared component and aggregate tolerances.",
+    "inputSchema": {
+      "properties": {
+        "project": {
+          "title": "Project",
+          "type": "string"
+        }
+      },
+      "required": [
+        "project"
+      ],
+      "title": "verify_dimensionsArguments",
+      "type": "object"
+    }
+  },
+  {
+    "name": "check_assembly_interference",
+    "description": "Exact common solids, overlap volumes and minimum distance between output components.",
+    "inputSchema": {
+      "properties": {
+        "project": {
+          "title": "Project",
+          "type": "string"
+        }
+      },
+      "required": [
+        "project"
+      ],
+      "title": "check_assembly_interferenceArguments",
+      "type": "object"
+    }
+  },
+  {
+    "name": "sample_motion",
+    "description": "Sample 2–60 parameter values and report component centers, forward kinematics and collisions.",
+    "inputSchema": {
+      "properties": {
+        "project": {
+          "title": "Project",
+          "type": "string"
+        },
+        "parameter": {
+          "title": "Parameter",
+          "type": "string"
+        },
+        "values": {
+          "items": {
+            "type": "number"
+          },
+          "title": "Values",
+          "type": "array"
+        }
+      },
+      "required": [
+        "project",
+        "parameter",
+        "values"
+      ],
+      "title": "sample_motionArguments",
+      "type": "object"
+    }
+  },
+  {
+    "name": "diagnose_model_failure",
+    "description": "Find the first failed feature or rejected dimensions.",
+    "inputSchema": {
+      "$defs": {
+        "Check": {
+          "additionalProperties": false,
+          "properties": {
+            "component": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Component"
+            },
+            "metric": {
+              "enum": [
+                "x",
+                "y",
+                "z",
+                "volume",
+                "area",
+                "mass",
+                "diameter",
+                "face_area",
+                "edge_length",
+                "face_distance",
+                "wall_chord"
+              ],
+              "title": "Metric",
+              "type": "string"
+            },
+            "selector": {
+              "anyOf": [
+                {
+                  "additionalProperties": {
+                    "$ref": "#/$defs/JsonValue"
+                  },
+                  "type": "object"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Selector"
+            },
+            "second": {
+              "anyOf": [
+                {
+                  "additionalProperties": {
+                    "$ref": "#/$defs/JsonValue"
+                  },
+                  "type": "object"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Second"
+            },
+            "target": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "string"
+                }
+              ],
+              "title": "Target"
+            },
+            "tolerance": {
+              "minimum": 0,
+              "title": "Tolerance",
+              "type": "number"
+            }
+          },
+          "required": [
+            "metric",
+            "target",
+            "tolerance"
+          ],
+          "title": "Check",
+          "type": "object"
+        },
+        "Feature": {
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "pattern": "^[A-Za-z][A-Za-z0-9_]{0,47}$",
+              "title": "Id",
+              "type": "string"
+            },
+            "op": {
+              "pattern": "^[A-Za-z][A-Za-z0-9_]{0,47}$",
+              "title": "Op",
+              "type": "string"
+            },
+            "inputs": {
+              "items": {
+                "pattern": "^[A-Za-z][A-Za-z0-9_]{0,47}$",
+                "type": "string"
+              },
+              "maxItems": 128,
+              "title": "Inputs",
+              "type": "array"
+            },
+            "args": {
+              "additionalProperties": {
+                "$ref": "#/$defs/JsonValue"
+              },
+              "title": "Args",
+              "type": "object"
+            }
+          },
+          "required": [
+            "id",
+            "op"
+          ],
+          "title": "Feature",
+          "type": "object"
+        },
+        "Joint": {
+          "additionalProperties": false,
+          "properties": {
+            "child": {
+              "title": "Child",
+              "type": "string"
+            },
+            "parent": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Parent"
+            },
+            "kind": {
+              "enum": [
+                "fixed",
+                "revolute",
+                "prismatic"
+              ],
+              "title": "Kind",
+              "type": "string"
+            },
+            "origin": {
+              "default": [
+                0,
+                0,
+                0
+              ],
+              "maxItems": 3,
+              "minItems": 3,
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "title": "Origin",
+              "type": "array"
+            },
+            "axis": {
+              "default": [
+                0,
+                0,
+                1
+              ],
+              "maxItems": 3,
+              "minItems": 3,
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "title": "Axis",
+              "type": "array"
+            },
+            "value": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "string"
+                }
+              ],
+              "default": 0.0,
+              "title": "Value"
+            },
+            "limits": {
+              "anyOf": [
+                {
+                  "maxItems": 2,
+                  "minItems": 2,
+                  "prefixItems": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "number"
+                    }
+                  ],
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Limits"
+            }
+          },
+          "required": [
+            "child",
+            "kind"
+          ],
+          "title": "Joint",
+          "type": "object"
+        },
+        "JsonValue": {},
+        "Material": {
+          "additionalProperties": false,
+          "properties": {
+            "name": {
+              "default": "unspecified",
+              "maxLength": 120,
+              "title": "Name",
+              "type": "string"
+            },
+            "density_kg_m3": {
+              "anyOf": [
+                {
+                  "exclusiveMinimum": 0,
+                  "maximum": 100000,
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Density Kg M3"
+            }
+          },
+          "title": "Material",
+          "type": "object"
+        },
+        "Plan": {
+          "additionalProperties": false,
+          "properties": {
+            "version": {
+              "const": "1.0",
+              "default": "1.0",
+              "title": "Version",
+              "type": "string"
+            },
+            "name": {
+              "pattern": "^[A-Za-z][A-Za-z0-9_]{0,47}$",
+              "title": "Name",
+              "type": "string"
+            },
+            "units": {
+              "const": "mm",
+              "default": "mm",
+              "title": "Units",
+              "type": "string"
+            },
+            "origin": {
+              "default": [
+                0,
+                0,
+                0
+              ],
+              "maxItems": 3,
+              "minItems": 3,
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "title": "Origin",
+              "type": "array"
+            },
+            "datums": {
+              "patternProperties": {
+                "^[A-Za-z][A-Za-z0-9_]{0,47}$": {
+                  "maxItems": 3,
+                  "minItems": 3,
+                  "prefixItems": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "number"
+                    }
+                  ],
+                  "type": "array"
+                }
+              },
+              "title": "Datums",
+              "type": "object"
+            },
+            "parameters": {
+              "maxProperties": 256,
+              "patternProperties": {
+                "^[A-Za-z][A-Za-z0-9_]{0,47}$": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "title": "Parameters",
+              "type": "object"
+            },
+            "features": {
+              "items": {
+                "$ref": "#/$defs/Feature"
+              },
+              "maxItems": 256,
+              "minItems": 1,
+              "title": "Features",
+              "type": "array"
+            },
+            "outputs": {
+              "items": {
+                "pattern": "^[A-Za-z][A-Za-z0-9_]{0,47}$",
+                "type": "string"
+              },
+              "maxItems": 128,
+              "title": "Outputs",
+              "type": "array"
+            },
+            "material": {
+              "$ref": "#/$defs/Material"
+            },
+            "checks": {
+              "items": {
+                "$ref": "#/$defs/Check"
+              },
+              "maxItems": 256,
+              "title": "Checks",
+              "type": "array"
+            },
+            "joints": {
+              "items": {
+                "$ref": "#/$defs/Joint"
+              },
+              "maxItems": 256,
+              "title": "Joints",
+              "type": "array"
+            },
+            "assumptions": {
+              "items": {
+                "type": "string"
+              },
+              "maxItems": 128,
+              "title": "Assumptions",
+              "type": "array"
+            },
+            "manufacturing": {
+              "additionalProperties": {
+                "$ref": "#/$defs/JsonValue"
+              },
+              "title": "Manufacturing",
+              "type": "object"
+            },
+            "exports": {
+              "items": {
+                "enum": [
+                  "step",
+                  "brep",
+                  "iges",
+                  "3mf",
+                  "stl",
+                  "drawing",
+                  "dxf",
+                  "viewer",
+                  "png",
+                  "fcstd"
+                ],
+                "type": "string"
+              },
+              "title": "Exports",
+              "type": "array"
+            }
+          },
+          "required": [
+            "name",
+            "features"
+          ],
+          "title": "Plan",
+          "type": "object"
+        }
+      },
+      "properties": {
+        "plan": {
+          "$ref": "#/$defs/Plan"
+        }
+      },
+      "required": [
+        "plan"
+      ],
+      "title": "diagnose_model_failureArguments",
+      "type": "object"
+    }
+  },
+  {
+    "name": "repair_model",
+    "description": "Propose and revalidate a smaller literal fillet or chamfer. Does not edit a saved project.",
+    "inputSchema": {
+      "$defs": {
+        "Check": {
+          "additionalProperties": false,
+          "properties": {
+            "component": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Component"
+            },
+            "metric": {
+              "enum": [
+                "x",
+                "y",
+                "z",
+                "volume",
+                "area",
+                "mass",
+                "diameter",
+                "face_area",
+                "edge_length",
+                "face_distance",
+                "wall_chord"
+              ],
+              "title": "Metric",
+              "type": "string"
+            },
+            "selector": {
+              "anyOf": [
+                {
+                  "additionalProperties": {
+                    "$ref": "#/$defs/JsonValue"
+                  },
+                  "type": "object"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Selector"
+            },
+            "second": {
+              "anyOf": [
+                {
+                  "additionalProperties": {
+                    "$ref": "#/$defs/JsonValue"
+                  },
+                  "type": "object"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Second"
+            },
+            "target": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "string"
+                }
+              ],
+              "title": "Target"
+            },
+            "tolerance": {
+              "minimum": 0,
+              "title": "Tolerance",
+              "type": "number"
+            }
+          },
+          "required": [
+            "metric",
+            "target",
+            "tolerance"
+          ],
+          "title": "Check",
+          "type": "object"
+        },
+        "Feature": {
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "pattern": "^[A-Za-z][A-Za-z0-9_]{0,47}$",
+              "title": "Id",
+              "type": "string"
+            },
+            "op": {
+              "pattern": "^[A-Za-z][A-Za-z0-9_]{0,47}$",
+              "title": "Op",
+              "type": "string"
+            },
+            "inputs": {
+              "items": {
+                "pattern": "^[A-Za-z][A-Za-z0-9_]{0,47}$",
+                "type": "string"
+              },
+              "maxItems": 128,
+              "title": "Inputs",
+              "type": "array"
+            },
+            "args": {
+              "additionalProperties": {
+                "$ref": "#/$defs/JsonValue"
+              },
+              "title": "Args",
+              "type": "object"
+            }
+          },
+          "required": [
+            "id",
+            "op"
+          ],
+          "title": "Feature",
+          "type": "object"
+        },
+        "Joint": {
+          "additionalProperties": false,
+          "properties": {
+            "child": {
+              "title": "Child",
+              "type": "string"
+            },
+            "parent": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Parent"
+            },
+            "kind": {
+              "enum": [
+                "fixed",
+                "revolute",
+                "prismatic"
+              ],
+              "title": "Kind",
+              "type": "string"
+            },
+            "origin": {
+              "default": [
+                0,
+                0,
+                0
+              ],
+              "maxItems": 3,
+              "minItems": 3,
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "title": "Origin",
+              "type": "array"
+            },
+            "axis": {
+              "default": [
+                0,
+                0,
+                1
+              ],
+              "maxItems": 3,
+              "minItems": 3,
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "title": "Axis",
+              "type": "array"
+            },
+            "value": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "string"
+                }
+              ],
+              "default": 0.0,
+              "title": "Value"
+            },
+            "limits": {
+              "anyOf": [
+                {
+                  "maxItems": 2,
+                  "minItems": 2,
+                  "prefixItems": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "number"
+                    }
+                  ],
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Limits"
+            }
+          },
+          "required": [
+            "child",
+            "kind"
+          ],
+          "title": "Joint",
+          "type": "object"
+        },
+        "JsonValue": {},
+        "Material": {
+          "additionalProperties": false,
+          "properties": {
+            "name": {
+              "default": "unspecified",
+              "maxLength": 120,
+              "title": "Name",
+              "type": "string"
+            },
+            "density_kg_m3": {
+              "anyOf": [
+                {
+                  "exclusiveMinimum": 0,
+                  "maximum": 100000,
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Density Kg M3"
+            }
+          },
+          "title": "Material",
+          "type": "object"
+        },
+        "Plan": {
+          "additionalProperties": false,
+          "properties": {
+            "version": {
+              "const": "1.0",
+              "default": "1.0",
+              "title": "Version",
+              "type": "string"
+            },
+            "name": {
+              "pattern": "^[A-Za-z][A-Za-z0-9_]{0,47}$",
+              "title": "Name",
+              "type": "string"
+            },
+            "units": {
+              "const": "mm",
+              "default": "mm",
+              "title": "Units",
+              "type": "string"
+            },
+            "origin": {
+              "default": [
+                0,
+                0,
+                0
+              ],
+              "maxItems": 3,
+              "minItems": 3,
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "title": "Origin",
+              "type": "array"
+            },
+            "datums": {
+              "patternProperties": {
+                "^[A-Za-z][A-Za-z0-9_]{0,47}$": {
+                  "maxItems": 3,
+                  "minItems": 3,
+                  "prefixItems": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "number"
+                    }
+                  ],
+                  "type": "array"
+                }
+              },
+              "title": "Datums",
+              "type": "object"
+            },
+            "parameters": {
+              "maxProperties": 256,
+              "patternProperties": {
+                "^[A-Za-z][A-Za-z0-9_]{0,47}$": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "title": "Parameters",
+              "type": "object"
+            },
+            "features": {
+              "items": {
+                "$ref": "#/$defs/Feature"
+              },
+              "maxItems": 256,
+              "minItems": 1,
+              "title": "Features",
+              "type": "array"
+            },
+            "outputs": {
+              "items": {
+                "pattern": "^[A-Za-z][A-Za-z0-9_]{0,47}$",
+                "type": "string"
+              },
+              "maxItems": 128,
+              "title": "Outputs",
+              "type": "array"
+            },
+            "material": {
+              "$ref": "#/$defs/Material"
+            },
+            "checks": {
+              "items": {
+                "$ref": "#/$defs/Check"
+              },
+              "maxItems": 256,
+              "title": "Checks",
+              "type": "array"
+            },
+            "joints": {
+              "items": {
+                "$ref": "#/$defs/Joint"
+              },
+              "maxItems": 256,
+              "title": "Joints",
+              "type": "array"
+            },
+            "assumptions": {
+              "items": {
+                "type": "string"
+              },
+              "maxItems": 128,
+              "title": "Assumptions",
+              "type": "array"
+            },
+            "manufacturing": {
+              "additionalProperties": {
+                "$ref": "#/$defs/JsonValue"
+              },
+              "title": "Manufacturing",
+              "type": "object"
+            },
+            "exports": {
+              "items": {
+                "enum": [
+                  "step",
+                  "brep",
+                  "iges",
+                  "3mf",
+                  "stl",
+                  "drawing",
+                  "dxf",
+                  "viewer",
+                  "png",
+                  "fcstd"
+                ],
+                "type": "string"
+              },
+              "title": "Exports",
+              "type": "array"
+            }
+          },
+          "required": [
+            "name",
+            "features"
+          ],
+          "title": "Plan",
+          "type": "object"
+        }
+      },
+      "properties": {
+        "plan": {
+          "$ref": "#/$defs/Plan"
+        }
+      },
+      "required": [
+        "plan"
+      ],
+      "title": "repair_modelArguments",
+      "type": "object"
+    }
+  },
+  {
+    "name": "compare_models",
+    "description": "Compare dimensions, mass, area, volume and topology counts, second minus first.",
+    "inputSchema": {
+      "properties": {
+        "project": {
+          "title": "Project",
+          "type": "string"
+        },
+        "other": {
+          "title": "Other",
+          "type": "string"
+        },
+        "revision": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Revision"
+        },
+        "other_revision": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Other Revision"
+        }
+      },
+      "required": [
+        "project",
+        "other"
+      ],
+      "title": "compare_modelsArguments",
+      "type": "object"
+    }
+  },
+  {
+    "name": "export_manufacturing_package",
+    "description": "Write a self-contained local package. Supply a previous revision for the viewer overlay.",
+    "inputSchema": {
+      "properties": {
+        "project": {
+          "title": "Project",
+          "type": "string"
+        },
+        "formats": {
+          "anyOf": [
+            {
+              "items": {
+                "enum": [
+                  "step",
+                  "brep",
+                  "iges",
+                  "3mf",
+                  "stl",
+                  "drawing",
+                  "dxf",
+                  "viewer",
+                  "png",
+                  "fcstd"
+                ],
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Formats"
+        },
+        "previous": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Previous"
+        }
+      },
+      "required": [
+        "project"
+      ],
+      "title": "export_manufacturing_packageArguments",
+      "type": "object"
+    }
+  },
+  {
+    "name": "solidworks_bridge",
+    "description": "Invoke the preconfigured authenticated Windows bridge. Query capabilities for request schemas.",
+    "inputSchema": {
+      "properties": {
+        "action": {
+          "enum": [
+            "capabilities",
+            "open",
+            "submit",
+            "status",
+            "cancel",
+            "download",
+            "close"
+          ],
+          "title": "Action",
+          "type": "string"
+        },
+        "data": {
+          "anyOf": [
+            {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Data"
+        }
+      },
+      "required": [
+        "action"
+      ],
+      "title": "solidworks_bridgeArguments",
+      "type": "object"
+    }
+  }
+]

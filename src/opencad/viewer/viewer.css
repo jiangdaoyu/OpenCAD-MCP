@@ -1,0 +1,89 @@
+:root {
+  color-scheme: light;
+  font: 14px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: #1c354d;
+  --accent: #126250;
+  --line: #dbe3eb;
+  --soft: #ebf0f5;
+  --dark: #152d40;
+  --faint: #627488;
+  --shadow: 0 2px 5px #112a3a0b, 0 5px 18px #112a3a09;
+}
+* { box-sizing: border-box }
+[hidden] { display: none !important }
+body { margin: 0; display: grid; grid-template-rows: 54px 1fr 32px; height: 100vh; height: 100dvh }
+header, footer, .strip, nav, label, .part, .tools, .bottom { display: flex; align-items: center }
+header { background: var(--dark); color: white; padding: 0 18px; gap: 12px }
+header svg { color: #60e7ca }
+header strong { font-size: 17px; letter-spacing: -.45px }
+.quiet { font-size: 10px; font-weight: 600; letter-spacing: .12em; color: #c0cfdd }
+h1 { font-size: 14px; font-weight: 500; margin: 0 auto 0 5px; padding-left: 18px; border-left: 1px solid #537086 }
+h1, .part button, .feature summary { overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+button { color: inherit; border: 0; background: transparent; border-radius: 5px; font: inherit; font-size: 13px;
+  font-weight: 500; padding: 6px 10px; cursor: pointer }
+button:hover, .feature summary:hover { background: var(--soft) }
+button[aria-pressed=true], button[aria-pressed=true]:hover { background: #d9f2ea; color: var(--accent) }
+#save { background: #cef7e7; color: var(--dark); font-weight: 600; white-space: nowrap }
+#save:hover { background: white }
+#drawer { display: none; background: #305269 }
+main { display: grid; grid-template-columns: clamp(226px,21vw,300px) 1fr; min-height: 0; position: relative }
+aside { min-height: 0; overflow: auto; border-right: 1px solid var(--line); background: white; z-index: 2 }
+.summary, aside>details { padding: 16px; border-bottom: 1px solid var(--line) }
+h2, summary { font-weight: 600; font-size: 13px; margin: 0 }
+summary { cursor: pointer; user-select: none }
+small { float: right; font-size: 12px; color: var(--faint); font-weight: 400 }
+#size, dl, .feature p, #readout, #scale { font: 12px/1.6 ui-monospace, SFMono-Regular, Consolas, monospace }
+#size { display: flex; flex-wrap: wrap; gap: 4px 12px; padding-top: 8px }
+#size b { margin-right: 4px }
+#tree, #features, #clashes { margin-top: 8px }
+.part { gap: 6px }
+input { accent-color: var(--accent); cursor: pointer }
+.part input { margin: 0; width: 15px; height: 15px; flex-shrink: 0 }
+.part i { width: 10px; height: 10px; border-radius: 3px; flex-shrink: 0 }
+.part button { text-align: left; flex: 1; padding: 5px 7px }
+#show { margin-top: 6px; color: var(--accent); padding: 3px 0 }
+.feature summary { display: block; font-weight: 400; padding: 4px 6px; border-left: 1px solid var(--line) }
+.feature summary:before { content: "↳ "; color: var(--faint) }
+.feature p { margin: 0 0 6px 6px; color: var(--faint); white-space: pre-wrap; overflow-wrap: anywhere }
+dl { display: grid; grid-template-columns: 1fr minmax(0,auto); margin-bottom: 0; gap: 7px; overflow-wrap: anywhere }
+dt { color: var(--faint) }
+dd { text-align: right; margin: 0 }
+#clashes button { color: #a73321; text-align: left; overflow-wrap: anywhere }
+#work { position: relative; overflow: hidden; background: radial-gradient(circle at center, #fff, #ebf0f5) }
+#viewport { position: absolute; inset: 0 }
+#viewport canvas { display: block; width: 100%; height: 100%; touch-action: none }
+.tools, .bottom { position: absolute; left: 16px; right: 16px; gap: 8px; flex-wrap: wrap; pointer-events: none }
+.tools { top: 16px; justify-content: center }
+.bottom { bottom: 16px; align-items: end; justify-content: space-between }
+nav, .strip { justify-content: center; padding: 4px; gap: 2px; background: white; border: 1px solid var(--line);
+  border-radius: 9px; box-shadow: var(--shadow); pointer-events: auto; flex-wrap: wrap }
+label { font-size: 12px; font-weight: 500; color: var(--faint); padding-left: 8px; gap: 4px }
+.switch { display: flex; align-items: center; gap: 1px; padding-right: 4px; margin-right: 2px; border-right: 1px solid var(--line) }
+.switch span { padding: 0 6px; color: var(--faint); font-size: 12px }
+.switch button { padding: 6px 8px }
+input[type=range] { width: clamp(68px, 8vw, 126px) }
+#triad { width: 80px; height: 80px }
+#readout { position: absolute; left: 16px; bottom: 68px; padding: 8px 12px; background: #152d40f5;
+  color: white; max-width: calc(100% - 32px); overflow-wrap: anywhere; border-radius: 7px; pointer-events: none }
+#readout:empty { display: none }
+footer { justify-content: space-between; gap: 8px; padding: 0 16px; font-size: 12px; border-top: 1px solid var(--line); color: var(--faint) }
+#failure, noscript { position: absolute; top: 42%; left: 10%; right: 10%; text-align: center; background: white; padding: 1rem; color: #ae321c; z-index: 2 }
+@media (max-width: 820px) {
+  #drawer { display: block }
+  main { grid-template-columns: 1fr }
+  aside { display: none; position: absolute; inset: 0 auto 0 0; width: min(80%, 320px); box-shadow: var(--shadow) }
+  aside.visible { display: block }
+  footer span:nth-child(2), .quiet { display: none }
+  header { gap: 7px; padding: 0 10px }
+  h1 { padding-left: 8px }
+}
+@media (max-width: 560px) {
+  .tools, .bottom { left: 6px; right: 6px }
+  #triad, header strong { display: none }
+  .bottom { bottom: 8px }
+  .tools { top: 8px }
+  button { padding: 6px 8px }
+  #readout { bottom: 92px }
+}
+#tree details { margin-left: 4px; padding-left: 8px; border-left: 1px solid var(--line) }
+#tree summary { padding: 4px 0; overflow-wrap: anywhere }

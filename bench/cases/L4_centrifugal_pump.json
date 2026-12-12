@@ -1,0 +1,65 @@
+{
+  "requirement": "Open impeller, curved vanes, annular collector and tangential discharge.",
+  "level": 4,
+  "plan": {
+    "version": "1.0",
+    "name": "centrifugal_pump",
+    "units": "mm",
+    "origin": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "datums": {},
+    "parameters": {
+      "radius": 45.0,
+      "blades": 7.0,
+      "angle": 0.0
+    },
+    "features": [
+      {
+        "id": "unit",
+        "op": "mechanical",
+        "inputs": [],
+        "args": {
+          "kind": "centrifugal_pump",
+          "params": {
+            "radius": "=radius",
+            "blades": "=blades",
+            "angle": "=angle"
+          }
+        }
+      }
+    ],
+    "outputs": [],
+    "material": {
+      "name": "unspecified",
+      "density_kg_m3": null
+    },
+    "checks": [
+      {
+        "component": "unit.cover",
+        "metric": "x",
+        "selector": null,
+        "second": null,
+        "target": 128.7,
+        "tolerance": 0.05
+      }
+    ],
+    "joints": [],
+    "assumptions": [
+      "Reference geometry for regression only. No material or load rating specified.",
+      "simplified"
+    ],
+    "manufacturing": {},
+    "exports": [
+      "step",
+      "brep",
+      "png"
+    ]
+  },
+  "change": {
+    "angle": 20
+  },
+  "max_exchange_volume_error": 0.0001
+}

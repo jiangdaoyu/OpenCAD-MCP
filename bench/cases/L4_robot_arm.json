@@ -1,0 +1,75 @@
+{
+  "requirement": "Six-axis serial arm with shoulder, elbow, roll-pitch-roll wrist and tool flange.",
+  "level": 4,
+  "plan": {
+    "version": "1.0",
+    "name": "robot_arm",
+    "units": "mm",
+    "origin": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "datums": {},
+    "parameters": {
+      "upper": 140.0,
+      "forearm": 120.0,
+      "j1": 15.0,
+      "j2": 25.0,
+      "j3": 45.0,
+      "j4": 15.0,
+      "j5": 20.0,
+      "j6": 10.0
+    },
+    "features": [
+      {
+        "id": "unit",
+        "op": "mechanical",
+        "inputs": [],
+        "args": {
+          "kind": "robot_arm",
+          "params": {
+            "upper": "=upper",
+            "forearm": "=forearm",
+            "j1": "=j1",
+            "j2": "=j2",
+            "j3": "=j3",
+            "j4": "=j4",
+            "j5": "=j5",
+            "j6": "=j6"
+          }
+        }
+      }
+    ],
+    "outputs": [],
+    "material": {
+      "name": "unspecified",
+      "density_kg_m3": null
+    },
+    "checks": [
+      {
+        "component": "unit.base",
+        "metric": "x",
+        "selector": null,
+        "second": null,
+        "target": 108.0,
+        "tolerance": 0.05
+      }
+    ],
+    "joints": [],
+    "assumptions": [
+      "Reference geometry for regression only. No material or load rating specified.",
+      "simplified"
+    ],
+    "manufacturing": {},
+    "exports": [
+      "step",
+      "brep",
+      "png"
+    ]
+  },
+  "change": {
+    "j1": 25
+  },
+  "max_exchange_volume_error": 1e-05
+}

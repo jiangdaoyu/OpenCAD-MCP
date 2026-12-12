@@ -1,0 +1,71 @@
+{
+  "requirement": "Single reduction, fixed internal ring, sun input, pinned carrier output.",
+  "level": 3,
+  "plan": {
+    "version": "1.0",
+    "name": "planetary",
+    "units": "mm",
+    "origin": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "datums": {},
+    "parameters": {
+      "module": 1.5,
+      "sun": 18.0,
+      "planet": 18.0,
+      "planets": 3.0,
+      "width": 10.0,
+      "angle": 0.0
+    },
+    "features": [
+      {
+        "id": "unit",
+        "op": "mechanical",
+        "inputs": [],
+        "args": {
+          "kind": "planetary",
+          "params": {
+            "module": "=module",
+            "sun": "=sun",
+            "planet": "=planet",
+            "planets": "=planets",
+            "width": "=width",
+            "angle": "=angle"
+          }
+        }
+      }
+    ],
+    "outputs": [],
+    "material": {
+      "name": "unspecified",
+      "density_kg_m3": null
+    },
+    "checks": [
+      {
+        "component": "unit.ring",
+        "metric": "z",
+        "selector": null,
+        "second": null,
+        "target": 10.0,
+        "tolerance": 0.01
+      }
+    ],
+    "joints": [],
+    "assumptions": [
+      "Reference geometry for regression only. No material or load rating specified.",
+      "geometric"
+    ],
+    "manufacturing": {},
+    "exports": [
+      "step",
+      "brep",
+      "png"
+    ]
+  },
+  "change": {
+    "angle": 42
+  },
+  "max_exchange_volume_error": 1e-05
+}

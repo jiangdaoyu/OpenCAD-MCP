@@ -1,0 +1,140 @@
+{
+  "version": [
+    "26",
+    "3",
+    "0"
+  ],
+  "shapes": {
+    "L1_flange": {
+      "valid": true,
+      "solids": 1,
+      "volume_mm3": 44045.12900333071,
+      "expected_solids": 1,
+      "expected_volume_mm3": 44045.12900332888,
+      "volume_relative_error": 4.146350351299942e-14,
+      "limit": 1e-05,
+      "passed": true
+    },
+    "L2_ball_bearing": {
+      "valid": true,
+      "solids": 11,
+      "volume_mm3": 7260.808436785077,
+      "expected_solids": 11,
+      "expected_volume_mm3": 7260.8084367875545,
+      "volume_relative_error": 3.412104298299841e-13,
+      "limit": 1e-05,
+      "passed": true
+    },
+    "L2_bolt": {
+      "valid": true,
+      "solids": 1,
+      "volume_mm3": 1558.98629451949,
+      "expected_solids": 1,
+      "expected_volume_mm3": 1558.9846039220947,
+      "volume_relative_error": 1.0844221238801528e-06,
+      "limit": 0.0001,
+      "passed": true
+    },
+    "L2_helical_gear": {
+      "valid": true,
+      "solids": 1,
+      "volume_mm3": 16569.595794680725,
+      "expected_solids": 1,
+      "expected_volume_mm3": 16569.5977589636,
+      "volume_relative_error": 1.1854740847596108e-07,
+      "limit": 0.0001,
+      "passed": true
+    },
+    "L2_motor_housing": {
+      "valid": true,
+      "solids": 1,
+      "volume_mm3": 148247.60566138523,
+      "expected_solids": 1,
+      "expected_volume_mm3": 148247.60566138514,
+      "volume_relative_error": 5.889571772891277e-16,
+      "limit": 1e-05,
+      "passed": true
+    },
+    "L2_spur_gear": {
+      "valid": true,
+      "solids": 1,
+      "volume_mm3": 16569.62150565505,
+      "expected_solids": 1,
+      "expected_volume_mm3": 16569.611857665648,
+      "volume_relative_error": 5.822700908586619e-07,
+      "limit": 1e-05,
+      "passed": true
+    },
+    "L3_planetary": {
+      "valid": true,
+      "solids": 9,
+      "volume_mm3": 46461.99132485897,
+      "expected_solids": 9,
+      "expected_volume_mm3": 46461.97789497545,
+      "volume_relative_error": 2.8905105064381165e-07,
+      "limit": 1e-05,
+      "passed": true
+    },
+    "L3_sheet_enclosure": {
+      "valid": true,
+      "solids": 2,
+      "volume_mm3": 47232.20447768345,
+      "expected_solids": 2,
+      "expected_volume_mm3": 47232.20447768275,
+      "volume_relative_error": 1.4788467713626342e-14,
+      "limit": 1e-05,
+      "passed": true
+    },
+    "L3_slider_crank": {
+      "valid": true,
+      "solids": 5,
+      "volume_mm3": 23522.486462161905,
+      "expected_solids": 5,
+      "expected_volume_mm3": 23522.472014181694,
+      "volume_relative_error": 6.142203167424618e-07,
+      "limit": 1e-05,
+      "passed": true
+    },
+    "L4_centrifugal_pump": {
+      "valid": true,
+      "solids": 4,
+      "volume_mm3": 248111.81841664427,
+      "expected_solids": 4,
+      "expected_volume_mm3": 248117.92528938732,
+      "volume_relative_error": 2.461278336069915e-05,
+      "limit": 0.0001,
+      "passed": true
+    },
+    "L4_robot_arm": {
+      "valid": true,
+      "solids": 10,
+      "volume_mm3": 404803.0299962962,
+      "expected_solids": 10,
+      "expected_volume_mm3": 404803.0890962355,
+      "volume_relative_error": 1.4599675964550568e-07,
+      "limit": 1e-05,
+      "passed": true
+    },
+    "L4_robot_leg": {
+      "valid": true,
+      "solids": 8,
+      "volume_mm3": 129085.62218671176,
+      "expected_solids": 8,
+      "expected_volume_mm3": 129085.62218670631,
+      "volume_relative_error": 4.21612895628099e-14,
+      "limit": 1e-05,
+      "passed": true
+    },
+    "L5_engine": {
+      "valid": true,
+      "solids": 31,
+      "volume_mm3": 324498.7533703109,
+      "expected_solids": 31,
+      "expected_volume_mm3": 324498.693795875,
+      "volume_relative_error": 1.8358913922151742e-07,
+      "limit": 1e-05,
+      "passed": true
+    }
+  },
+  "passed": true
+}

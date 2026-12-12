@@ -1,0 +1,67 @@
+{
+  "requirement": "Single row bearing with toroidal races and free balls. No cage or seals.",
+  "level": 2,
+  "plan": {
+    "version": "1.0",
+    "name": "ball_bearing",
+    "units": "mm",
+    "origin": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "datums": {},
+    "parameters": {
+      "outer": 40.0,
+      "bore": 20.0,
+      "width": 12.0,
+      "balls": 9.0
+    },
+    "features": [
+      {
+        "id": "unit",
+        "op": "mechanical",
+        "inputs": [],
+        "args": {
+          "kind": "ball_bearing",
+          "params": {
+            "outer": "=outer",
+            "bore": "=bore",
+            "width": "=width",
+            "balls": "=balls"
+          }
+        }
+      }
+    ],
+    "outputs": [],
+    "material": {
+      "name": "unspecified",
+      "density_kg_m3": null
+    },
+    "checks": [
+      {
+        "component": "unit.outer_race",
+        "metric": "x",
+        "selector": null,
+        "second": null,
+        "target": 40.0,
+        "tolerance": 0.01
+      }
+    ],
+    "joints": [],
+    "assumptions": [
+      "Reference geometry for regression only. No material or load rating specified.",
+      "simplified"
+    ],
+    "manufacturing": {},
+    "exports": [
+      "step",
+      "brep",
+      "png"
+    ]
+  },
+  "change": {
+    "width": 13
+  },
+  "max_exchange_volume_error": 1e-05
+}

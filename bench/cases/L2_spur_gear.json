@@ -1,0 +1,71 @@
+{
+  "requirement": "Involute spur gear. Transverse module, backlash per tooth, radial roots.",
+  "level": 2,
+  "plan": {
+    "version": "1.0",
+    "name": "spur_gear",
+    "units": "mm",
+    "origin": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "datums": {},
+    "parameters": {
+      "module": 2.0,
+      "teeth": 24.0,
+      "width": 10.0,
+      "bore": 12.0,
+      "pressure": 20.0,
+      "backlash": 0.05
+    },
+    "features": [
+      {
+        "id": "unit",
+        "op": "mechanical",
+        "inputs": [],
+        "args": {
+          "kind": "spur_gear",
+          "params": {
+            "module": "=module",
+            "teeth": "=teeth",
+            "width": "=width",
+            "bore": "=bore",
+            "pressure": "=pressure",
+            "backlash": "=backlash"
+          }
+        }
+      }
+    ],
+    "outputs": [],
+    "material": {
+      "name": "unspecified",
+      "density_kg_m3": null
+    },
+    "checks": [
+      {
+        "component": "unit.body",
+        "metric": "z",
+        "selector": null,
+        "second": null,
+        "target": 10.0,
+        "tolerance": 0.005
+      }
+    ],
+    "joints": [],
+    "assumptions": [
+      "Reference geometry for regression only. No material or load rating specified.",
+      "geometric"
+    ],
+    "manufacturing": {},
+    "exports": [
+      "step",
+      "brep",
+      "png"
+    ]
+  },
+  "change": {
+    "width": 11
+  },
+  "max_exchange_volume_error": 1e-05
+}

@@ -1,0 +1,67 @@
+{
+  "requirement": "Air-cooled motor sleeve with radial fins and eight through mounting holes.",
+  "level": 2,
+  "plan": {
+    "version": "1.0",
+    "name": "motor_housing",
+    "units": "mm",
+    "origin": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "datums": {},
+    "parameters": {
+      "bore": 64.0,
+      "length": 88.0,
+      "wall": 5.0,
+      "fins": 16.0
+    },
+    "features": [
+      {
+        "id": "unit",
+        "op": "mechanical",
+        "inputs": [],
+        "args": {
+          "kind": "motor_housing",
+          "params": {
+            "bore": "=bore",
+            "length": "=length",
+            "wall": "=wall",
+            "fins": "=fins"
+          }
+        }
+      }
+    ],
+    "outputs": [],
+    "material": {
+      "name": "unspecified",
+      "density_kg_m3": null
+    },
+    "checks": [
+      {
+        "component": "unit.body",
+        "metric": "z",
+        "selector": null,
+        "second": null,
+        "target": 88.0,
+        "tolerance": 0.03
+      }
+    ],
+    "joints": [],
+    "assumptions": [
+      "Reference geometry for regression only. No material or load rating specified.",
+      "geometric"
+    ],
+    "manufacturing": {},
+    "exports": [
+      "step",
+      "brep",
+      "png"
+    ]
+  },
+  "change": {
+    "length": 90
+  },
+  "max_exchange_volume_error": 1e-05
+}

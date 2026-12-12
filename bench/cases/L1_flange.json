@@ -1,0 +1,71 @@
+{
+  "requirement": "Flat drilled flange with a through bore and bolt circle.",
+  "level": 1,
+  "plan": {
+    "version": "1.0",
+    "name": "flange",
+    "units": "mm",
+    "origin": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "datums": {},
+    "parameters": {
+      "outer": 80.0,
+      "bore": 24.0,
+      "width": 10.0,
+      "pcd": 58.0,
+      "holes": 6.0,
+      "hole": 6.0
+    },
+    "features": [
+      {
+        "id": "unit",
+        "op": "mechanical",
+        "inputs": [],
+        "args": {
+          "kind": "flange",
+          "params": {
+            "outer": "=outer",
+            "bore": "=bore",
+            "width": "=width",
+            "pcd": "=pcd",
+            "holes": "=holes",
+            "hole": "=hole"
+          }
+        }
+      }
+    ],
+    "outputs": [],
+    "material": {
+      "name": "unspecified",
+      "density_kg_m3": null
+    },
+    "checks": [
+      {
+        "component": "unit.body",
+        "metric": "x",
+        "selector": null,
+        "second": null,
+        "target": 80.0,
+        "tolerance": 0.02
+      }
+    ],
+    "joints": [],
+    "assumptions": [
+      "Reference geometry for regression only. No material or load rating specified.",
+      "geometric"
+    ],
+    "manufacturing": {},
+    "exports": [
+      "step",
+      "brep",
+      "png"
+    ]
+  },
+  "change": {
+    "width": 11
+  },
+  "max_exchange_volume_error": 1e-05
+}

@@ -1,0 +1,428 @@
+{
+  "$defs": {
+    "Check": {
+      "additionalProperties": false,
+      "properties": {
+        "component": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Component"
+        },
+        "metric": {
+          "enum": [
+            "x",
+            "y",
+            "z",
+            "volume",
+            "area",
+            "mass",
+            "diameter",
+            "face_area",
+            "edge_length",
+            "face_distance",
+            "wall_chord"
+          ],
+          "title": "Metric",
+          "type": "string"
+        },
+        "selector": {
+          "anyOf": [
+            {
+              "additionalProperties": {
+                "$ref": "#/$defs/JsonValue"
+              },
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Selector"
+        },
+        "second": {
+          "anyOf": [
+            {
+              "additionalProperties": {
+                "$ref": "#/$defs/JsonValue"
+              },
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Second"
+        },
+        "target": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "title": "Target"
+        },
+        "tolerance": {
+          "minimum": 0,
+          "title": "Tolerance",
+          "type": "number"
+        }
+      },
+      "required": [
+        "metric",
+        "target",
+        "tolerance"
+      ],
+      "title": "Check",
+      "type": "object"
+    },
+    "Feature": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_]{0,47}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "op": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_]{0,47}$",
+          "title": "Op",
+          "type": "string"
+        },
+        "inputs": {
+          "items": {
+            "pattern": "^[A-Za-z][A-Za-z0-9_]{0,47}$",
+            "type": "string"
+          },
+          "maxItems": 128,
+          "title": "Inputs",
+          "type": "array"
+        },
+        "args": {
+          "additionalProperties": {
+            "$ref": "#/$defs/JsonValue"
+          },
+          "title": "Args",
+          "type": "object"
+        }
+      },
+      "required": [
+        "id",
+        "op"
+      ],
+      "title": "Feature",
+      "type": "object"
+    },
+    "Joint": {
+      "additionalProperties": false,
+      "properties": {
+        "child": {
+          "title": "Child",
+          "type": "string"
+        },
+        "parent": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Parent"
+        },
+        "kind": {
+          "enum": [
+            "fixed",
+            "revolute",
+            "prismatic"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "origin": {
+          "default": [
+            0,
+            0,
+            0
+          ],
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Origin",
+          "type": "array"
+        },
+        "axis": {
+          "default": [
+            0,
+            0,
+            1
+          ],
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Axis",
+          "type": "array"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "default": 0.0,
+          "title": "Value"
+        },
+        "limits": {
+          "anyOf": [
+            {
+              "maxItems": 2,
+              "minItems": 2,
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Limits"
+        }
+      },
+      "required": [
+        "child",
+        "kind"
+      ],
+      "title": "Joint",
+      "type": "object"
+    },
+    "JsonValue": {},
+    "Material": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "default": "unspecified",
+          "maxLength": 120,
+          "title": "Name",
+          "type": "string"
+        },
+        "density_kg_m3": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "maximum": 100000,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Density Kg M3"
+        }
+      },
+      "title": "Material",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "version": {
+      "const": "1.0",
+      "default": "1.0",
+      "title": "Version",
+      "type": "string"
+    },
+    "name": {
+      "pattern": "^[A-Za-z][A-Za-z0-9_]{0,47}$",
+      "title": "Name",
+      "type": "string"
+    },
+    "units": {
+      "const": "mm",
+      "default": "mm",
+      "title": "Units",
+      "type": "string"
+    },
+    "origin": {
+      "default": [
+        0,
+        0,
+        0
+      ],
+      "maxItems": 3,
+      "minItems": 3,
+      "prefixItems": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "number"
+        },
+        {
+          "type": "number"
+        }
+      ],
+      "title": "Origin",
+      "type": "array"
+    },
+    "datums": {
+      "patternProperties": {
+        "^[A-Za-z][A-Za-z0-9_]{0,47}$": {
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "type": "array"
+        }
+      },
+      "title": "Datums",
+      "type": "object"
+    },
+    "parameters": {
+      "maxProperties": 256,
+      "patternProperties": {
+        "^[A-Za-z][A-Za-z0-9_]{0,47}$": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "title": "Parameters",
+      "type": "object"
+    },
+    "features": {
+      "items": {
+        "$ref": "#/$defs/Feature"
+      },
+      "maxItems": 256,
+      "minItems": 1,
+      "title": "Features",
+      "type": "array"
+    },
+    "outputs": {
+      "items": {
+        "pattern": "^[A-Za-z][A-Za-z0-9_]{0,47}$",
+        "type": "string"
+      },
+      "maxItems": 128,
+      "title": "Outputs",
+      "type": "array"
+    },
+    "material": {
+      "$ref": "#/$defs/Material"
+    },
+    "checks": {
+      "items": {
+        "$ref": "#/$defs/Check"
+      },
+      "maxItems": 256,
+      "title": "Checks",
+      "type": "array"
+    },
+    "joints": {
+      "items": {
+        "$ref": "#/$defs/Joint"
+      },
+      "maxItems": 256,
+      "title": "Joints",
+      "type": "array"
+    },
+    "assumptions": {
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 128,
+      "title": "Assumptions",
+      "type": "array"
+    },
+    "manufacturing": {
+      "additionalProperties": {
+        "$ref": "#/$defs/JsonValue"
+      },
+      "title": "Manufacturing",
+      "type": "object"
+    },
+    "exports": {
+      "items": {
+        "enum": [
+          "step",
+          "brep",
+          "iges",
+          "3mf",
+          "stl",
+          "drawing",
+          "dxf",
+          "viewer",
+          "png",
+          "fcstd"
+        ],
+        "type": "string"
+      },
+      "title": "Exports",
+      "type": "array"
+    }
+  },
+  "required": [
+    "name",
+    "features"
+  ],
+  "title": "Plan",
+  "type": "object"
+}

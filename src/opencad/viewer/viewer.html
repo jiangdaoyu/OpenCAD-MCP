@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-$code_hash'; style-src 'sha256-$style_hash'; base-uri 'none'; form-action 'none'; object-src 'none'; connect-src 'none'">
+<title>OpenCAD · Model inspector</title>
+<style>$style</style>
+</head>
+<body>
+<header>
+  <svg viewBox="0 0 32 32" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+    <path d="M16 2 29 9.5v13L16 30 3 22.5v-13ZM3 9.5 16 17l13-7.5M16 17v13M10 13.5V7l6-3"/>
+  </svg>
+  <strong>OpenCAD</strong>
+  <button id="drawer" aria-expanded="false" aria-controls="sidebar">Model</button>
+  <h1 id="title"></h1>
+  <span class="quiet">LOCAL VIEWER</span>
+  <button id="save" title="Download the 3D viewport as a high-resolution PNG">Save PNG</button>
+</header>
+<main>
+  <aside id="sidebar">
+    <div class="summary">
+      <h2>Model dimensions <small>mm</small></h2>
+      <div id="size"></div>
+    </div>
+    <details open>
+      <summary>Assembly <small id="partCount"></small></summary>
+      <div id="tree"></div>
+      <button id="show">Show all</button>
+    </details>
+    <details open>
+      <summary>Feature tree <small id="featureCount"></small></summary>
+      <div id="features"></div>
+    </details>
+    <details open><summary>Parameters</summary><dl id="params"></dl></details>
+    <details id="clashList" hidden open>
+      <summary>Interference <small id="clashCount"></small></summary>
+      <div id="clashes"></div>
+    </details>
+  </aside>
+  <section id="work" aria-label="Model viewport">
+    <div id="viewport"></div>
+    <div class="tools">
+      <nav aria-label="Projection">
+        <button data-view="iso" aria-pressed="true">Iso</button>
+        <button data-view="front">Front</button>
+        <button data-view="side">Right</button>
+        <button data-view="top">Top</button>
+        <button id="fit" title="Fit visible parts (F)">Fit</button>
+      </nav>
+      <nav aria-label="Inspection">
+        <div class="switch" role="group" aria-label="Selection mode">
+          <button data-pick="part" aria-pressed="true">Part</button>
+          <button data-pick="body" aria-pressed="false">Solid</button>
+          <button data-pick="face" aria-pressed="false">Face</button>
+          <button data-pick="edge" aria-pressed="false">Edge</button>
+        </div>
+        <button id="measure" aria-pressed="false">Measure</button>
+        <button id="xray" aria-pressed="false">X-ray</button>
+        <button id="compare" aria-pressed="false" hidden>Compare</button>
+      </nav>
+    </div>
+    <div class="bottom">
+      <div class="strip">
+        <div class="switch" role="group" aria-label="Section axis">
+          <span>Section</span>
+          <button data-axis="" aria-pressed="true">Off</button>
+          <button data-axis="X" aria-pressed="false">X</button>
+          <button data-axis="Y" aria-pressed="false">Y</button>
+          <button data-axis="Z" aria-pressed="false">Z</button>
+        </div>
+        <input id="clip" type="range" aria-label="Section position" min="-100" max="100" value="0" hidden>
+        <label id="explodeLabel">Explode
+          <input id="explode" type="range" min="0" max="100" value="0">
+        </label>
+      </div>
+      <canvas id="triad" width="180" height="180" aria-label="XYZ orientation"></canvas>
+    </div>
+    <output id="readout" aria-live="polite"></output>
+    <div id="failure" role="alert" hidden></div>
+    <noscript>Enable JavaScript to inspect this model, or use the exported PNG views.</noscript>
+  </section>
+</main>
+<footer>
+  <span id="status"></span>
+  <span>Drag to orbit · Right drag to pan · Scroll to zoom · Esc to clear</span>
+  <span id="scale"></span>
+</footer>
+<script id="scene" type="application/json">$data</script>
+<script>$code</script>
+</body>
+</html>

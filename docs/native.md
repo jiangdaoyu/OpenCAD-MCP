@@ -1,0 +1,120 @@
+# Windows SOLIDWORKS bridge
+
+**Experimental.** The independent CAD backend works without this service. The bridge transport, IR translation and COM call contracts have offline tests on Apple Silicon, including an actual HTTPS loopback transfer against a simulated job. No licensed SOLIDWORKS desktop or remote Windows machine was available for this validation. No version, native file, feature, extension or cross-engine match is certified. See [upstream research](native-research.md).
+
+## Deployment
+
+Use a dedicated, authorized Windows interactive account with an empty, running SOLIDWORKS desktop. Keep other projects and untrusted templates or add-ins out of this session. The service attaches to that application and refuses a job if any document is already open. The local and remote modes use the same service and job protocol.
+
+1. Install the package with its `native` extra on Windows, for example `python -m pip install ".[native]"` in an isolated environment from this checkout.
+2. Generate a credential with `secrets.token_urlsafe(32)` in a trusted secret manager or isolated local environment. Provision the same value in `OPENCAD_BRIDGE_TOKEN` for the Windows service and the MCP process. Never paste a credential into a tool call, project, screenshot, repository or command history. Give each trusted account a separate service, profile and credential. Local MCP HTTP authorization uses a separate `OPENCAD_HTTP_TOKEN`.
+3. Set `OPENCAD_PART_TEMPLATE` to the absolute path of a trusted blank local `.prtdot` with an unambiguous XY reference plane at the origin. For assembly or drawing jobs, also set `OPENCAD_ASSEMBLY_TEMPLATE` to an empty `.asmdot` and `OPENCAD_DRAWING_TEMPLATE` to a `.drwdot` with suitable sheet size and scale. Set up the templates before launching the service. Agent requests cannot select template paths.
+4. Start `python -m opencad.native` on the dedicated desktop. The default endpoint is `http://127.0.0.1:8765`. On the same PC the MCP client can use this default. Stop with Ctrl+C after closing open leases. A per-account lock prevents simultaneous service instances.
+
+For a Mac on a controlled private network, provision the following variables through the respective launch environments. Use a certificate whose subject alternative name contains the Windows host's private IP. Restrict inbound Windows firewall access to the Mac or a managed VPN. Use an encrypted tunnel to loopback if a private endpoint certificate is unavailable.
+
+| Process | Variable | Example or scope |
+| --- | --- | --- |
+| Windows | `OPENCAD_BRIDGE_HOST` | `192.168.10.20`, IPv4 only |
+| Windows | `OPENCAD_BRIDGE_PORT` | `8765` |
+| Windows | `OPENCAD_BRIDGE_CERT`, `OPENCAD_BRIDGE_KEY` | Certificate chain and private key PEM files readable only by the service account |
+| Mac MCP | `OPENCAD_BRIDGE_URL` | `https://192.168.10.20:8765` |
+| Mac MCP | `OPENCAD_BRIDGE_CA` | Optional path to a trusted CA PEM. Default uses system trust. Never disable certificate checking. |
+
+The client accepts literal loopback addresses or HTTPS on RFC 1918 addresses only. It disables ambient proxies and redirects. The server rejects browser Origin headers and requires bearer authentication on every action, including discovery. An authenticated user controls the dedicated CAD session. The session identifier is an additional secret capability. This design targets a single trusted operator per service, with no internet listener, multi-tenant identity system or automatic network scanning. See the [OWASP REST security guidance](https://cheatsheetseries.owasp.org/cheatsheets/REST_Security_Cheat_Sheet.html).
+
+## Tool and wire contract
+
+Call MCP `solidworks_bridge(action, data)`, or use Python `opencad.native.request(action, data)`. The wire operation is an authenticated POST to `/v1/{action}` with a JSON object. Errors return a non-200 status and an `error` string. Job failures arrive in the status object. Local `opencad.native.capabilities()` describes the adapter contract without connecting. Its configured flag reports token presence. Calling the remote capabilities action tests reachability and credentials. Only a successful live job establishes desktop availability.
+
+| Action | Required data | Result |
+| --- | --- | --- |
+| `capabilities` | `{}` | Protocol, operations, format list, limits, JSON Schema per action |
+| `open` | `{}` | Random session ID and idle lifetime in seconds |
+| `submit` | `session`, `plan`, optional `request_id` and `options` | Job ID and state. A repeated request returns the existing job. A key reused for another payload returns 409. |
+| `status` | `session`, `job` | State, latest stage and completed part count while running, and on completion measurements, checks, feature names, warnings, revision and file manifest |
+| `cancel` | `session`, `job` | Updated state. Poll until terminal. |
+| `download` | `session`, `job`, `name`, optional byte `offset` | Base64 chunk, chunk SHA-256, complete file SHA-256, total bytes, offset and next_offset or null |
+| `close` | `session` | Invalidates lease and removes its files. Returns 409 if any job is outstanding. |
+
+A minimum client example follows. Keep the plan alongside downloaded files for parametric edits. In MCP, send the same dictionaries as `data`. The Python convenience reader returns verified bytes in memory. It does not accept local destination paths.
+
+```python
+import time
+from opencad.native import request, read_artifact
+
+plan = {
+    "version": "1.0", "name": "Plate", "parameters": {"length": 40},
+    "features": [
+        {"id": "stock", "op": "box",
+         "args": {"length": "=length", "width": 20, "height": 8}}
+    ],
+    "checks": [
+        {"metric": "x", "target": "=length", "tolerance": 0.005},
+        {"metric": "volume", "target": "=length*20*8", "tolerance": 0.05}
+    ],
+    "exports": ["step"]
+}
+session = request("open")["session"]
+submission = {"session": session, "request_id": "plate-01", "plan": plan}
+job = request("submit", submission)["job"]
+query = {"session": session, "job": job}
+while True:
+    report = request("status", query)
+    if report["state"] not in ("queued", "running", "cancelling"):
+        break
+    time.sleep(0.5)
+if report["state"] == "done":
+    artifacts = {name: read_artifact(session, job, name) for name in report["files"]}
+request("close", {"session": session})
+if report["state"] != "done":
+    raise RuntimeError(report)
+```
+
+A dropped connection does not cancel a job. Reuse the session and request ID with the same submission if the acknowledgment was lost. Resume downloads at the last confirmed `next_offset` and verify both the chunk and complete hashes. To retry a terminal failure intentionally, supply a new request ID. Sessions are in memory and expire after an hour idle once all jobs have finished. A service restart invalidates them. Normal shutdown removes artifacts. After a crash the operator may need to remove abandoned job directories under `%LOCALAPPDATA%\OpenCAD-MCP\bridge` when the service is off and documents are closed. The audit log records events, times, opaque job identifiers, payload digests and outcomes. Keep the profile private and apply local retention controls.
+
+## Coverage and differences from the independent backend
+
+| Area | Adapter behavior pending live validation |
+| --- | --- |
+| IR operations | Millimetres. Positive Z boxes and cylinders. XY sketches with explicit numeric lines, polygons, ellipses, circles and rectangles. Positive blind extrusions, translations, binary cut/fuse/intersect. Each part must yield one body. Datum positions and translations are folded into sketch positions. No indexed face or edge references. |
+| Parameters and editing | Regenerate from the same CAD-IR with changed parameters. New native sketch and feature nodes are named where possible. Resolved parameters become numeric global equations prefixed with `oc_`. The original expressions and driving links remain in CAD-IR. Native sketches can be underconstrained. No in-place patching of arbitrary existing documents. |
+| Assemblies | Select multiple outputs or use `assembly` and translation-only `instance` operations. Select `sldasm` for an assembly. The adapter flattens the tree into individually saved parts built in world coordinates and fixes them at identity transforms. No reusable references, mates or motion solver. |
+| Appearance | `options.configuration` creates and activates a named configuration. `material.name` must resolve in the default material database, unless unspecified. `options.rgb` is a normalized three-number array. `options.view` is front, right, top or isometric. |
+| Conversions | `options.feature` defaults to `solid`. Explicit alternatives are `sheet_base` for one closed planar base flange per output, `weldment` for inserting a weldment container, and `surface` for uncapped surface extrusion. A sheet base uses the input height for thickness and nominal radius. These conversions have different design semantics. No structural member profiles, bend planning, sheet unfolding or licensed extension calls. |
+| Documents | Native SLDPRT retained for every part, closed, reopened and measured. Optional per-part STEP, fixed SLDASM, SLDDRW with third-angle standard views, and one 1920 × 1080 BMP. Download all referenced parts with the original filenames beside their assembly and drawing. Verify external references again after relocation. |
+| Checks | Six directional extrema and body mass properties after reopening. Compare x/y/z spans in mm, area in mm², volume in mm³ and mass in kg against user tolerances. Mass uses `material.density_kg_m3`. Component totals include overlaps. Surface conversions support extent and area checks. Failed checks prevent file publication. |
+| Rejection | Unsupported features, joints, manufacturing rules, formats, extra fields and discarded feature branches fail explicitly. No generic COM dispatch, VBA, arbitrary file opening or Document Manager. |
+
+`options.formats` may explicitly replace `plan.exports` with a list drawn from `sldprt`, `sldasm`, `slddrw`, `step`, `bmp`. The IR default includes BREP, which requires an explicit override for this service. For example, use `{"formats":["sldprt","step","bmp"],"view":"isometric"}`. A multi-part drawing or screenshot requires assembly output.
+
+## Recovery and verification
+
+One serialized worker queue serves up to 16 leases with 32 jobs per session and 32 queued jobs globally. The request limit is 1 MiB, the per-file publication limit is 128 MiB and the chunk size is 384 KiB. A plan can expand to 256 nodes and 32 parts. Keep ample free space for transient native saves.
+
+Each job starts a disposable Windows process with a COM single-threaded apartment. It checks for visible standard dialogs owned by SOLIDWORKS, pumps messages at task boundaries, suppresses normal save/open prompts and closes only documents it created. It never clicks through modal dialogs or terminates SOLIDWORKS. A blocking COM call may prevent graceful cleanup. The supervisor signals cancellation after 180 seconds or an explicit cancellation, then terminates only its helper after a five-second grace period if necessary. Terminal states are `done`, `failed`, `cancelled` and `timeout`. Check the desktop for dialogs and leftover documents before resubmitting a failed job.
+
+Run `python -m pytest -q tests/test_native_bridge.py tests/test_native_com.py` for offline verification. The loopback test generates a temporary certificate and uses test data only. Live acceptance requires a separate authorized Windows desktop. Stop the bridge first and keep other automation off the desktop while running these direct worker tests.
+
+```powershell
+$env:OPENCAD_TEST_SOLIDWORKS = '1'
+python -m pytest -s -q tests/test_native_live.py
+```
+
+With valid part, assembly and drawing templates, also set `OPENCAD_TEST_SW_FULL=1` to enable the assembly test. The two plate variants compare native measurements with OCCT and reimported STEP. Record actual desktop revision, checks, warnings, hashes and timing in a private test log. Live conversion tests for material, equations, advanced features, non-English templates, Boolean edge cases, drawings after relocation, modal recovery and a Mac-to-Windows network round trip remain outstanding.
+
+### Opt-in Mac-to-Windows round trip
+
+Use [the bridge verifier](../scripts/verify_bridge.py) from the checkout on a Mac with the package installed. Start the service on a dedicated, licensed Windows desktop as described above. Provision `OPENCAD_BRIDGE_URL` and `OPENCAD_BRIDGE_TOKEN` in the client environment, with `OPENCAD_BRIDGE_CA` for a private CA if necessary. Use an HTTPS endpoint for private network access or a verified encrypted tunnel with an explicitly configured loopback URL. Confirm the remote operator has reserved the desktop for the test. The following opt-in applies only to the command shown.
+
+```sh
+OPENCAD_TEST_BRIDGE=1 python scripts/verify_bridge.py
+```
+
+Without explicit opt-in, URL and token, the verifier exits with code 2 before any network call. Normal installation and CI do not invoke a live endpoint. The verifier opens a new session and submits the [shared bored plate](../examples/shared.json) at 50 and 60 mm lengths with stable per-plan request IDs. It validates the native checks, downloads each native part and STEP, checks SHA-256 per chunk and against the complete file manifests, then imports each STEP through OCCT. It requires a valid single solid. For this fixture, the largest spread among native read-back, independent CAD-IR and imported STEP measurements must be within 0.005 mm on each span and 0.01 mm³ in volume. Both artifact hashes must change after resizing. These checks address the witness part only.
+
+Results go into a fresh `artifacts/bridge-verify/<run>/report.json` with UTC time, client platform, engine revision, plan and artifact hashes, measured values, tolerances, warnings count, elapsed times and cleanup status. The verifier excludes endpoints, tokens, session and job IDs, raw server messages and CAD metadata. Only a temporary STEP copy is needed. The verifier discards native binary chunks after hashing. Inspect any warnings and retain separate operator evidence of the Windows environment and product version. A successful response from a configured endpoint alone cannot establish its identity as a licensed installation.
+
+Exit code 0 means the witness checks and lease cleanup passed. Code 1 indicates failure. A bounded retry uses the same submission key or last confirmed download offset after transient transport failures. On interruption the tool attempts to cancel the pending job and close its dedicated session. If closure is unconfirmed, check the service audit log and dedicated desktop. The lease expires after inactivity as explained above.
+
+`python -m pytest -q tests/test_native_verify.py` uses **simulation** only. Test data is produced by OCCT and a synthetic native byte stream. The report is labeled `simulation`. These tests cover lost acknowledgments, digest mismatch, geometry mismatch, cancellation and credential exclusion without providing any live SOLIDWORKS evidence.

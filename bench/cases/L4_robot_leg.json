@@ -1,0 +1,67 @@
+{
+  "requirement": "Sagittal quadruped leg, two rotary joints, drive envelopes and foot pad.",
+  "level": 4,
+  "plan": {
+    "version": "1.0",
+    "name": "robot_leg",
+    "units": "mm",
+    "origin": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "datums": {},
+    "parameters": {
+      "thigh": 110.0,
+      "shin": 105.0,
+      "hip": 25.0,
+      "knee": 65.0
+    },
+    "features": [
+      {
+        "id": "unit",
+        "op": "mechanical",
+        "inputs": [],
+        "args": {
+          "kind": "robot_leg",
+          "params": {
+            "thigh": "=thigh",
+            "shin": "=shin",
+            "hip": "=hip",
+            "knee": "=knee"
+          }
+        }
+      }
+    ],
+    "outputs": [],
+    "material": {
+      "name": "unspecified",
+      "density_kg_m3": null
+    },
+    "checks": [
+      {
+        "component": "unit.hip_motor",
+        "metric": "z",
+        "selector": null,
+        "second": null,
+        "target": 28.0,
+        "tolerance": 0.05
+      }
+    ],
+    "joints": [],
+    "assumptions": [
+      "Reference geometry for regression only. No material or load rating specified.",
+      "simplified"
+    ],
+    "manufacturing": {},
+    "exports": [
+      "step",
+      "brep",
+      "png"
+    ]
+  },
+  "change": {
+    "hip": 35
+  },
+  "max_exchange_volume_error": 1e-05
+}

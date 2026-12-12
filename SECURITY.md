@@ -1,0 +1,11 @@
+# Security model
+
+Run one installation and storage root per trusted principal. Use stdio where possible. A bearer credential grants access to every project and tool in that server, including any configured Windows desktop. Project names isolate revisions and do not authenticate users. Keep the data root, executable search path, optional FreeCAD binary and templates private. Use operating-system permissions to prevent other users from replacing files or symlinks. The server is unsuitable for untrusted multi-tenant hosting.
+
+- HTTP is opt-in, bound to 127.0.0.1, checks a separate bearer token and rejects browser Origin headers. The SDK adds transport checks. See the [MCP transport security requirements](https://modelcontextprotocol.io/specification/2025-11-25/basic/transports).
+- For remote Windows access follow the [private TLS deployment guide](docs/native.md). Keep credentials in a host secret store. Never expose the service to the internet. Do not publish job handles, native documents, audit logs, templates, private models or screen captures.
+- MCP requests cannot provide Python programs, macros, arbitrary destination paths, executable paths or endpoint URLs. Parameter expressions use a restricted syntax tree. Geometry operations are allowlisted. Exporters own the names inside random private directories. Local operators who use the CLI supply the input path themselves.
+- Complex shapes can exhaust memory or kernel time. Deadlines, count limits and process termination are partial mitigations. Use OS quotas and a dedicated low-privilege account for unfamiliar designs. Closed-loop design feedback may change dimensions. Review proposals and keep explicit acceptance checks.
+- If a job is interrupted, inspect history and verify package hashes before resuming. Revoke leaked tokens, stop only the affected service, inspect its logs privately, and check for dialogs or unsaved documents before reusing the desktop.
+
+Report suspected security defects privately to the repository maintainer using GitHub private vulnerability reporting when enabled. Include affected versions and a minimal sanitized reproduction. Omit customer files and secrets. The initial release is a local alpha. No supported commercial CAD version or external security certification is claimed.

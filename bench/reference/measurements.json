@@ -1,0 +1,1988 @@
+[
+  {
+    "case": "L1_flange",
+    "passed": true,
+    "solids": 1,
+    "faces": 10,
+    "checks": [
+      {
+        "component": "unit.body",
+        "metric": "x",
+        "selector": null,
+        "second": null,
+        "target": 80.0,
+        "tolerance": 0.02,
+        "measured": 80.0,
+        "error": 0.0,
+        "passed": true
+      }
+    ],
+    "independent": {
+      "kind": "flange",
+      "passed": true,
+      "base": [
+        {
+          "name": "through-hole rims on upper face",
+          "measured": 6.0,
+          "target": 6.0,
+          "tolerance": 0.0,
+          "unit": "count",
+          "error": 0.0,
+          "passed": true
+        },
+        {
+          "name": "largest bolt circle centre deviation",
+          "measured": 0.0,
+          "target": 0.0,
+          "tolerance": 0.02,
+          "unit": "mm",
+          "error": 0.0,
+          "passed": true
+        },
+        {
+          "name": "drilled volume",
+          "measured": 44045.12900332889,
+          "target": 44045.129003328904,
+          "tolerance": 0.0440451290033289,
+          "unit": "mm\u00b3",
+          "error": 1.4551915228366852e-11,
+          "passed": true
+        }
+      ],
+      "variant": [
+        {
+          "name": "through-hole rims on upper face",
+          "measured": 6.0,
+          "target": 6.0,
+          "tolerance": 0.0,
+          "unit": "count",
+          "error": 0.0,
+          "passed": true
+        },
+        {
+          "name": "largest bolt circle centre deviation",
+          "measured": 0.0,
+          "target": 0.0,
+          "tolerance": 0.02,
+          "unit": "mm",
+          "error": 0.0,
+          "passed": true
+        },
+        {
+          "name": "drilled volume",
+          "measured": 48449.64190366178,
+          "target": 48449.641903661795,
+          "tolerance": 0.04844964190366179,
+          "unit": "mm\u00b3",
+          "error": 1.4551915228366852e-11,
+          "passed": true
+        }
+      ]
+    },
+    "seconds": {
+      "build": 0.05073837500094669,
+      "rebuild": 0.048379749998275656,
+      "pairs": 3.858299896819517e-05,
+      "readback": 0.048129000002518296,
+      "total": 1.5464720829986618,
+      "step": 0.0025947080030164216,
+      "brep": 0.0003244580002501607,
+      "png": 1.3170682089985348
+    },
+    "constraint_status": "analytic placement, no sketch DOF solver",
+    "motion_ok": null,
+    "geometry_changed": true,
+    "displacement": {
+      "landmark_distance_mm": {
+        "unit.body": 1.0
+      },
+      "added": [],
+      "removed": []
+    },
+    "collisions": {
+      "interference": [],
+      "min_clearance": null,
+      "threshold_mm3": 1e-07
+    },
+    "variant_interference": [],
+    "exchange": {
+      "step": {
+        "valid": true,
+        "solids": 1,
+        "volume_relative_error": 3.303864821752942e-16,
+        "passed": true
+      },
+      "brep": {
+        "valid": true,
+        "solids": 1,
+        "volume_relative_error": 0.0,
+        "passed": true
+      }
+    },
+    "solidworks_comparison": null,
+    "rebuilds": 1,
+    "successes": 1
+  },
+  {
+    "case": "L2_ball_bearing",
+    "passed": true,
+    "solids": 11,
+    "faces": 22,
+    "checks": [
+      {
+        "component": "unit.outer_race",
+        "metric": "x",
+        "selector": null,
+        "second": null,
+        "target": 40.0,
+        "tolerance": 0.01,
+        "measured": 40.0,
+        "error": 0.0,
+        "passed": true
+      }
+    ],
+    "independent": {
+      "kind": "ball_bearing",
+      "passed": true,
+      "base": [
+        {
+          "name": "rolling element count",
+          "measured": 9.0,
+          "target": 9.0,
+          "tolerance": 0.0,
+          "unit": "count",
+          "error": 0.0,
+          "passed": true
+        },
+        {
+          "name": "largest ball centre displacement",
+          "measured": 1.7763568394002505e-15,
+          "target": 0.0,
+          "tolerance": 0.005,
+          "unit": "mm",
+          "error": 1.7763568394002505e-15,
+          "passed": true
+        },
+        {
+          "name": "inner_race radial gap",
+          "measured": 0.029999999999997144,
+          "target": 0.03,
+          "tolerance": 0.002,
+          "unit": "mm",
+          "error": 2.8553548414578245e-15,
+          "passed": true
+        },
+        {
+          "name": "outer_race radial gap",
+          "measured": 0.030000000000001137,
+          "target": 0.03,
+          "tolerance": 0.002,
+          "unit": "mm",
+          "error": 1.1379786002407855e-15,
+          "passed": true
+        }
+      ],
+      "variant": [
+        {
+          "name": "rolling element count",
+          "measured": 9.0,
+          "target": 9.0,
+          "tolerance": 0.0,
+          "unit": "count",
+          "error": 0.0,
+          "passed": true
+        },
+        {
+          "name": "largest ball centre displacement",
+          "measured": 1.7763568394002505e-15,
+          "target": 0.0,
+          "tolerance": 0.005,
+          "unit": "mm",
+          "error": 1.7763568394002505e-15,
+          "passed": true
+        },
+        {
+          "name": "inner_race radial gap",
+          "measured": 0.029999999999997484,
+          "target": 0.03,
+          "tolerance": 0.002,
+          "unit": "mm",
+          "error": 2.5153490401663703e-15,
+          "passed": true
+        },
+        {
+          "name": "outer_race radial gap",
+          "measured": 0.030000000000001137,
+          "target": 0.03,
+          "tolerance": 0.002,
+          "unit": "mm",
+          "error": 1.1379786002407855e-15,
+          "passed": true
+        }
+      ]
+    },
+    "seconds": {
+      "build": 0.47783212500144145,
+      "rebuild": 0.5394615000004706,
+      "pairs": 0.6128717499996128,
+      "readback": 0.13937254099801066,
+      "total": 3.8943783750000875,
+      "step": 0.003708167001605034,
+      "brep": 0.0008800840005278587,
+      "png": 1.824844499999017
+    },
+    "constraint_status": "analytic placement, no sketch DOF solver",
+    "motion_ok": null,
+    "geometry_changed": true,
+    "displacement": {
+      "landmark_distance_mm": {
+        "unit.ball_0": 0.5,
+        "unit.ball_1": 0.5,
+        "unit.ball_2": 0.5,
+        "unit.ball_3": 0.5,
+        "unit.ball_4": 0.5,
+        "unit.ball_5": 0.5,
+        "unit.ball_6": 0.5,
+        "unit.ball_7": 0.5,
+        "unit.ball_8": 0.5,
+        "unit.inner_race": 1.0,
+        "unit.outer_race": 1.0
+      },
+      "added": [],
+      "removed": []
+    },
+    "collisions": {
+      "interference": [],
+      "min_clearance": {
+        "a": "unit.outer_race",
+        "b": "unit.ball_6",
+        "mm": 0.029999997468465617
+      },
+      "threshold_mm3": 1e-07
+    },
+    "variant_interference": [],
+    "exchange": {
+      "step": {
+        "valid": true,
+        "solids": 11,
+        "volume_relative_error": 6.501035722531636e-14,
+        "passed": true
+      },
+      "brep": {
+        "valid": true,
+        "solids": 11,
+        "volume_relative_error": 8.768256273164056e-16,
+        "passed": true
+      }
+    },
+    "solidworks_comparison": null,
+    "rebuilds": 1,
+    "successes": 1
+  },
+  {
+    "case": "L2_bolt",
+    "passed": true,
+    "solids": 1,
+    "faces": 29,
+    "checks": [
+      {
+        "component": "unit.body",
+        "metric": "z",
+        "selector": null,
+        "second": null,
+        "target": 25.0,
+        "tolerance": 0.01,
+        "measured": 25.000000100000054,
+        "error": 1.0000005445931492e-07,
+        "passed": true
+      }
+    ],
+    "independent": {
+      "kind": "bolt",
+      "passed": true,
+      "base": [
+        {
+          "name": "hex head plus threaded shank",
+          "measured": 1558.9841224556292,
+          "target": 1558.9846110458989,
+          "tolerance": 0.01558984611045899,
+          "unit": "mm\u00b3",
+          "error": 0.0004885902696969424,
+          "passed": true
+        },
+        {
+          "name": "largest radial thread error over twelve probes",
+          "measured": 3.5477105431169775e-07,
+          "target": 0.0,
+          "tolerance": 0.002,
+          "unit": "mm",
+          "error": 3.5477105431169775e-07,
+          "passed": true
+        }
+      ],
+      "variant": [
+        {
+          "name": "hex head plus threaded shank",
+          "measured": 1600.3464454051075,
+          "target": 1600.3442682883015,
+          "tolerance": 0.016003442682883017,
+          "unit": "mm\u00b3",
+          "error": 0.0021771168060240598,
+          "passed": true
+        },
+        {
+          "name": "largest radial thread error over twelve probes",
+          "measured": 1.4480241272707417e-07,
+          "target": 0.0,
+          "tolerance": 0.002,
+          "unit": "mm",
+          "error": 1.4480241272707417e-07,
+          "passed": true
+        }
+      ]
+    },
+    "seconds": {
+      "build": 1.149776334001217,
+      "rebuild": 1.296799417003058,
+      "pairs": 0.005893542002013419,
+      "readback": 0.8168547909990593,
+      "total": 5.624257208000927,
+      "step": 0.013085999999020714,
+      "brep": 0.0062701250026293565,
+      "png": 2.156745457999932
+    },
+    "constraint_status": "analytic placement, no sketch DOF solver",
+    "motion_ok": null,
+    "geometry_changed": true,
+    "displacement": {
+      "landmark_distance_mm": {
+        "unit.body": 3.64299831797159
+      },
+      "added": [],
+      "removed": []
+    },
+    "collisions": {
+      "interference": [],
+      "min_clearance": null,
+      "threshold_mm3": 1e-07
+    },
+    "variant_interference": [],
+    "exchange": {
+      "step": {
+        "valid": true,
+        "solids": 1,
+        "volume_relative_error": 3.023112084983468e-08,
+        "passed": true
+      },
+      "brep": {
+        "valid": true,
+        "solids": 1,
+        "volume_relative_error": 1.8960147350561816e-15,
+        "passed": true
+      }
+    },
+    "solidworks_comparison": null,
+    "rebuilds": 1,
+    "successes": 1
+  },
+  {
+    "case": "L2_helical_gear",
+    "passed": true,
+    "solids": 1,
+    "faces": 147,
+    "checks": [
+      {
+        "component": "unit.body",
+        "metric": "z",
+        "selector": null,
+        "second": null,
+        "target": 10.0,
+        "tolerance": 0.01,
+        "measured": 10.000000200000018,
+        "error": 2.0000001832443104e-07,
+        "passed": true
+      }
+    ],
+    "independent": {
+      "kind": "helical_gear",
+      "passed": true,
+      "base": [
+        {
+          "name": "axial span",
+          "measured": 10.000000200000018,
+          "target": 10.0,
+          "tolerance": 0.01,
+          "unit": "mm",
+          "error": 2.0000001832443104e-07,
+          "passed": true
+        },
+        {
+          "name": "tip corners at entry",
+          "measured": 48.0,
+          "target": 48.0,
+          "tolerance": 0.0,
+          "unit": "count",
+          "error": 0.0,
+          "passed": true
+        },
+        {
+          "name": "tip corners at exit",
+          "measured": 48.0,
+          "target": 48.0,
+          "tolerance": 0.0,
+          "unit": "count",
+          "error": 0.0,
+          "passed": true
+        },
+        {
+          "name": "largest helical tip angular error",
+          "measured": 2.842170943040401e-14,
+          "target": 0.0,
+          "tolerance": 0.001,
+          "unit": "deg",
+          "error": 2.842170943040401e-14,
+          "passed": true
+        }
+      ],
+      "variant": [
+        {
+          "name": "axial span",
+          "measured": 11.00000020000002,
+          "target": 11.0,
+          "tolerance": 0.01,
+          "unit": "mm",
+          "error": 2.0000002010078788e-07,
+          "passed": true
+        },
+        {
+          "name": "tip corners at entry",
+          "measured": 48.0,
+          "target": 48.0,
+          "tolerance": 0.0,
+          "unit": "count",
+          "error": 0.0,
+          "passed": true
+        },
+        {
+          "name": "tip corners at exit",
+          "measured": 48.0,
+          "target": 48.0,
+          "tolerance": 0.0,
+          "unit": "count",
+          "error": 0.0,
+          "passed": true
+        },
+        {
+          "name": "largest helical tip angular error",
+          "measured": 2.842170943040401e-14,
+          "target": 0.0,
+          "tolerance": 0.001,
+          "unit": "deg",
+          "error": 2.842170943040401e-14,
+          "passed": true
+        }
+      ]
+    },
+    "seconds": {
+      "build": 0.5902237500013143,
+      "rebuild": 0.6053871250005614,
+      "pairs": 0.15103245900172624,
+      "readback": 0.770220333000907,
+      "total": 4.3487914170000295,
+      "step": 0.039353207997919526,
+      "brep": 0.01687912499983213,
+      "png": 1.9120696249992761
+    },
+    "constraint_status": "analytic placement, no sketch DOF solver",
+    "motion_ok": null,
+    "geometry_changed": true,
+    "displacement": {
+      "landmark_distance_mm": {
+        "unit.body": 1.0749280755240875
+      },
+      "added": [],
+      "removed": []
+    },
+    "collisions": {
+      "interference": [],
+      "min_clearance": null,
+      "threshold_mm3": 1e-07
+    },
+    "variant_interference": [],
+    "exchange": {
+      "step": {
+        "valid": true,
+        "solids": 1,
+        "volume_relative_error": 2.2285082250717543e-13,
+        "passed": true
+      },
+      "brep": {
+        "valid": true,
+        "solids": 1,
+        "volume_relative_error": 2.195574605982024e-16,
+        "passed": true
+      }
+    },
+    "solidworks_comparison": null,
+    "rebuilds": 1,
+    "successes": 1
+  },
+  {
+    "case": "L2_motor_housing",
+    "passed": true,
+    "solids": 1,
+    "faces": 71,
+    "checks": [
+      {
+        "component": "unit.body",
+        "metric": "z",
+        "selector": null,
+        "second": null,
+        "target": 88.0,
+        "tolerance": 0.03,
+        "measured": 88.0,
+        "error": 0.0,
+        "passed": true
+      }
+    ],
+    "independent": {
+      "kind": "motor_housing",
+      "passed": true,
+      "base": [
+        {
+          "name": "flange OD",
+          "measured": 99.0,
+          "target": 99.0,
+          "tolerance": 0.03,
+          "unit": "mm",
+          "error": 0.0,
+          "passed": true
+        },
+        {
+          "name": "through-hole rims on upper face",
+          "measured": 8.0,
+          "target": 8.0,
+          "tolerance": 0.0,
+          "unit": "count",
+          "error": 0.0,
+          "passed": true
+        },
+        {
+          "name": "largest bolt circle centre deviation",
+          "measured": 0.0,
+          "target": 0.0,
+          "tolerance": 0.03,
+          "unit": "mm",
+          "error": 0.0,
+          "passed": true
+        },
+        {
+          "name": "uninterrupted bore rims",
+          "measured": 2.0,
+          "target": 2.0,
+          "tolerance": 0.0,
+          "unit": "count",
+          "error": 0.0,
+          "passed": true
+        }
+      ],
+      "variant": [
+        {
+          "name": "flange OD",
+          "measured": 99.0,
+          "target": 99.0,
+          "tolerance": 0.03,
+          "unit": "mm",
+          "error": 0.0,
+          "passed": true
+        },
+        {
+          "name": "through-hole rims on upper face",
+          "measured": 8.0,
+          "target": 8.0,
+          "tolerance": 0.0,
+          "unit": "count",
+          "error": 0.0,
+          "passed": true
+        },
+        {
+          "name": "largest bolt circle centre deviation",
+          "measured": 0.0,
+          "target": 0.0,
+          "tolerance": 0.03,
+          "unit": "mm",
+          "error": 0.0,
+          "passed": true
+        },
+        {
+          "name": "uninterrupted bore rims",
+          "measured": 2.0,
+          "target": 2.0,
+          "tolerance": 0.0,
+          "unit": "count",
+          "error": 0.0,
+          "passed": true
+        }
+      ]
+    },
+    "seconds": {
+      "build": 0.1845556249973015,
+      "rebuild": 0.1792297089996282,
+      "pairs": 0.0001957500026037451,
+      "readback": 0.17091400000208523,
+      "total": 2.0109347500001604,
+      "step": 0.010127249999641208,
+      "brep": 0.00221183399844449,
+      "png": 1.3653139580019342
+    },
+    "constraint_status": "analytic placement, no sketch DOF solver",
+    "motion_ok": null,
+    "geometry_changed": true,
+    "displacement": {
+      "landmark_distance_mm": {
+        "unit.body": 2.0
+      },
+      "added": [],
+      "removed": []
+    },
+    "collisions": {
+      "interference": [],
+      "min_clearance": null,
+      "threshold_mm3": 1e-07
+    },
+    "variant_interference": [],
+    "exchange": {
+      "step": {
+        "valid": true,
+        "solids": 1,
+        "volume_relative_error": 1.2792149890719855e-12,
+        "passed": true
+      },
+      "brep": {
+        "valid": true,
+        "solids": 1,
+        "volume_relative_error": 4.31901930012027e-15,
+        "passed": true
+      }
+    },
+    "solidworks_comparison": null,
+    "rebuilds": 1,
+    "successes": 1
+  },
+  {
+    "case": "L2_spur_gear",
+    "passed": true,
+    "solids": 1,
+    "faces": 147,
+    "checks": [
+      {
+        "component": "unit.body",
+        "metric": "z",
+        "selector": null,
+        "second": null,
+        "target": 10.0,
+        "tolerance": 0.005,
+        "measured": 10.000000199999999,
+        "error": 1.999999987845058e-07,
+        "passed": true
+      }
+    ],
+    "independent": {
+      "kind": "spur_gear",
+      "passed": true,
+      "base": [
+        {
+          "name": "axial span",
+          "measured": 10.000000199999999,
+          "target": 10.0,
+          "tolerance": 0.005,
+          "unit": "mm",
+          "error": 1.999999987845058e-07,
+          "passed": true
+        },
+        {
+          "name": "tip corners at entry",
+          "measured": 48.0,
+          "target": 48.0,
+          "tolerance": 0.0,
+          "unit": "count",
+          "error": 0.0,
+          "passed": true
+        },
+        {
+          "name": "tip corners at exit",
+          "measured": 48.0,
+          "target": 48.0,
+          "tolerance": 0.0,
+          "unit": "count",
+          "error": 0.0,
+          "passed": true
+        },
+        {
+          "name": "involute sample count",
+          "measured": 288.0,
+          "target": 288.0,
+          "tolerance": 0.0,
+          "unit": "count",
+          "error": 0.0,
+          "passed": true
+        },
+        {
+          "name": "largest circumferential flank error",
+          "measured": 3.2847089302251974e-09,
+          "target": 0.0,
+          "tolerance": 0.001,
+          "unit": "mm",
+          "error": 3.2847089302251974e-09,
+          "passed": true
+        }
+      ],
+      "variant": [
+        {
+          "name": "axial span",
+          "measured": 11.000000199999999,
+          "target": 11.0,
+          "tolerance": 0.005,
+          "unit": "mm",
+          "error": 1.999999987845058e-07,
+          "passed": true
+        },
+        {
+          "name": "tip corners at entry",
+          "measured": 48.0,
+          "target": 48.0,
+          "tolerance": 0.0,
+          "unit": "count",
+          "error": 0.0,
+          "passed": true
+        },
+        {
+          "name": "tip corners at exit",
+          "measured": 48.0,
+          "target": 48.0,
+          "tolerance": 0.0,
+          "unit": "count",
+          "error": 0.0,
+          "passed": true
+        },
+        {
+          "name": "involute sample count",
+          "measured": 288.0,
+          "target": 288.0,
+          "tolerance": 0.0,
+          "unit": "count",
+          "error": 0.0,
+          "passed": true
+        },
+        {
+          "name": "largest circumferential flank error",
+          "measured": 3.2847089302251974e-09,
+          "target": 0.0,
+          "tolerance": 0.001,
+          "unit": "mm",
+          "error": 3.2847089302251974e-09,
+          "passed": true
+        }
+      ]
+    },
+    "seconds": {
+      "build": 0.2569297080008255,
+      "rebuild": 0.2554461250001623,
+      "pairs": 0.006300583001575433,
+      "readback": 0.39241108300120686,
+      "total": 2.6278377500020724,
+      "step": 0.025646291996963555,
+      "brep": 0.009477207997406367,
+      "png": 1.465539875000104
+    },
+    "constraint_status": "analytic placement, no sketch DOF solver",
+    "motion_ok": null,
+    "geometry_changed": true,
+    "displacement": {
+      "landmark_distance_mm": {
+        "unit.body": 1.0
+      },
+      "added": [],
+      "removed": []
+    },
+    "collisions": {
+      "interference": [],
+      "min_clearance": null,
+      "threshold_mm3": 1e-07
+    },
+    "variant_interference": [],
+    "exchange": {
+      "step": {
+        "valid": true,
+        "solids": 1,
+        "volume_relative_error": 1.8442810997671487e-13,
+        "passed": true
+      },
+      "brep": {
+        "valid": true,
+        "solids": 1,
+        "volume_relative_error": 2.195572737818034e-16,
+        "passed": true
+      }
+    },
+    "solidworks_comparison": null,
+    "rebuilds": 1,
+    "successes": 1
+  },
+  {
+    "case": "L3_planetary",
+    "passed": true,
+    "solids": 9,
+    "faces": 682,
+    "checks": [
+      {
+        "component": "unit.ring",
+        "metric": "z",
+        "selector": null,
+        "second": null,
+        "target": 10.0,
+        "tolerance": 0.01,
+        "measured": 10.000000199999999,
+        "error": 1.999999987845058e-07,
+        "passed": true
+      }
+    ],
+    "independent": {
+      "kind": "planetary",
+      "passed": true,
+      "base": [
+        {
+          "name": "planet 0 orbit position error",
+          "measured": 1.0688272119979807e-10,
+          "target": 0.0,
+          "tolerance": 0.005,
+          "unit": "mm",
+          "error": 1.0688272119979807e-10,
+          "passed": true
+        },
+        {
+          "name": "planet 0 pin eccentricity",
+          "measured": 1.0687918980586712e-10,
+          "target": 0.0,
+          "tolerance": 0.005,
+          "unit": "mm",
+          "error": 1.0687918980586712e-10,
+          "passed": true
+        },
+        {
+          "name": "planet 1 orbit position error",
+          "measured": 1.0687280646625251e-10,
+          "target": 0.0,
+          "tolerance": 0.005,
+          "unit": "mm",
+          "error": 1.0687280646625251e-10,
+          "passed": true
+        },
+        {
+          "name": "planet 1 pin eccentricity",
+          "measured": 1.0687341416377067e-10,
+          "target": 0.0,
+          "tolerance": 0.005,
+          "unit": "mm",
+          "error": 1.0687341416377067e-10,
+          "passed": true
+        },
+        {
+          "name": "planet 2 orbit position error",
+          "measured": 1.0686268971171474e-10,
+          "target": 0.0,
+          "tolerance": 0.005,
+          "unit": "mm",
+          "error": 1.0686268971171474e-10,
+          "passed": true
+        },
+        {
+          "name": "planet 2 pin eccentricity",
+          "measured": 1.068642694933905e-10,
+          "target": 0.0,
+          "tolerance": 0.005,
+          "unit": "mm",
+          "error": 1.068642694933905e-10,
+          "passed": true
+        }
+      ],
+      "variant": [
+        {
+          "name": "planet 0 orbit position error",
+          "measured": 1.0686558497603997e-10,
+          "target": 0.0,
+          "tolerance": 0.005,
+          "unit": "mm",
+          "error": 1.0686558497603997e-10,
+          "passed": true
+        },
+        {
+          "name": "planet 0 pin eccentricity",
+          "measured": 1.0686558497234906e-10,
+          "target": 0.0,
+          "tolerance": 0.005,
+          "unit": "mm",
+          "error": 1.0686558497234906e-10,
+          "passed": true
+        },
+        {
+          "name": "planet 1 orbit position error",
+          "measured": 1.068679126626296e-10,
+          "target": 0.0,
+          "tolerance": 0.005,
+          "unit": "mm",
+          "error": 1.068679126626296e-10,
+          "passed": true
+        },
+        {
+          "name": "planet 1 pin eccentricity",
+          "measured": 1.06870243642333e-10,
+          "target": 0.0,
+          "tolerance": 0.005,
+          "unit": "mm",
+          "error": 1.06870243642333e-10,
+          "passed": true
+        },
+        {
+          "name": "planet 2 orbit position error",
+          "measured": 1.068755114408377e-10,
+          "target": 0.0,
+          "tolerance": 0.005,
+          "unit": "mm",
+          "error": 1.068755114408377e-10,
+          "passed": true
+        },
+        {
+          "name": "planet 2 pin eccentricity",
+          "measured": 1.0687551142607547e-10,
+          "target": 0.0,
+          "tolerance": 0.005,
+          "unit": "mm",
+          "error": 1.0687551142607547e-10,
+          "passed": true
+        }
+      ]
+    },
+    "seconds": {
+      "build": 2.2015158329995757,
+      "rebuild": 2.199171832999127,
+      "pairs": 26.00525670800198,
+      "readback": 2.0892087499996705,
+      "total": 35.72921179200057,
+      "step": 0.13728687500042724,
+      "brep": 0.05348183300156961,
+      "png": 2.646462624998094
+    },
+    "constraint_status": "analytic placement, no sketch DOF solver",
+    "motion_ok": true,
+    "geometry_changed": true,
+    "displacement": {
+      "landmark_distance_mm": {
+        "unit.carrier": 4.941087407823734,
+        "unit.pin_0": 4.94108740782373,
+        "unit.pin_1": 4.941087407823731,
+        "unit.pin_2": 4.941087407823738,
+        "unit.planet_0": 5.643771092791348,
+        "unit.planet_1": 5.481590780185014,
+        "unit.planet_2": 5.650034509810671,
+        "unit.ring": 0.0,
+        "unit.sun": 3.2253115459077026
+      },
+      "added": [],
+      "removed": []
+    },
+    "collisions": {
+      "interference": [],
+      "min_clearance": {
+        "a": "unit.pin_0",
+        "b": "unit.carrier",
+        "mm": 0.014999999999997413
+      },
+      "threshold_mm3": 1e-07
+    },
+    "variant_interference": [],
+    "exchange": {
+      "step": {
+        "valid": true,
+        "solids": 9,
+        "volume_relative_error": 1.3279701675151437e-12,
+        "passed": true
+      },
+      "brep": {
+        "valid": true,
+        "solids": 9,
+        "volume_relative_error": 3.1320051120640182e-16,
+        "passed": true
+      }
+    },
+    "solidworks_comparison": null,
+    "rebuilds": 1,
+    "successes": 1
+  },
+  {
+    "case": "L3_sheet_enclosure",
+    "passed": true,
+    "solids": 2,
+    "faces": 52,
+    "checks": [
+      {
+        "component": "unit.tray",
+        "metric": "x",
+        "selector": null,
+        "second": null,
+        "target": 120.0,
+        "tolerance": 0.05,
+        "measured": 120.0,
+        "error": 0.0,
+        "passed": true
+      }
+    ],
+    "independent": {
+      "kind": "sheet_enclosure",
+      "passed": true,
+      "base": [
+        {
+          "name": "tray material volume",
+          "measured": 21479.36845993382,
+          "target": 21479.3684599338,
+          "tolerance": 0.0214793684599338,
+          "unit": "mm\u00b3",
+          "error": 1.8189894035458565e-11,
+          "passed": true
+        },
+        {
+          "name": "cover material volume",
+          "measured": 25752.83601774902,
+          "target": 25752.836017749043,
+          "tolerance": 0.025752836017749043,
+          "unit": "mm\u00b3",
+          "error": 2.1827872842550278e-11,
+          "passed": true
+        }
+      ],
+      "variant": [
+        {
+          "name": "tray material volume",
+          "measured": 22023.868459933834,
+          "target": 22023.8684599338,
+          "tolerance": 0.0220238684599338,
+          "unit": "mm\u00b3",
+          "error": 3.2741809263825417e-11,
+          "passed": true
+        },
+        {
+          "name": "cover material volume",
+          "measured": 26897.412120612156,
+          "target": 26897.412120612164,
+          "tolerance": 0.02689741212061216,
+          "unit": "mm\u00b3",
+          "error": 7.275957614183426e-12,
+          "passed": true
+        }
+      ]
+    },
+    "seconds": {
+      "build": 0.17510716700053308,
+      "rebuild": 0.16213316599896643,
+      "pairs": 0.030353041998750996,
+      "readback": 0.08982570800071699,
+      "total": 2.9373495410000032,
+      "step": 0.008656209000037052,
+      "brep": 0.0018357080007262994,
+      "png": 2.374609499998769
+    },
+    "constraint_status": "analytic placement, no sketch DOF solver",
+    "motion_ok": null,
+    "geometry_changed": true,
+    "displacement": {
+      "landmark_distance_mm": {
+        "unit.cover": 2.5,
+        "unit.tray": 2.5
+      },
+      "added": [],
+      "removed": []
+    },
+    "collisions": {
+      "interference": [],
+      "min_clearance": {
+        "a": "unit.tray",
+        "b": "unit.cover",
+        "mm": 3.111269837220798
+      },
+      "threshold_mm3": 1e-07
+    },
+    "variant_interference": [],
+    "exchange": {
+      "step": {
+        "valid": true,
+        "solids": 2,
+        "volume_relative_error": 1.0937304246536148e-14,
+        "passed": true
+      },
+      "brep": {
+        "valid": true,
+        "solids": 2,
+        "volume_relative_error": 6.161861547344308e-16,
+        "passed": true
+      }
+    },
+    "solidworks_comparison": null,
+    "rebuilds": 1,
+    "successes": 1
+  },
+  {
+    "case": "L3_slider_crank",
+    "passed": true,
+    "solids": 5,
+    "faces": 51,
+    "checks": [
+      {
+        "component": "unit.liner",
+        "metric": "y",
+        "selector": null,
+        "second": null,
+        "target": 57.0,
+        "tolerance": 0.02,
+        "measured": 57.0,
+        "error": 0.0,
+        "passed": true
+      }
+    ],
+    "independent": {
+      "kind": "slider_crank",
+      "passed": true,
+      "base": [
+        {
+          "name": "wrist 0 slider position error",
+          "measured": 4.288967523722399e-15,
+          "target": 0.0,
+          "tolerance": 0.01,
+          "unit": "mm",
+          "error": 4.288967523722399e-15,
+          "passed": true
+        },
+        {
+          "name": "throw 0 reconstructed crankpin error",
+          "measured": 8.971859594592005e-15,
+          "target": 0.0,
+          "tolerance": 0.01,
+          "unit": "mm",
+          "error": 8.971859594592005e-15,
+          "passed": true
+        },
+        {
+          "name": "rod 0 eye distance",
+          "measured": 59.99999999999999,
+          "target": 60.0,
+          "tolerance": 0.01,
+          "unit": "mm",
+          "error": 7.105427357601002e-15,
+          "passed": true
+        }
+      ],
+      "variant": [
+        {
+          "name": "wrist 0 slider position error",
+          "measured": 1.482185083515335e-14,
+          "target": 0.0,
+          "tolerance": 0.01,
+          "unit": "mm",
+          "error": 1.482185083515335e-14,
+          "passed": true
+        },
+        {
+          "name": "throw 0 reconstructed crankpin error",
+          "measured": 4.632422137331463e-14,
+          "target": 0.0,
+          "tolerance": 0.01,
+          "unit": "mm",
+          "error": 4.632422137331463e-14,
+          "passed": true
+        },
+        {
+          "name": "rod 0 eye distance",
+          "measured": 60.000000000000064,
+          "target": 60.0,
+          "tolerance": 0.01,
+          "unit": "mm",
+          "error": 6.394884621840902e-14,
+          "passed": true
+        }
+      ]
+    },
+    "seconds": {
+      "build": 0.2892649999994319,
+      "rebuild": 0.2809403330029454,
+      "pairs": 0.13987045799876796,
+      "readback": 0.10620524999831105,
+      "total": 2.873177792000206,
+      "step": 0.006523874999402324,
+      "brep": 0.002205707998655271,
+      "png": 1.894245208997745
+    },
+    "constraint_status": "analytic placement, no sketch DOF solver",
+    "motion_ok": true,
+    "geometry_changed": true,
+    "displacement": {
+      "landmark_distance_mm": {
+        "unit.crankshaft": 3.503660858455858,
+        "unit.liner": 0.0,
+        "unit.piston_0": 2.4075582055553326,
+        "unit.rod_0": 2.723834503977611,
+        "unit.wrist_0": 2.4075582055553326
+      },
+      "added": [],
+      "removed": []
+    },
+    "collisions": {
+      "interference": [],
+      "min_clearance": {
+        "a": "unit.piston_0",
+        "b": "unit.wrist_0",
+        "mm": 0.08999999999998987
+      },
+      "threshold_mm3": 1e-07
+    },
+    "variant_interference": [],
+    "exchange": {
+      "step": {
+        "valid": true,
+        "solids": 5,
+        "volume_relative_error": 2.5673512614368525e-14,
+        "passed": true
+      },
+      "brep": {
+        "valid": true,
+        "solids": 5,
+        "volume_relative_error": 4.639791436331661e-16,
+        "passed": true
+      }
+    },
+    "solidworks_comparison": null,
+    "rebuilds": 1,
+    "successes": 1
+  },
+  {
+    "case": "L4_centrifugal_pump",
+    "passed": true,
+    "solids": 4,
+    "faces": 76,
+    "checks": [
+      {
+        "component": "unit.cover",
+        "metric": "x",
+        "selector": null,
+        "second": null,
+        "target": 128.7,
+        "tolerance": 0.05,
+        "measured": 128.7,
+        "error": 0.0,
+        "passed": true
+      }
+    ],
+    "independent": {
+      "kind": "centrifugal_pump",
+      "passed": true,
+      "base": [
+        {
+          "name": "largest vane endpoint error",
+          "measured": 4.3402763064899174e-14,
+          "target": 0.0,
+          "tolerance": 0.01,
+          "unit": "mm",
+          "error": 4.3402763064899174e-14,
+          "passed": true
+        },
+        {
+          "name": "cover inlet axial extent",
+          "measured": 23.849999999999994,
+          "target": 23.85,
+          "tolerance": 0.05,
+          "unit": "mm",
+          "error": 7.105427357601002e-15,
+          "passed": true
+        }
+      ],
+      "variant": [
+        {
+          "name": "largest vane endpoint error",
+          "measured": 5.742332787137845e-14,
+          "target": 0.0,
+          "tolerance": 0.01,
+          "unit": "mm",
+          "error": 5.742332787137845e-14,
+          "passed": true
+        },
+        {
+          "name": "cover inlet axial extent",
+          "measured": 23.849999999999994,
+          "target": 23.85,
+          "tolerance": 0.05,
+          "unit": "mm",
+          "error": 7.105427357601002e-15,
+          "passed": true
+        }
+      ]
+    },
+    "seconds": {
+      "build": 0.4367854579977575,
+      "rebuild": 0.43896337499973015,
+      "pairs": 0.4921060410015343,
+      "readback": 0.3197099579992937,
+      "total": 4.3263383749981585,
+      "step": 0.009500166001089383,
+      "brep": 0.0020320000003266614,
+      "png": 2.4806806660017173
+    },
+    "constraint_status": "analytic placement, no sketch DOF solver",
+    "motion_ok": true,
+    "geometry_changed": true,
+    "displacement": {
+      "landmark_distance_mm": {
+        "unit.case": 0.0,
+        "unit.cover": 0.0,
+        "unit.impeller": 15.62833599002373,
+        "unit.shaft": 0.0
+      },
+      "added": [],
+      "removed": []
+    },
+    "collisions": {
+      "interference": [],
+      "min_clearance": {
+        "a": "unit.case",
+        "b": "unit.cover",
+        "mm": 0.0
+      },
+      "threshold_mm3": 1e-07
+    },
+    "variant_interference": [],
+    "exchange": {
+      "step": {
+        "valid": true,
+        "solids": 4,
+        "volume_relative_error": 1.381973139803863e-10,
+        "passed": true
+      },
+      "brep": {
+        "valid": true,
+        "solids": 4,
+        "volume_relative_error": 3.518951372351156e-16,
+        "passed": true
+      }
+    },
+    "solidworks_comparison": null,
+    "rebuilds": 1,
+    "successes": 1
+  },
+  {
+    "case": "L4_robot_arm",
+    "passed": true,
+    "solids": 10,
+    "faces": 82,
+    "checks": [
+      {
+        "component": "unit.base",
+        "metric": "x",
+        "selector": null,
+        "second": null,
+        "target": 108.0,
+        "tolerance": 0.05,
+        "measured": 108.0,
+        "error": 0.0,
+        "passed": true
+      }
+    ],
+    "independent": {
+      "kind": "robot_arm",
+      "passed": true,
+      "base": [
+        {
+          "name": "wrist pin position error",
+          "measured": 6.51223174224333e-14,
+          "target": 0.0,
+          "tolerance": 0.02,
+          "unit": "mm",
+          "error": 6.51223174224333e-14,
+          "passed": true
+        },
+        {
+          "name": "flange centre error",
+          "measured": 6.51223174224333e-14,
+          "target": 0.0,
+          "tolerance": 0.02,
+          "unit": "mm",
+          "error": 6.51223174224333e-14,
+          "passed": true
+        },
+        {
+          "name": "tool bolt hole rim count",
+          "measured": 12.0,
+          "target": 12.0,
+          "tolerance": 0.0,
+          "unit": "count",
+          "error": 0.0,
+          "passed": true
+        },
+        {
+          "name": "tool roll datum rim error",
+          "measured": 8.163514517232825e-14,
+          "target": 0.0,
+          "tolerance": 0.02,
+          "unit": "mm",
+          "error": 8.163514517232825e-14,
+          "passed": true
+        }
+      ],
+      "variant": [
+        {
+          "name": "wrist pin position error",
+          "measured": 5.859285502108464e-14,
+          "target": 0.0,
+          "tolerance": 0.02,
+          "unit": "mm",
+          "error": 5.859285502108464e-14,
+          "passed": true
+        },
+        {
+          "name": "flange centre error",
+          "measured": 6.51223174224333e-14,
+          "target": 0.0,
+          "tolerance": 0.02,
+          "unit": "mm",
+          "error": 6.51223174224333e-14,
+          "passed": true
+        },
+        {
+          "name": "tool bolt hole rim count",
+          "measured": 12.0,
+          "target": 12.0,
+          "tolerance": 0.0,
+          "unit": "count",
+          "error": 0.0,
+          "passed": true
+        },
+        {
+          "name": "tool roll datum rim error",
+          "measured": 5.859285502108464e-14,
+          "target": 0.0,
+          "tolerance": 0.02,
+          "unit": "mm",
+          "error": 5.859285502108464e-14,
+          "passed": true
+        }
+      ]
+    },
+    "seconds": {
+      "build": 0.5241089999981341,
+      "rebuild": 0.5198025829995458,
+      "pairs": 0.4781134580007347,
+      "readback": 0.1833548750000773,
+      "total": 3.568548541999917,
+      "step": 0.009362584001792129,
+      "brep": 0.002178624999942258,
+      "png": 1.5947529590011982
+    },
+    "constraint_status": "analytic placement, no sketch DOF solver",
+    "motion_ok": true,
+    "geometry_changed": true,
+    "displacement": {
+      "landmark_distance_mm": {
+        "unit.base": 0.0,
+        "unit.elbow_pin": 12.756517463689942,
+        "unit.flange": 41.45274696441811,
+        "unit.forearm": 28.245684997461574,
+        "unit.fork": 35.76140385058916,
+        "unit.shoulder_pin": 5.943049886612231,
+        "unit.turret": 6.100901992336074,
+        "unit.upper": 14.290613305646737,
+        "unit.wrist": 38.74242000758204,
+        "unit.wrist_pin": 36.07826097509072
+      },
+      "added": [],
+      "removed": []
+    },
+    "collisions": {
+      "interference": [],
+      "min_clearance": {
+        "a": "unit.fork",
+        "b": "unit.wrist_pin",
+        "mm": 0.09999999999997485
+      },
+      "threshold_mm3": 1e-07
+    },
+    "variant_interference": [],
+    "exchange": {
+      "step": {
+        "valid": true,
+        "solids": 10,
+        "volume_relative_error": 1.5817178457744527e-15,
+        "passed": true
+      },
+      "brep": {
+        "valid": true,
+        "solids": 10,
+        "volume_relative_error": 4.3137759430212346e-16,
+        "passed": true
+      }
+    },
+    "solidworks_comparison": null,
+    "rebuilds": 1,
+    "successes": 1
+  },
+  {
+    "case": "L4_robot_leg",
+    "passed": true,
+    "solids": 8,
+    "faces": 41,
+    "checks": [
+      {
+        "component": "unit.hip_motor",
+        "metric": "z",
+        "selector": null,
+        "second": null,
+        "target": 28.0,
+        "tolerance": 0.05,
+        "measured": 28.0,
+        "error": 0.0,
+        "passed": true
+      }
+    ],
+    "independent": {
+      "kind": "robot_leg",
+      "passed": true,
+      "base": [
+        {
+          "name": "knee centre error",
+          "measured": 1.5888218580782548e-14,
+          "target": 0.0,
+          "tolerance": 0.02,
+          "unit": "mm",
+          "error": 1.5888218580782548e-14,
+          "passed": true
+        },
+        {
+          "name": "foot centre error",
+          "measured": 1.0658141036401503e-14,
+          "target": 0.0,
+          "tolerance": 0.02,
+          "unit": "mm",
+          "error": 1.0658141036401503e-14,
+          "passed": true
+        },
+        {
+          "name": "lower link span",
+          "measured": 105.0,
+          "target": 105.0,
+          "tolerance": 0.02,
+          "unit": "mm",
+          "error": 0.0,
+          "passed": true
+        }
+      ],
+      "variant": [
+        {
+          "name": "knee centre error",
+          "measured": 1.4210854715202004e-14,
+          "target": 0.0,
+          "tolerance": 0.02,
+          "unit": "mm",
+          "error": 1.4210854715202004e-14,
+          "passed": true
+        },
+        {
+          "name": "foot centre error",
+          "measured": 3.552713678800501e-15,
+          "target": 0.0,
+          "tolerance": 0.02,
+          "unit": "mm",
+          "error": 3.552713678800501e-15,
+          "passed": true
+        },
+        {
+          "name": "lower link span",
+          "measured": 104.99999999999997,
+          "target": 105.0,
+          "tolerance": 0.02,
+          "unit": "mm",
+          "error": 2.842170943040401e-14,
+          "passed": true
+        }
+      ]
+    },
+    "seconds": {
+      "build": 0.3537275419985235,
+      "rebuild": 0.37554233300033957,
+      "pairs": 0.09638570899915067,
+      "readback": 0.09590749999915715,
+      "total": 2.4899238329999207,
+      "step": 0.006326917002297705,
+      "brep": 0.001016124999296153,
+      "png": 1.3255130409997946
+    },
+    "constraint_status": "analytic placement, no sketch DOF solver",
+    "motion_ok": true,
+    "geometry_changed": true,
+    "displacement": {
+      "landmark_distance_mm": {
+        "unit.foot_pad": 31.61122417794505,
+        "unit.foot_pin": 31.61122417794505,
+        "unit.hip_motor": 0.0,
+        "unit.hip_pin": 0.0,
+        "unit.knee_motor": 19.174263404484794,
+        "unit.knee_pin": 19.174263404484794,
+        "unit.lower": 32.60200747063566,
+        "unit.upper": 19.328935250648932
+      },
+      "added": [],
+      "removed": []
+    },
+    "collisions": {
+      "interference": [],
+      "min_clearance": {
+        "a": "unit.hip_motor",
+        "b": "unit.hip_pin",
+        "mm": 0.09999999999987753
+      },
+      "threshold_mm3": 1e-07
+    },
+    "variant_interference": [],
+    "exchange": {
+      "step": {
+        "valid": true,
+        "solids": 8,
+        "volume_relative_error": 1.4001155517917084e-13,
+        "passed": true
+      },
+      "brep": {
+        "valid": true,
+        "solids": 8,
+        "volume_relative_error": 3.3819216226852857e-16,
+        "passed": true
+      }
+    },
+    "solidworks_comparison": null,
+    "rebuilds": 1,
+    "successes": 1
+  },
+  {
+    "case": "L5_engine",
+    "passed": true,
+    "solids": 31,
+    "faces": 305,
+    "checks": [
+      {
+        "component": "unit.block",
+        "metric": "z",
+        "selector": null,
+        "second": null,
+        "target": 162.0,
+        "tolerance": 0.05,
+        "measured": 162.0,
+        "error": 0.0,
+        "passed": true
+      }
+    ],
+    "independent": {
+      "kind": "engine",
+      "passed": true,
+      "base": [
+        {
+          "name": "wrist 0 slider position error",
+          "measured": 4.288967523722399e-15,
+          "target": 0.0,
+          "tolerance": 0.01,
+          "unit": "mm",
+          "error": 4.288967523722399e-15,
+          "passed": true
+        },
+        {
+          "name": "throw 0 reconstructed crankpin error",
+          "measured": 8.971859594592005e-15,
+          "target": 0.0,
+          "tolerance": 0.01,
+          "unit": "mm",
+          "error": 8.971859594592005e-15,
+          "passed": true
+        },
+        {
+          "name": "rod 0 eye distance",
+          "measured": 59.99999999999999,
+          "target": 60.0,
+          "tolerance": 0.01,
+          "unit": "mm",
+          "error": 7.105427357601002e-15,
+          "passed": true
+        },
+        {
+          "name": "wrist 1 slider position error",
+          "measured": 1.0858568046719329e-14,
+          "target": 0.0,
+          "tolerance": 0.01,
+          "unit": "mm",
+          "error": 1.0858568046719329e-14,
+          "passed": true
+        },
+        {
+          "name": "throw 1 reconstructed crankpin error",
+          "measured": 1.4015219063576278e-14,
+          "target": 0.0,
+          "tolerance": 0.01,
+          "unit": "mm",
+          "error": 1.4015219063576278e-14,
+          "passed": true
+        },
+        {
+          "name": "rod 1 eye distance",
+          "measured": 59.99999999999998,
+          "target": 60.0,
+          "tolerance": 0.01,
+          "unit": "mm",
+          "error": 2.1316282072803006e-14,
+          "passed": true
+        },
+        {
+          "name": "wrist 2 slider position error",
+          "measured": 4.244402257435774e-15,
+          "target": 0.0,
+          "tolerance": 0.01,
+          "unit": "mm",
+          "error": 4.244402257435774e-15,
+          "passed": true
+        },
+        {
+          "name": "throw 2 reconstructed crankpin error",
+          "measured": 1.3203721447146771e-14,
+          "target": 0.0,
+          "tolerance": 0.01,
+          "unit": "mm",
+          "error": 1.3203721447146771e-14,
+          "passed": true
+        },
+        {
+          "name": "rod 2 eye distance",
+          "measured": 60.0,
+          "target": 60.0,
+          "tolerance": 0.01,
+          "unit": "mm",
+          "error": 0.0,
+          "passed": true
+        },
+        {
+          "name": "wrist 3 slider position error",
+          "measured": 1.4677965169086217e-14,
+          "target": 0.0,
+          "tolerance": 0.01,
+          "unit": "mm",
+          "error": 1.4677965169086217e-14,
+          "passed": true
+        },
+        {
+          "name": "throw 3 reconstructed crankpin error",
+          "measured": 4.5540260427736247e-14,
+          "target": 0.0,
+          "tolerance": 0.01,
+          "unit": "mm",
+          "error": 4.5540260427736247e-14,
+          "passed": true
+        },
+        {
+          "name": "rod 3 eye distance",
+          "measured": 60.00000000000001,
+          "target": 60.0,
+          "tolerance": 0.01,
+          "unit": "mm",
+          "error": 7.105427357601002e-15,
+          "passed": true
+        }
+      ],
+      "variant": [
+        {
+          "name": "wrist 0 slider position error",
+          "measured": 1.482185083515335e-14,
+          "target": 0.0,
+          "tolerance": 0.01,
+          "unit": "mm",
+          "error": 1.482185083515335e-14,
+          "passed": true
+        },
+        {
+          "name": "throw 0 reconstructed crankpin error",
+          "measured": 4.632422137331463e-14,
+          "target": 0.0,
+          "tolerance": 0.01,
+          "unit": "mm",
+          "error": 4.632422137331463e-14,
+          "passed": true
+        },
+        {
+          "name": "rod 0 eye distance",
+          "measured": 60.000000000000064,
+          "target": 60.0,
+          "tolerance": 0.01,
+          "unit": "mm",
+          "error": 6.394884621840902e-14,
+          "passed": true
+        },
+        {
+          "name": "wrist 1 slider position error",
+          "measured": 1.0858568046719329e-14,
+          "target": 0.0,
+          "tolerance": 0.01,
+          "unit": "mm",
+          "error": 1.0858568046719329e-14,
+          "passed": true
+        },
+        {
+          "name": "throw 1 reconstructed crankpin error",
+          "measured": 2.161031364628563e-14,
+          "target": 0.0,
+          "tolerance": 0.01,
+          "unit": "mm",
+          "error": 2.161031364628563e-14,
+          "passed": true
+        },
+        {
+          "name": "rod 1 eye distance",
+          "measured": 59.999999999999986,
+          "target": 60.0,
+          "tolerance": 0.01,
+          "unit": "mm",
+          "error": 1.4210854715202004e-14,
+          "passed": true
+        },
+        {
+          "name": "wrist 2 slider position error",
+          "measured": 8.276596429515617e-15,
+          "target": 0.0,
+          "tolerance": 0.01,
+          "unit": "mm",
+          "error": 8.276596429515617e-15,
+          "passed": true
+        },
+        {
+          "name": "throw 2 reconstructed crankpin error",
+          "measured": 1.0658141036401503e-14,
+          "target": 0.0,
+          "tolerance": 0.01,
+          "unit": "mm",
+          "error": 1.0658141036401503e-14,
+          "passed": true
+        },
+        {
+          "name": "rod 2 eye distance",
+          "measured": 59.99999999999998,
+          "target": 60.0,
+          "tolerance": 0.01,
+          "unit": "mm",
+          "error": 2.1316282072803006e-14,
+          "passed": true
+        },
+        {
+          "name": "wrist 3 slider position error",
+          "measured": 2.8660889579081225e-14,
+          "target": 0.0,
+          "tolerance": 0.01,
+          "unit": "mm",
+          "error": 2.8660889579081225e-14,
+          "passed": true
+        },
+        {
+          "name": "throw 3 reconstructed crankpin error",
+          "measured": 5.966020788060669e-14,
+          "target": 0.0,
+          "tolerance": 0.01,
+          "unit": "mm",
+          "error": 5.966020788060669e-14,
+          "passed": true
+        },
+        {
+          "name": "rod 3 eye distance",
+          "measured": 60.00000000000002,
+          "target": 60.0,
+          "tolerance": 0.01,
+          "unit": "mm",
+          "error": 2.1316282072803006e-14,
+          "passed": true
+        }
+      ]
+    },
+    "seconds": {
+      "build": 1.8482443329994567,
+      "rebuild": 1.6261700000031851,
+      "pairs": 1.5962253749967203,
+      "readback": 0.5496526659990195,
+      "total": 9.203087750000122,
+      "step": 0.028104334000090603,
+      "brep": 0.005389833000663202,
+      "png": 2.887912416998006
+    },
+    "constraint_status": "analytic placement, no sketch DOF solver",
+    "motion_ok": true,
+    "geometry_changed": true,
+    "displacement": {
+      "landmark_distance_mm": {
+        "unit.bearing_0": 0.0,
+        "unit.bearing_1": 0.0,
+        "unit.bearing_2": 0.0,
+        "unit.bearing_3": 0.0,
+        "unit.bearing_4": 0.0,
+        "unit.block": 0.0,
+        "unit.crankshaft": 3.503660858455858,
+        "unit.liner_0": 0.0,
+        "unit.liner_1": 0.0,
+        "unit.liner_2": 0.0,
+        "unit.liner_3": 0.0,
+        "unit.piston_0": 2.4075582055553326,
+        "unit.piston_1": 1.7687820582142777,
+        "unit.piston_2": 1.7687820582142777,
+        "unit.piston_3": 2.4075582055553326,
+        "unit.ring_0_0": 2.4075582055553326,
+        "unit.ring_0_1": 2.4075582055553326,
+        "unit.ring_1_0": 1.7687820582142848,
+        "unit.ring_1_1": 1.7687820582142777,
+        "unit.ring_2_0": 1.7687820582142848,
+        "unit.ring_2_1": 1.7687820582142777,
+        "unit.ring_3_0": 2.4075582055553326,
+        "unit.ring_3_1": 2.4075582055553326,
+        "unit.rod_0": 2.723834503977611,
+        "unit.rod_1": 2.7060047587567926,
+        "unit.rod_2": 2.7060047587567926,
+        "unit.rod_3": 2.723834503977611,
+        "unit.wrist_0": 2.4075582055553326,
+        "unit.wrist_1": 1.7687820582142777,
+        "unit.wrist_2": 1.7687820582142777,
+        "unit.wrist_3": 2.4075582055553326
+      },
+      "added": [],
+      "removed": []
+    },
+    "collisions": {
+      "interference": [],
+      "min_clearance": {
+        "a": "unit.liner_0",
+        "b": "unit.ring_0_0",
+        "mm": 0.02999999999992595
+      },
+      "threshold_mm3": 1e-07
+    },
+    "variant_interference": [],
+    "exchange": {
+      "step": {
+        "valid": true,
+        "solids": 31,
+        "volume_relative_error": 7.892595961583876e-15,
+        "passed": true
+      },
+      "brep": {
+        "valid": true,
+        "solids": 31,
+        "volume_relative_error": 3.5875436189017617e-16,
+        "passed": true
+      }
+    },
+    "solidworks_comparison": null,
+    "rebuilds": 1,
+    "successes": 1
+  }
+]

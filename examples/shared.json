@@ -1,0 +1,13 @@
+{
+  "version":"1.0",
+  "name":"bored_stock",
+  "parameters":{"length":50,"width":30,"height":6,"radius":4},
+  "features":[
+    {"id":"stock","op":"box","args":{"length":"=length","width":"=width","height":"=height"}},
+    {"id":"tool","op":"cylinder","args":{"radius":"=radius","height":"=height+2"}},
+    {"id":"bore","op":"translate","inputs":["tool"],"args":{"offset":["=length/2","=width/2",-1]}},
+    {"id":"part","op":"cut","inputs":["stock","bore"]}
+  ],
+  "checks":[{"metric":"volume","target":"=(length*width-3.141592653589793*radius*radius)*height","tolerance":0.01}],
+  "exports":["step"]
+}

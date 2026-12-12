@@ -1,0 +1,69 @@
+{
+  "requirement": "Hex bolt with a swept 60 degree V-thread. Length excludes the head.",
+  "level": 2,
+  "plan": {
+    "version": "1.0",
+    "name": "bolt",
+    "units": "mm",
+    "origin": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "datums": {},
+    "parameters": {
+      "diameter": 8.0,
+      "pitch": 1.25,
+      "length": 20.0,
+      "across": 13.0,
+      "head": 5.0
+    },
+    "features": [
+      {
+        "id": "unit",
+        "op": "mechanical",
+        "inputs": [],
+        "args": {
+          "kind": "bolt",
+          "params": {
+            "diameter": "=diameter",
+            "pitch": "=pitch",
+            "length": "=length",
+            "across": "=across",
+            "head": "=head"
+          }
+        }
+      }
+    ],
+    "outputs": [],
+    "material": {
+      "name": "unspecified",
+      "density_kg_m3": null
+    },
+    "checks": [
+      {
+        "component": "unit.body",
+        "metric": "z",
+        "selector": null,
+        "second": null,
+        "target": 25.0,
+        "tolerance": 0.01
+      }
+    ],
+    "joints": [],
+    "assumptions": [
+      "Reference geometry for regression only. No material or load rating specified.",
+      "geometric"
+    ],
+    "manufacturing": {},
+    "exports": [
+      "step",
+      "brep",
+      "png"
+    ]
+  },
+  "change": {
+    "length": 21
+  },
+  "max_exchange_volume_error": 0.0001
+}

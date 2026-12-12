@@ -1,0 +1,10 @@
+{
+  "name":"pivot", "parameters":{"angle":30},
+  "features":[
+    {"id":"link","op":"mechanical","args":{"kind":"link"}},
+    {"id":"arm","op":"instance","inputs":["link"],"args":{"offset":[0,0,20]}},
+    {"id":"pair","op":"assembly","inputs":["link","arm"]}
+  ],
+  "joints":[{"child":"pair.arm.body","parent":"pair.link.body","kind":"revolute","axis":[0,0,1],"value":"=angle","limits":[0,180]}],
+  "exports":["step","brep","viewer"]
+}

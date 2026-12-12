@@ -1,0 +1,65 @@
+{
+  "requirement": "Double-web crank with a guided piston and wrist pin moving along +Y.",
+  "level": 3,
+  "plan": {
+    "version": "1.0",
+    "name": "slider_crank",
+    "units": "mm",
+    "origin": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "datums": {},
+    "parameters": {
+      "crank": 15.0,
+      "rod": 60.0,
+      "angle": 32.0
+    },
+    "features": [
+      {
+        "id": "unit",
+        "op": "mechanical",
+        "inputs": [],
+        "args": {
+          "kind": "slider_crank",
+          "params": {
+            "crank": "=crank",
+            "rod": "=rod",
+            "angle": "=angle"
+          }
+        }
+      }
+    ],
+    "outputs": [],
+    "material": {
+      "name": "unspecified",
+      "density_kg_m3": null
+    },
+    "checks": [
+      {
+        "component": "unit.liner",
+        "metric": "y",
+        "selector": null,
+        "second": null,
+        "target": 57.0,
+        "tolerance": 0.02
+      }
+    ],
+    "joints": [],
+    "assumptions": [
+      "Reference geometry for regression only. No material or load rating specified.",
+      "simplified"
+    ],
+    "manufacturing": {},
+    "exports": [
+      "step",
+      "brep",
+      "png"
+    ]
+  },
+  "change": {
+    "angle": 42
+  },
+  "max_exchange_volume_error": 1e-05
+}
