@@ -4,6 +4,8 @@ The acceptance matrix covers native CPython 3.13 on macOS ARM64, Windows x64 and
 
 ## Collect one host
 
+The [first successful comparison](https://github.com/jiangdaoyu/OpenCAD-MCP/actions/runs/49013335246) used commit `b07d8b7` and 15 cases per host. For later revisions, use that revision's workflow and scripts to verify its archives. The inspection CSV became a required wheel output in 0.1.0a4.
+
 Use a Git checkout and a fresh output directory. Install `uv` and 64-bit CPython 3.13 first. Run the commands from the repository root with the same checkout and environment. Leave live commercial desktop integration disabled. Keep any local FreeCAD and WebKit test settings unchanged until collection finishes.
 
 On macOS or Linux use the POSIX installer. Select the appropriate label for the actual host. The script reads the platform from the interpreter. The label only constrains the expected measurement.

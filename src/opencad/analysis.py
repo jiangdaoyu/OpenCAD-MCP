@@ -4,8 +4,10 @@ import math
 from itertools import combinations
 
 import cadquery as cq
+from OCP.Bnd import Bnd_Box
 from OCP.BRepAdaptor import BRepAdaptor_Curve, BRepAdaptor_Surface
 from OCP.BRepAlgoAPI import BRepAlgoAPI_Common
+from OCP.BRepBndLib import BRepBndLib
 from OCP.BRepGProp import BRepGProp
 from OCP.BRepLProp import BRepLProp_SLProps
 from OCP.GCPnts import GCPnts_AbscissaPoint
@@ -44,8 +46,15 @@ def edge_length(edge):
     return length
 
 
+def geometry_bounds(shape: cq.Shape) -> cq.BoundBox:
+    """Bound the B-Rep, ignoring any cached triangles and their deflection margin."""
+    box = Bnd_Box()
+    BRepBndLib.AddOptimal_s(shape.wrapped, box, False, False)
+    return cq.BoundBox(box)
+
+
 def metrics(s, density=None):
-    box = s.BoundingBox()
+    box = geometry_bounds(s)
     solids = s.Solids()
     # Keep central moments accurate for small parts placed far from the world origin.
     # A translation leaves the global axis directions and central tensor unchanged.
@@ -209,7 +218,7 @@ def checked_common(left, right):
 def interference(parts, clearance=False, threshold=1e-7):
     if not math.isfinite(threshold) or threshold < 0:
         raise ValueError("invalid interference threshold")
-    boxes = {k: v.BoundingBox() for k, v in parts.items()}
+    boxes = {k: geometry_bounds(v) for k, v in parts.items()}
     hits = []
     gap = None
     for a, b in combinations(parts, 2):

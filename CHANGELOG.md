@@ -2,6 +2,7 @@
 
 ## 0.1.0a4 · Cross-platform preview
 
+- Isolated STL and 3MF tessellation from the source geometry. Measurements and engineering drawings use B-Rep bounds even when a caller has already cached a display mesh.
 - Added an optional inspection CSV. It remeasures declared checks on the placed geometry, preserves source expressions and records tolerances, units and signed deviations.
 - Linked the offline viewer's inspection results to component isolation and selection. The panel distinguishes missing measurements from a failed check.
 - Unified the CAD-IR, MCP and CLI export format lists. Capability discovery now reports the formats available on this host.

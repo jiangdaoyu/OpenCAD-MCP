@@ -15,7 +15,7 @@ from OCP.HLRAlgo import HLRAlgo_Projector
 from OCP.HLRBRep import HLRBRep_Algo, HLRBRep_HLRToShape
 from pydantic import BaseModel, ConfigDict, Field
 
-from .analysis import surface_area
+from .analysis import geometry_bounds, surface_area
 from .fabrication import _holes
 from .ir import Plan
 
@@ -182,7 +182,7 @@ def _section(shape, box, y):
     face = cq.Face.makeFromWires(plane)
     cuts = []
     for solid in shape.Solids():
-        b = solid.BoundingBox()
+        b = geometry_bounds(solid)
         if b.ymin < y < b.ymax:
             cuts.extend(solid.intersect(face).Faces())
     if not cuts:
@@ -285,7 +285,7 @@ def _gdt(parent, shape, front, box, value):
     if len(faces) != 1:
         raise ValueError("Flatness requires a unique planar upper face at maximum Z")
     group = _tag(parent, "g", id="flatness", data_surface="+Z")
-    b = faces[0].BoundingBox()
+    b = geometry_bounds(faces[0])
     x, y = front.xy(((b.xmin + b.xmax) / 2, box.zmax))
     left = x - 14
     _line(group, (x, y), (x, y - 7), color=BLUE)
@@ -500,7 +500,7 @@ def drawing(shape: cq.Shape, plan: Plan, path: Path) -> None:
     cfg = DrawingOptions.model_validate(plan.resolved().manufacturing.get("drawing", {}))
     if not shape.Solids() or not shape.isValid():
         raise ValueError("Engineering drawing requires valid solid geometry")
-    box = shape.BoundingBox()
+    box = geometry_bounds(shape)
     center = box.center
     y = cfg.section_y if cfg.section_y is not None else center.y
     cuts = _section(shape, box, y)

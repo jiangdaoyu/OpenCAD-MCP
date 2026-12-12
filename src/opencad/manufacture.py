@@ -10,7 +10,7 @@ from time import perf_counter
 import cadquery as cq
 from OCP.IGESControl import IGESControl_Writer
 
-from .analysis import compound, interference
+from .analysis import compound, geometry_bounds, interference
 
 
 def write_json(path, data):
@@ -20,7 +20,7 @@ def write_json(path, data):
 
 
 def section(s):
-    b = s.BoundingBox()
+    b = geometry_bounds(s)
     return cq.Workplane("XY").newObject([s]).section((b.zmin + b.zmax) * 0.5)
 
 
@@ -103,8 +103,14 @@ def package(model, directory, formats=None, previous=None, width=1600):
                 if not shape.exportBrep(str(output)):
                     raise ValueError("BREP export failed")
             else:
+                # Both mesh writers attach triangulations to their input faces.
+                # Keep the component shapes pristine for later exports and checks.
                 cq.exporters.export(
-                    shape, str(output), exportType=fmt.upper(), tolerance=0.02, angularTolerance=0.1
+                    shape.copy(mesh=False),
+                    str(output),
+                    exportType=fmt.upper(),
+                    tolerance=0.02,
+                    angularTolerance=0.1,
                 )
             if not output.is_file() or not output.stat().st_size:
                 raise ValueError("empty export")

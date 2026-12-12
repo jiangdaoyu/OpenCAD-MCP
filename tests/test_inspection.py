@@ -4,10 +4,14 @@ import csv
 import hashlib
 import json
 import math
+from pathlib import Path
 from typing import get_args
 
 import pytest
+from OCP.BRep import BRep_Tool
+from OCP.TopLoc import TopLoc_Location
 
+from opencad.analysis import inspect_parts
 from opencad.engine import build
 from opencad.inspection import UNITS, write_inspection
 from opencad.ir import Check, Plan
@@ -162,3 +166,40 @@ def test_opt_in_format_and_manifest(tmp_path):
         path = tmp_path / folder / "inspection.csv"
         assert manifest["sha256"]["inspection.csv"] == hashlib.sha256(path.read_bytes()).hexdigest()
         assert len(table(path)) == len(model.plan.checks)
+
+
+def _mount_plate():
+    plan = Plan.model_validate_json((Path(__file__).parents[1] / "examples/plate.json").read_bytes())
+    for check in plan.checks[:3]:
+        check.tolerance = 1e-6
+    return build(plan)
+
+
+def _triangulations(shape):
+    return [
+        BRep_Tool.Triangulation_s(face.wrapped, TopLoc_Location()) is not None for face in shape.Faces()
+    ]
+
+
+@pytest.mark.parametrize("fmt", ["stl", "3mf"])
+def test_mesh_export_does_not_mutate_checked_brep(tmp_path, fmt):
+    model = _mount_plate()
+    (shape,) = model.parts.values()
+    before = _triangulations(shape)
+    package(model, tmp_path, [fmt, "inspection", "brep"])
+    assert _triangulations(shape) == before
+    assert (tmp_path / ("model." + fmt)).stat().st_size > 0
+    rows = table(tmp_path / "inspection.csv")
+    assert [float(row["measured"]) for row in rows[:3]] == [96, 56, 8]
+    assert all(row["status"] == "PASS" for row in rows)
+
+
+def test_measurements_ignore_existing_mesh_deflection(tmp_path):
+    model = _mount_plate()
+    (shape,) = model.parts.values()
+    shape.tessellate(0.02, 0.1)
+    assert any(_triangulations(shape))
+    observed = inspect_parts(model.parts, model.plan.resolved())
+    assert observed["total"]["bounds"] == model.report["total"]["bounds"]
+    assert observed["checks"] == model.report["checks"]
+    write_inspection(model, tmp_path / "inspection.csv")

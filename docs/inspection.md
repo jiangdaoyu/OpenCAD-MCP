@@ -6,6 +6,8 @@ Add `inspection` to the requested export formats for a plan with at least one de
 opencad build examples/plate.json --formats step inspection
 ```
 
+You can request STL or 3MF alongside the inspection sheet in either order. Each mesh writer tessellates a separate copy. Bound measurements use the analytic geometry even when the caller has already triangulated the model. The CSV always reports design checks on the B-Rep. Inspect a printed part separately.
+
 For an existing MCP project use `export_manufacturing_package` with arguments such as `{"project":"mount_plate","formats":["step","inspection"]}`. To include the sheet in the plan's default package set `"exports":["step","brep","inspection"]` in CAD-IR. Explicit format lists override the plan's list.
 
 The [plate example](../examples/plate.json) has six checks. A local run produced the following rows, shown here with selected columns.
