@@ -1,0 +1,65 @@
+name: Publish model gallery
+on:
+  push:
+    branches: [codex/pages]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: opencad-pages
+  cancel-in-progress: false
+
+jobs:
+  package:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Verify and unpack the public model release
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --proto '=https' --proto-redir '=https' --fail --silent --show-error --location --retry 3 -o models.zip 'https://github.com/jiangdaoyu/OpenCAD-MCP/releases/download/v0.1.0a4/OpenCAD-MCP-0.1.0a4-models.zip'
+          echo 'bef8f986482a96292b5c1c43e0f4f38a44e0325114de09e1210f7d4396448155  models.zip' | sha256sum --check -
+          unzip -q models.zip
+          mv OpenCAD-MCP-0.1.0a4-models site
+          cd site
+          sha256sum --check --quiet SHA256SUMS
+          test -f index.html
+          test "$(find interactive -name viewer.html | wc -l)" -eq 30
+      - name: Link the project, installation guide and offline package
+        run: |
+          cd site
+          python - <<'PY'
+          from pathlib import Path
+          from hashlib import sha256
+          html = Path("index.html")
+          old = html.read_bytes()
+          nav = """<nav style="margin:0 0 16px;gap:12px 22px" aria-label="项目链接">
+          <a href="https://github.com/jiangdaoyu/OpenCAD-MCP">GitHub 源码</a>
+          <a href="https://github.com/jiangdaoyu/OpenCAD-MCP/blob/v0.1.0a4/README.zh-CN.md">中文安装指南</a>
+          <a href="https://github.com/jiangdaoyu/OpenCAD-MCP/releases/download/v0.1.0a4/OpenCAD-MCP-0.1.0a4-models.zip">下载离线模型库（45 MB）</a>
+          </nav>"""
+          assert old.count(b"<main>") == 1
+          page = old.replace(b"<main>", b"<main>" + nav.encode("utf-8"))
+          html.write_bytes(page)
+          sums = Path("SHA256SUMS")
+          sums.write_text(sums.read_text().replace(sha256(old).hexdigest(), sha256(page).hexdigest()))
+          PY
+          sha256sum --check --quiet SHA256SUMS
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: site
+  deploy:
+    needs: package
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+        id: deployment
